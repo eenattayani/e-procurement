@@ -10,13 +10,15 @@ use App\Domain\Evaluation\Models\EvaluationCriterion;
 use App\Domain\Sourcing\Models\SourcingItem;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Sourcing\Models\SourcingParticipant;
+use App\Domain\Tendering\Enums\TenderAccess;
+use App\Domain\Tendering\TenderReadiness;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Settings\Settings;
 
 /** Kelengkapan paket sebelum dipublikasikan. */
 class PackageReadiness
 {
-    public function __construct(private readonly Settings $settings, private readonly VendorInvitation $invitation) {}
+    public function __construct(private readonly Settings $settings, private readonly VendorInvitation $invitation, private readonly TenderReadiness $tender) {}
 
     /** @return list<string> Yang harus diperbaiki. Kosong berarti siap. */
     public function problems(SourcingPackage $package): array
@@ -31,8 +33,9 @@ class PackageReadiness
             $items->isEmpty() ? __('Pilih minimal satu item PR.') : null,
             $package->submission_deadline === null ? __('Isi batas waktu penawaran.') : null,
             $package->submission_deadline?->isPast() ? __('Batas waktu penawaran sudah lewat.') : null,
-            $participants->count() < $minimum ? __('Undang minimal :min vendor. Saat ini :count.', ['min' => $minimum, 'count' => $participants->count()]) : null,
+            $package->access !== TenderAccess::Open && $participants->count() < $minimum ? __('Undang minimal :min vendor. Saat ini :count.', ['min' => $minimum, 'count' => $participants->count()]) : null,
             ...$participants->map(fn (SourcingParticipant $participant): ?string => $this->invitationProblem($participant, $categories))->all(),
+            ...($package->isTender() ? $this->tender->problems($package) : []),
             $evaluators->isEmpty() ? __('Pilih minimal satu evaluator.') : null,
             ...$evaluators->map(fn (CommitteeMember $member): ?string => $member->user->is_active && $member->user->checkPermissionTo(Permission::EvaluationScore->value, 'web')
                 ? null : __(':name tidak lagi berhak menilai penawaran.', ['name' => $member->user->name]))->all(),

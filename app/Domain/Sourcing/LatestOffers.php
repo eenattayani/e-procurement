@@ -9,20 +9,22 @@ use App\Domain\Sourcing\Models\SourcingPackage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
-/** Harga terakhir yang sah per peserta, dari sampul yang sudah dibuka (K-25). */
+/** Isi terakhir yang sah per peserta, hanya dari sampul yang sudah dibuka (K-25). */
 class LatestOffers
 {
     /**
-     * Penawaran yang sudah dibuka, putaran terakhir di belakang.
+     * Penawaran yang minimal satu sampulnya sudah dibuka, putaran terakhir di belakang. Sampul yang masih tersegel tidak dimuat.
      *
      * @return Collection<int, Bid>
      */
     public function openedBids(SourcingPackage $package): Collection
     {
-        return Bid::query()->with(['envelope.prices', 'round', 'participant.vendor', 'files'])
+        $opened = fn ($envelopes) => $envelopes->whereNotNull('opened_at');
+
+        return Bid::query()->with(['envelopes' => fn ($envelopes) => $opened($envelopes)->with(['prices', 'files']), 'round', 'participant.vendor'])
             ->where('status', BidStatus::Submitted)
             ->whereHas('round', fn (Builder $round) => $round->where('package_id', $package->id)->whereNotNull('opened_at'))
-            ->whereHas('envelope', fn (Builder $envelope) => $envelope->whereNotNull('opened_at'))
+            ->whereHas('envelopes', $opened)
             ->orderBy('round_id')->orderBy('id')->get()->toBase();
     }
 
@@ -32,7 +34,7 @@ class LatestOffers
         $prices = [];
 
         foreach ($this->openedBids($package) as $bid) {
-            foreach ($bid->envelope->prices ?? [] as $price) {
+            foreach ($bid->openedPrices() as $price) {
                 $prices[$bid->participant_id][$price->sourcing_item_id] = $price;
             }
         }

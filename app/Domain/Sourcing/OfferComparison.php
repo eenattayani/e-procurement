@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 /**
  * Tabel perbandingan dari sampul yang sudah dibuka (M07).
  *
- * @phpstan-type Offer array{participant_id: int, vendor: string, delivery_days: int|null, valid_until: string|null, note: string|null, files: list<array{name: string, url: string}>, initial_total: Money, total: Money, is_negotiated: bool, result: EvaluationResult|null}
+ * @phpstan-type Offer array{participant_id: int, vendor: string, delivery_days: int|null, valid_until: string|null, note: string|null, files: list<array{name: string, url: string}>, initial_total: Money, total: Money, is_negotiated: bool, is_price_open: bool, result: EvaluationResult|null}
  * @phpstan-type Cell array{unit_price: Money, discount: Money, total: Money, note: string|null, is_lowest: bool}
  * @phpstan-type Row array{description: string, quantity: string, cells: array<int, Cell|null>, results: array<int, EvaluationResult>}
  */
@@ -37,16 +37,17 @@ class OfferComparison
             $last = $bids->reverse()->firstOrFail();
 
             foreach ($bids as $bid) {
-                foreach ($bid->envelope->prices ?? [] as $price) {
+                foreach ($bid->openedPrices() as $price) {
                     $prices[$price->sourcing_item_id][$participantId] = $price;
                 }
             }
 
             $offers[] = [
                 'participant_id' => (int) $participantId, 'vendor' => (string) $first->participant?->vendor?->name,
-                'delivery_days' => $last->envelope?->delivery_days, 'valid_until' => $last->envelope?->valid_until?->format('d/m/Y'), 'note' => $last->envelope?->note,
-                'files' => array_values($bids->flatMap(fn (Bid $bid) => $bid->files)->map(fn (PrivateFile $file): array => ['name' => $file->original_name, 'url' => $file->url()])->all()),
-                'initial_total' => $this->sum($first->envelope->prices ?? []), 'total' => Money::zero(), 'is_negotiated' => $bids->count() > 1,
+                'delivery_days' => $last->deliveryDays() ?? $first->deliveryDays(), 'valid_until' => $last->validUntil()?->format('d/m/Y'), 'note' => $last->openedNote(),
+                'files' => array_values($bids->flatMap(fn (Bid $bid) => $bid->openedFiles())->map(fn (PrivateFile $file): array => ['name' => $file->original_name, 'url' => $file->url()])->all()),
+                'initial_total' => $this->sum($first->openedPrices()), 'total' => Money::zero(), 'is_negotiated' => $bids->count() > 1,
+                'is_price_open' => $bids->contains(fn (Bid $bid): bool => $bid->isPriceOpened()),
                 'result' => $results->first(fn (EvaluationResult $result): bool => $result->participant_id === $participantId && $result->sourcing_item_id === null),
             ];
         }

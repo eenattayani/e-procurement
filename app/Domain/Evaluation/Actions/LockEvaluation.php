@@ -27,6 +27,10 @@ class LockEvaluation extends SourcingAction
                 throw new BusinessRuleException(__('Hasil evaluasi sudah dikunci.'));
             }
 
+            if ($package->isTwoEnvelope()) {
+                throw new BusinessRuleException(__('Tender dua sampul dikunci lewat evaluasi teknis. Hasil akhirnya terkunci saat sampul harga dibuka.'));
+            }
+
             $problems = $this->progress->problems($package);
 
             if ($problems !== []) {

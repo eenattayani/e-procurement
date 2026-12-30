@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Sourcing\Models\Bid;
+use App\Domain\Sourcing\Models\BidEnvelope;
 use App\Domain\Sourcing\SealedBidReader;
 use App\Http\Controllers\Concerns\ResolvesActor;
 use App\Support\Audit\Audit;
@@ -43,7 +43,7 @@ class FileDownloadController
     {
         $content = app(SealedBidReader::class)->file($actor, $file);
 
-        if ($file->owner instanceof Bid && $file->owner->envelope()->whereNotNull('opened_at')->exists()) {
+        if ($file->owner instanceof BidEnvelope && $file->owner->opened_at !== null) {
             app(AuditContext::class)->actingAs($actor, fn () => Audit::record('file.downloaded', $file));
         }
 

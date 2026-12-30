@@ -6,7 +6,6 @@ use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Evaluation\Enums\AwardStatus;
 use App\Domain\Evaluation\Models\Award;
-use App\Domain\Evaluation\Models\AwardItem;
 use App\Domain\Sourcing\Actions\SourcingAction;
 use App\Domain\Sourcing\Enums\SourcingStatus;
 use App\Domain\Sourcing\LatestOffers;
@@ -45,13 +44,12 @@ class ApproveAward extends SourcingAction
 
             $this->transition($package, SourcingStatus::Awarded, 'sourcing.awarded', ['note' => $awards->map(fn (Award $award): string => (string) $award->vendor?->name)->implode(', ')]);
 
-            $awarded = AwardItem::query()->whereIn('award_id', $awards->modelKeys())->pluck('sourcing_item_id');
-            $unawarded = $package->items()->whereKeyNot($awarded->all())->pluck('id')->map(intval(...))->all();
-
-            if ($unawarded !== []) {
-                $this->allocation->release($package, array_values($unawarded), $package->number);
+            // Tender: item tanpa pemenang dilepas saat selesai, karena sanggahan masih dapat mengubah pemenang. Hasilnya diberitahukan lewat pengumuman.
+            if ($package->isTender()) {
+                return;
             }
 
+            $this->allocation->releaseUnawarded($package, array_values($awards->modelKeys()));
             $bidders = $this->offers->openedBids($package)->pluck('participant_id')->unique();
             $winners = $awards->pluck('vendor_id');
 

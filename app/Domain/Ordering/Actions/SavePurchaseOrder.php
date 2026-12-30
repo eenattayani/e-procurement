@@ -21,7 +21,6 @@ use App\Domain\Requisition\Actions\SyncRequisitionProgress;
 use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\Models\PurchaseRequisitionItem;
-use App\Domain\Sourcing\Enums\SourcingStatus;
 use App\Domain\Sourcing\Models\SourcingItem;
 use App\Domain\Sourcing\Models\SourcingItemSource;
 use App\Domain\Vendor\Models\Vendor;
@@ -153,8 +152,8 @@ class SavePurchaseOrder extends OrderAction
             $award = Award::query()->with('package')->lockForUpdate()->findOrFail($source->id);
 
             // PO tidak pernah mendahului persetujuan pemenang (M07).
-            if ($award->status !== AwardStatus::Approved || $award->package?->status !== SourcingStatus::Awarded) {
-                throw new BusinessRuleException(__('PO baru dapat dibuat setelah pemenang disetujui.'));
+            if ($award->status !== AwardStatus::Approved || $award->package?->status !== $award->package?->type->orderableStatus()) {
+                throw new BusinessRuleException($award->package?->isTender() === true ? __('PO baru dapat dibuat setelah tender selesai.') : __('PO baru dapat dibuat setelah pemenang disetujui.'));
             }
 
             return $order->forceFill(['source' => OrderSource::Award, 'award_id' => $award->id, 'vendor_id' => $this->vendor($award->vendor_id)->id]);

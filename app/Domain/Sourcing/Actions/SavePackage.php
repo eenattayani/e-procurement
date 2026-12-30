@@ -18,12 +18,11 @@ use App\Domain\Vendor\Models\Vendor;
 use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Numbering\DocumentNumberGenerator;
-use App\Support\Numbering\DocumentType;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
-/** Membuat atau mengubah RFQ selama draft. Setelah dipublikasikan, isi, bobot, dan kriterianya terkunci. */
+/** Membuat atau mengubah RFQ selama draft. Tender memakai turunannya, SaveTender. Setelah dipublikasikan, isi, bobot, dan kriterianya terkunci. */
 class SavePackage extends SourcingAction
 {
     public function __construct(
@@ -37,15 +36,19 @@ class SavePackage extends SourcingAction
     public function execute(User $actor, array $data, ?SourcingPackage $package = null, ?SourcingPackage $parent = null): SourcingPackage
     {
         $this->authorize($actor, $package ? 'update' : 'create', $package ?? SourcingPackage::class);
-        $validated = $this->validate($data);
+        $validated = $this->validate($this->normalize($data));
 
         return $this->transact($actor, function () use ($actor, $data, $validated, $package, $parent): SourcingPackage {
             $isNew = $package === null;
 
             if ($isNew) {
-                $package = (new SourcingPackage)->forceFill(['type' => SourcingType::Rfq, 'status' => SourcingStatus::Draft, 'created_by' => $actor->id, 'parent_package_id' => $parent?->id]);
+                $package = (new SourcingPackage)->forceFill(['type' => $this->type(), 'status' => SourcingStatus::Draft, 'created_by' => $actor->id, 'parent_package_id' => $parent?->id]);
             } else {
                 $package = $this->lock($package, SourcingStatus::Draft);
+
+                if ($package->type !== $this->type()) {
+                    throw new BusinessRuleException(__('Jenis paket tidak dapat diubah.'));
+                }
 
                 if (isset($data['lock_version']) && (int) $data['lock_version'] !== $package->lock_version) {
                     throw new BusinessRuleException(__('Paket ini sudah diubah di jendela lain. Muat ulang halaman sebelum menyimpan.'));
@@ -58,20 +61,61 @@ class SavePackage extends SourcingAction
                 ...collect($validated)->only(['title', 'description', 'evaluation_method', 'technical_minimum', 'award_mode'])->all(),
                 'submission_deadline' => isset($validated['submission_deadline']) ? Date::parse($validated['submission_deadline'])->utc() : null,
                 'technical_weight' => $technicalWeight, 'price_weight' => bcsub('100', $technicalWeight, 4),
-            ])->forceFill(['lock_version' => $package->lock_version + 1])->save();
+            ])->forceFill([...$this->attributes($validated), 'lock_version' => $package->lock_version + 1])->save();
 
             if ($isNew) {
-                $package->forceFill(['number' => $this->numbers->next(DocumentType::Rfq)])->save();
-                Audit::record('sourcing.created', $package, properties: $parent === null ? [] : ['note' => __('RFQ ulang dari :number', ['number' => $parent->number])]);
+                $package->forceFill(['number' => $this->numbers->next($this->type()->documentType())])->save();
+                Audit::record('sourcing.created', $package, properties: $parent === null ? [] : ['note' => __(':type ulang dari :number', ['type' => $this->type()->label(), 'number' => $parent->number])]);
             }
 
             $this->syncItems($package, array_values(array_map(intval(...), $validated['pr_item_ids'])));
             $this->syncCriteria($package, $validated);
             $this->syncParticipants($package, array_values(array_map(intval(...), $validated['vendor_ids'] ?? [])));
-            $this->assignEvaluators->execute($actor, $package, array_values(array_map(intval(...), $validated['evaluator_ids'] ?? [])));
+            $this->assignEvaluators->execute($actor, $package, array_values(array_map(intval(...), $validated['evaluator_ids'] ?? [])), isset($validated['chair_id']) ? (int) $validated['chair_id'] : null);
+            $this->saveDetails($package, $validated);
 
             return $package->unsetRelations();
         });
+    }
+
+    protected function type(): SourcingType
+    {
+        return SourcingType::Rfq;
+    }
+
+    /** @return array<string, list<mixed>> */
+    protected function rules(): array
+    {
+        return [];
+    }
+
+    /** @return array<string, string> */
+    protected function labels(): array
+    {
+        return [];
+    }
+
+    /**
+     * Kolom paket yang hanya diisi jenis tertentu.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function attributes(array $validated): array
+    {
+        return [];
+    }
+
+    /** @param array<string, mixed> $validated */
+    protected function saveDetails(SourcingPackage $package, array $validated): void {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function normalize(array $data): array
+    {
+        return array_map(fn (mixed $value): mixed => $value instanceof \BackedEnum ? $value->value : $value, $data);
     }
 
     /**
@@ -80,12 +124,6 @@ class SavePackage extends SourcingAction
      */
     private function validate(array $data): array
     {
-        foreach (['evaluation_method', 'award_mode'] as $key) {
-            if (($data[$key] ?? null) instanceof \BackedEnum) {
-                $data[$key] = $data[$key]->value;
-            }
-        }
-
         return Validator::make($data, [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:10000'],
@@ -105,7 +143,9 @@ class SavePackage extends SourcingAction
             'technical_criteria' => ['nullable', 'array', 'max:30'],
             'technical_criteria.*.name' => ['required', 'string', 'max:255'],
             'technical_criteria.*.weight' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:100'],
+            ...$this->rules(),
         ], attributes: [
+            ...$this->labels(),
             'title' => __('Judul'), 'description' => __('Keterangan'), 'submission_deadline' => __('Batas waktu penawaran'), 'evaluation_method' => __('Metode evaluasi'),
             'technical_weight' => __('Bobot teknis'), 'technical_minimum' => __('Nilai teknis minimum'), 'award_mode' => __('Penetapan pemenang'), 'pr_item_ids' => __('Item PR'),
             'vendor_ids' => __('Vendor'), 'evaluator_ids' => __('Evaluator'), 'administrative_criteria.*.name' => __('Kriteria'), 'technical_criteria.*.name' => __('Kriteria'), 'technical_criteria.*.weight' => __('Bobot'),

@@ -22,11 +22,11 @@ class DeclareConflict extends SourcingAction
             attributes: ['has_conflict' => __('Pernyataan'), 'note' => __('Penjelasan')])->validate();
 
         return $this->transact($actor, function () use ($actor, $package, $validated): CommitteeMember {
-            $package = $this->lock($package, SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation);
+            $package = $this->lock($package, SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::SubmissionClosed, SourcingStatus::Opened, SourcingStatus::Evaluation);
             $member = $package->members()->where('user_id', $actor->id)->lockForUpdate()->firstOrFail();
             $hasConflict = (bool) $validated['has_conflict'];
 
-            if ($package->evaluation_locked_at !== null) {
+            if ($package->isScoringLocked()) {
                 throw new BusinessRuleException(__('Hasil evaluasi sudah dikunci.'));
             }
 

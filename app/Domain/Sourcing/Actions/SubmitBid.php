@@ -4,6 +4,7 @@ namespace App\Domain\Sourcing\Actions;
 
 use App\Domain\Evaluation\Enums\AwardMode;
 use App\Domain\Sourcing\Enums\BidStatus;
+use App\Domain\Sourcing\Enums\EnvelopeKind;
 use App\Domain\Sourcing\Enums\RoundType;
 use App\Domain\Sourcing\Enums\SourcingStatus;
 use App\Domain\Sourcing\LatestOffers;
@@ -68,11 +69,29 @@ class SubmitBid extends SourcingAction
             }
 
             $previous = $round->bids()->where('participant_id', $participant->id)->orderByDesc('version')->first();
-            $kept = $this->keptFiles($actor, $previous, $validated['keep_files'] ?? []);
-            $uploads = array_values($validated['files'] ?? []);
+            // Isian berkas teknis hanya ada pada dua sampul. Putaran negosiasi hanya memuat harga.
+            $kinds = match (true) {
+                ! $package->isTwoEnvelope() => ['files' => EnvelopeKind::Single],
+                $round->type === RoundType::Negotiation => ['files' => EnvelopeKind::Price],
+                default => ['technical_files' => EnvelopeKind::Technical, 'files' => EnvelopeKind::Price],
+            };
+            $files = [];
 
-            if (count($kept) + count($uploads) > self::MAX_FILES) {
-                throw new BusinessRuleException(__('Paling banyak :max berkas per penawaran.', ['max' => self::MAX_FILES]));
+            // Sampul harga pada negosiasi tidak memuat ketentuan, karena waktu kirim sudah dinilai di sampul teknis.
+            if (! isset($validated['delivery_days']) && $kinds !== ['files' => EnvelopeKind::Price]) {
+                throw ValidationException::withMessages(['delivery_days' => __('Isi waktu penyerahan.')]);
+            }
+
+            foreach (array_keys($kinds) as $field) {
+                $files[$field] = [array_values($validated[$field] ?? []), $this->keptFiles($actor, $previous, $validated["keep_{$field}"] ?? [], $kinds[$field])];
+
+                if (count($files[$field][0]) + count($files[$field][1]) > self::MAX_FILES) {
+                    throw new BusinessRuleException(__('Paling banyak :max berkas per sampul.', ['max' => self::MAX_FILES]));
+                }
+            }
+
+            if (! isset($kinds['technical_files']) && ($validated['technical_files'] ?? []) !== []) {
+                throw new BusinessRuleException(__('Putaran ini tidak memakai sampul teknis.'));
             }
 
             if ($previous?->status === BidStatus::Submitted) {
@@ -85,10 +104,19 @@ class SubmitBid extends SourcingAction
             ]);
             $bid->save();
 
-            $this->writer->seal($bid, $actor, [
+            $terms = ['delivery_days' => isset($validated['delivery_days']) ? (int) $validated['delivery_days'] : null, 'note' => $validated['note'] ?? null];
+            $prices = [
                 'items' => $items->map(fn (array $row): array => ['id' => $row['item']->id, 'unit_price' => $row['unit_price']->amount, 'discount' => $row['discount']->amount, 'note' => $row['note']])->values()->all(),
-                'delivery_days' => isset($validated['delivery_days']) ? (int) $validated['delivery_days'] : null, 'valid_until' => $validated['valid_until'] ?? null, 'note' => $validated['note'] ?? null,
-            ], $uploads, $kept);
+                'valid_until' => $validated['valid_until'] ?? null,
+            ];
+
+            foreach ($kinds as $field => $kind) {
+                $this->writer->seal($bid, $actor, $kind, match ($kind) {
+                    EnvelopeKind::Technical => ['items' => [], 'valid_until' => null, ...$terms],
+                    EnvelopeKind::Price => [...$prices, ...(isset($kinds['technical_files']) ? ['delivery_days' => null, 'note' => null] : $terms)],
+                    EnvelopeKind::Single => [...$prices, ...$terms],
+                }, ...$files[$field]);
+            }
 
             $this->notifier->participant($package, $participant, TemplateCode::BidReceived, ['kode' => $bid->receipt_code, 'versi' => (string) $bid->version, 'waktu' => $this->notifier->time($bid->submitted_at)]);
 
@@ -108,16 +136,20 @@ class SubmitBid extends SourcingAction
             'items.*.unit_price' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999999999'],
             'items.*.discount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999999999'],
             'items.*.note' => ['nullable', 'string', 'max:500'],
-            'delivery_days' => ['required', 'integer', 'between:0,3650'],
+            'delivery_days' => ['nullable', 'integer', 'between:0,3650'],
             'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'note' => ['nullable', 'string', 'max:5000'],
             'files' => ['nullable', 'array'],
             'files.*' => ['file'],
             'keep_files' => ['nullable', 'array'],
             'keep_files.*' => ['uuid'],
+            'technical_files' => ['nullable', 'array'],
+            'technical_files.*' => ['file'],
+            'keep_technical_files' => ['nullable', 'array'],
+            'keep_technical_files.*' => ['uuid'],
         ], attributes: [
             'items' => __('Harga'), 'items.*.unit_price' => __('Harga satuan'), 'items.*.discount' => __('Diskon'), 'items.*.note' => __('Catatan item'),
-            'delivery_days' => __('Waktu penyerahan'), 'valid_until' => __('Berlaku sampai'), 'note' => __('Catatan'), 'files' => __('Berkas'),
+            'delivery_days' => __('Waktu penyerahan'), 'valid_until' => __('Berlaku sampai'), 'note' => __('Catatan'), 'files' => __('Berkas'), 'technical_files' => __('Berkas teknis'),
         ])->validate();
     }
 
@@ -196,12 +228,12 @@ class SubmitBid extends SourcingAction
      * @param  list<string>  $uuids
      * @return list<array{uuid: string, name: string, mime: string}>
      */
-    private function keptFiles(VendorUser $actor, ?Bid $previous, array $uuids): array
+    private function keptFiles(VendorUser $actor, ?Bid $previous, array $uuids, EnvelopeKind $kind): array
     {
         if ($previous === null || $uuids === []) {
             return [];
         }
 
-        return array_values(array_filter($this->reader->forVendor($actor, $previous)['files'], fn (array $file): bool => in_array($file['uuid'], $uuids, true)));
+        return array_values(array_filter($this->reader->forVendor($actor, $previous)['files'], fn (array $file): bool => ($file['kind'] ?? null) === $kind->value && in_array($file['uuid'], $uuids, true)));
     }
 }

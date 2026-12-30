@@ -30,7 +30,7 @@ class FailPackage extends SourcingAction
 
             // Paket yang batas waktunya lewat boleh dinyatakan gagal walau jadwal penutupan belum berjalan.
             if ($outcome === SourcingStatus::Failed && $package->status === SourcingStatus::Published && ! $package->acceptsBids()) {
-                $this->transition($package, SourcingStatus::Closed, 'sourcing.closed');
+                $this->transition($package, $package->type->closedStatus(), 'sourcing.closed');
             }
 
             $wasPublished = $package->published_at !== null;

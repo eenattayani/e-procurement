@@ -20,7 +20,7 @@ class AnswerQuestion extends SourcingAction
     public function execute(User $actor, SourcingQuestion $question, array $data): SourcingQuestion
     {
         $package = $question->package()->firstOrFail();
-        $this->authorize($actor, 'manage', $package);
+        $this->authorize($actor, 'conduct', $package);
         $validated = Validator::make($data, ['published_question' => ['required', 'string', 'max:5000'], 'answer' => ['required', 'string', 'max:5000']],
             attributes: ['published_question' => __('Pertanyaan yang ditampilkan'), 'answer' => __('Jawaban')])->validate();
 

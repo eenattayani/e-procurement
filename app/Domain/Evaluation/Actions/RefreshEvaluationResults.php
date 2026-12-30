@@ -9,6 +9,7 @@ use App\Domain\Evaluation\EvaluationCalculator;
 use App\Domain\Evaluation\Models\EvaluationResult;
 use App\Domain\Evaluation\Models\EvaluationScore;
 use App\Domain\Sourcing\LatestOffers;
+use App\Domain\Sourcing\Models\Bid;
 use App\Domain\Sourcing\Models\BidItemPrice;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Support\Actions\Action;
@@ -25,22 +26,25 @@ class RefreshEvaluationResults extends Action
     public function execute(SourcingPackage $package): void
     {
         $this->transact($this->context->actor(), function () use ($package): void {
-            if ($package->evaluation_locked_at === null) {
+            if (! $package->isScoringLocked()) {
                 throw new BusinessRuleException(__('Hasil evaluasi belum dikunci.'));
             }
 
             $prices = $this->offers->prices($package);
-            $assessments = $this->assessments($package, array_keys($prices));
+            // Pada dua sampul, peserta yang gugur teknis tetap punya hasil walau harganya tidak pernah dibuka.
+            $participants = array_values($this->offers->openedBids($package)->map(fn (Bid $bid): int => $bid->participant_id)->unique()->all());
+            $assessments = $this->assessments($package, $participants);
             $scopes = $package->award_mode === AwardMode::Item ? $package->items()->pluck('id')->all() : [null];
             $package->results()->delete();
 
             foreach ($scopes as $itemId) {
                 $candidates = [];
 
-                foreach ($prices as $participantId => $rows) {
-                    $candidates[$participantId] = [...$assessments[$participantId], 'price' => $itemId === null
+                foreach ($participants as $participantId) {
+                    $rows = $prices[$participantId] ?? [];
+                    $candidates[$participantId] = [...$assessments[$participantId], 'price' => $itemId === null && $rows !== []
                         ? array_reduce($rows, fn (Money $sum, BidItemPrice $price): Money => $sum->add(Money::of($price->total)), Money::zero())
-                        : (isset($rows[$itemId]) ? Money::of($rows[$itemId]->total) : null)];
+                        : ($itemId !== null && isset($rows[$itemId]) ? Money::of($rows[$itemId]->total) : null)];
                 }
 
                 $results = $this->calculator->rank($candidates, $package->technical_weight, $package->price_weight, $package->technical_minimum, $package->evaluation_method === EvaluationMethod::LowestPrice);

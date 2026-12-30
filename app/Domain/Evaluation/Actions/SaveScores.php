@@ -33,7 +33,7 @@ class SaveScores extends SourcingAction
                 throw new BusinessRuleException(__('Isi pernyataan bebas konflik kepentingan lebih dulu.'));
             }
 
-            if ($package->evaluation_locked_at !== null) {
+            if ($package->isScoringLocked()) {
                 throw new BusinessRuleException(__('Hasil evaluasi sudah dikunci.'));
             }
 

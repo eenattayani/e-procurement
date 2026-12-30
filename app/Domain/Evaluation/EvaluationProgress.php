@@ -7,6 +7,7 @@ use App\Domain\Evaluation\Models\EvaluationScore;
 use App\Domain\Sourcing\LatestOffers;
 use App\Domain\Sourcing\Models\Bid;
 use App\Domain\Sourcing\Models\SourcingPackage;
+use App\Domain\Tendering\TenderReadiness;
 
 /** Kelengkapan penilaian sebelum hasil dikunci. */
 class EvaluationProgress
@@ -29,6 +30,9 @@ class EvaluationProgress
 
         return array_values(array_filter([
             $cleared->isEmpty() ? __('Belum ada evaluator yang menyatakan bebas konflik kepentingan.') : null,
+            // Setelah dikunci panitia tidak dapat diganti, padahal sampul harga dan negosiasi masih perlu dua orang.
+            $package->isTender() && $cleared->isNotEmpty() && $cleared->count() < TenderReadiness::MIN_COMMITTEE
+                ? __('Minimal :min anggota panitia harus bebas konflik kepentingan. Tambahkan anggota lain.', ['min' => TenderReadiness::MIN_COMMITTEE]) : null,
             ...$members->map(fn (CommitteeMember $member): ?string => match (true) {
                 $member->has_conflict === null => __(':name belum mengisi pernyataan konflik kepentingan.', ['name' => $member->user?->name]),
                 $member->isCleared() && (int) ($done[$member->id] ?? 0) < $expected => __(':name belum menyelesaikan penilaian (:done dari :expected).', [

@@ -85,7 +85,7 @@ it('menolak semua orang internal termasuk Super Admin sebelum pembukaan', functi
         expect(fn () => app(SealedBidReader::class)->file($user, $file->load('owner')))->toThrow(AuthorizationException::class);
     }
 
-    expect(fn () => app(SealedBidReader::class)->opened($bid->envelope))->toThrow(AuthorizationException::class)
+    expect(fn () => app(SealedBidReader::class)->opened($bid->envelopes()->sole()))->toThrow(AuthorizationException::class)
         ->and(app(LatestOffers::class)->prices($package))->toBe([])
         ->and(fn () => app(OpenBids::class)->execute($this->market->office->officer, $package))->toThrow(BusinessRuleException::class, 'baru dapat dibuka setelah');
 });

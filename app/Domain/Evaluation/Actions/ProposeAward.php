@@ -14,6 +14,7 @@ use App\Domain\Sourcing\Enums\SourcingStatus;
 use App\Domain\Sourcing\LatestOffers;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Sourcing\Models\SourcingParticipant;
+use App\Domain\Tendering\Enums\ObjectionStatus;
 use App\Domain\Vendor\VendorEligibility;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Money\Money;
@@ -51,6 +52,10 @@ class ProposeAward extends SourcingAction
                 throw ValidationException::withMessages(['reason' => __('Tulis alasan karena pemenang yang dipilih bukan peringkat 1.')]);
             }
 
+            if (blank($reason) && $package->objections()->where('status', ObjectionStatus::Accepted)->exists()) {
+                throw ValidationException::withMessages(['reason' => __('Tulis alasan pemilihan setelah sanggahan diterima.')]);
+            }
+
             $this->store($actor, $package, $selected, $reason);
             $this->transition($package, SourcingStatus::AwardApproval, 'sourcing.award_proposed', ['note' => $reason]);
             $this->submit->execute($actor, $package);
@@ -68,7 +73,7 @@ class ProposeAward extends SourcingAction
         $results = $package->results()->with('item')->whereNotNull('rank')->get()->toBase()->groupBy(fn (EvaluationResult $result): int => $result->sourcing_item_id ?? 0);
 
         if ($results->isEmpty()) {
-            throw new BusinessRuleException(__('Tidak ada peserta yang lulus. Nyatakan RFQ ini gagal.'));
+            throw new BusinessRuleException(__('Tidak ada peserta yang lulus. Nyatakan paket ini gagal.'));
         }
 
         // Item tanpa peserta yang lulus tidak memiliki pemenang, dan jumlahnya kembali ke PR setelah disetujui.

@@ -31,6 +31,6 @@ class EvaluationScorePolicy extends InternalPolicy
             return false;
         }
 
-        return $member->user_id === $actor->getKey() || $member->package?->evaluation_locked_at !== null;
+        return $member->user_id === $actor->getKey() || $member->package?->isScoringLocked() === true;
     }
 }

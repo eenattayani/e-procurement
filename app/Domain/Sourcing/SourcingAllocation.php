@@ -2,12 +2,14 @@
 
 namespace App\Domain\Sourcing;
 
+use App\Domain\Evaluation\Models\AwardItem;
 use App\Domain\Ordering\Models\PurchaseOrderAllocation;
 use App\Domain\Requisition\Actions\SyncRequisitionProgress;
 use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\Models\PurchaseRequisitionItem;
+use App\Domain\Sourcing\Enums\SourcingType;
 use App\Domain\Sourcing\Models\SourcingItem;
 use App\Domain\Sourcing\Models\SourcingItemSource;
 use App\Domain\Sourcing\Models\SourcingPackage;
@@ -25,13 +27,13 @@ class SourcingAllocation
 {
     public function __construct(private readonly SyncRequisitionProgress $progress, private readonly Modules $modules) {}
 
-    /** @return Builder<PurchaseRequisitionItem> Item PR yang masih dapat dimasukkan ke RFQ */
-    public function availableItems(): Builder
+    /** @return Builder<PurchaseRequisitionItem> Item PR yang masih dapat dimasukkan ke paket jenis ini */
+    public function availableItems(SourcingType $type = SourcingType::Rfq): Builder
     {
         return PurchaseRequisitionItem::query()->whereColumn('sourced_quantity', '<', 'quantity')
             ->whereHas('requisition', fn (Builder $requisition) => $requisition
                 ->whereIn('status', [RequisitionStatus::Approved, RequisitionStatus::InSourcing, RequisitionStatus::PartiallyOrdered])
-                ->whereIn('method', $this->methods())
+                ->whereIn('method', $this->methods($type))
                 ->whereDoesntHave('methodChanges', fn (Builder $changes) => $changes->whereNotNull('open_key')));
     }
 
@@ -56,7 +58,7 @@ class SourcingAllocation
         $lines = [];
 
         foreach ($items as $item) {
-            $this->ensureUsable($item);
+            $this->ensureUsable($item, $package->type);
             $key = $item->item_id === null ? "pr:{$item->id}" : "item:{$item->item_id}:{$item->unit_id}:".hash('xxh128', trim((string) $item->specification));
             $lines[$key][] = $item;
         }
@@ -109,6 +111,17 @@ class SourcingAllocation
         $this->progress->execute($items, $note);
     }
 
+    /** @param list<int> $awardIds Item paket yang tidak dimenangkan siapa pun kembali ke PR */
+    public function releaseUnawarded(SourcingPackage $package, array $awardIds): void
+    {
+        $awarded = AwardItem::query()->whereIn('award_id', $awardIds)->pluck('sourcing_item_id')->all();
+        $unawarded = array_values($package->items()->whereKeyNot($awarded)->pluck('id')->map(intval(...))->all());
+
+        if ($unawarded !== []) {
+            $this->release($package, $unawarded, $package->number);
+        }
+    }
+
     /** Jumlah yang belum dikembalikan ke PR dan belum masuk PO. */
     public function remaining(SourcingItemSource $source, ?int $exceptOrderId = null): string
     {
@@ -119,14 +132,14 @@ class SourcingAllocation
         return Quantity::subtract(Quantity::subtract($source->quantity, $source->released_quantity), $ordered);
     }
 
-    private function ensureUsable(PurchaseRequisitionItem $item): void
+    private function ensureUsable(PurchaseRequisitionItem $item, SourcingType $type): void
     {
         /** @var PurchaseRequisition $requisition */
         $requisition = $item->requisition;
         $this->progress->ensureProcurable($requisition);
 
-        if (! in_array($requisition->method, $this->methods(), true)) {
-            throw new BusinessRuleException(__('PR :number memakai metode :method, bukan RFQ.', ['number' => $requisition->number, 'method' => $requisition->method?->label()]));
+        if (! in_array($requisition->method, $this->methods($type), true)) {
+            throw new BusinessRuleException(__('PR :number memakai metode :method, bukan :type.', ['number' => $requisition->number, 'method' => $requisition->method?->label(), 'type' => $type->label()]));
         }
 
         if (Quantity::compare($this->available($item), '0') <= 0) {
@@ -135,8 +148,13 @@ class SourcingAllocation
     }
 
     /** @return list<ProcurementMethod> Tanpa modul E-Tendering, PR bernilai besar memakai RFQ (PRD 9.1). */
-    private function methods(): array
+    private function methods(SourcingType $type): array
     {
-        return $this->modules->isEnabled(Module::Tendering) ? [ProcurementMethod::Rfq] : [ProcurementMethod::Rfq, ProcurementMethod::Tender];
+        $isTendering = $this->modules->isEnabled(Module::Tendering);
+
+        return match ($type) {
+            SourcingType::Rfq => $isTendering ? [ProcurementMethod::Rfq] : [ProcurementMethod::Rfq, ProcurementMethod::Tender],
+            SourcingType::Tender => $isTendering ? [ProcurementMethod::Tender] : [],
+        };
     }
 }
