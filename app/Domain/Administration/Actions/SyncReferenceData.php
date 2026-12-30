@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Domain\Administration\Actions;
+
+use App\Domain\Administration\Enums\Permission;
+use App\Domain\Administration\Enums\RoleName;
+use App\Domain\Administration\Models\Role;
+use App\Support\Actions\Action;
+use App\Support\Numbering\DocumentNumberFormat;
+use App\Support\Numbering\DocumentType;
+use App\Support\Numbering\ResetPeriod;
+use Spatie\Permission\Models\Permission as PermissionModel;
+use Spatie\Permission\PermissionRegistrar;
+
+/**
+ * Data wajib aplikasi. Aman dijalankan ulang saat pembaruan: hanya menambah yang belum ada,
+ * dan tidak menimpa izin atau format yang sudah diubah klien. Tidak pernah membuat akun.
+ */
+class SyncReferenceData extends Action
+{
+    public function execute(): void
+    {
+        $this->transact(null, function (): void {
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+            $roles = [];
+
+            foreach (RoleName::cases() as $name) {
+                $role = Role::query()->where(['name' => $name->value, 'guard_name' => 'web'])->first() ?? new Role(['name' => $name->value]);
+
+                if (! $role->exists) {
+                    $role->forceFill(['label' => $name->label(), 'is_system' => true])->save();
+                }
+
+                $roles[$name->value] = $role;
+            }
+
+            foreach (Permission::cases() as $permission) {
+                $model = PermissionModel::query()->firstOrCreate(['name' => $permission->value, 'guard_name' => 'web']);
+
+                // Izin baru diberikan ke peran bawaan sekali saja, sehingga pencabutan oleh klien tetap berlaku.
+                if ($model->wasRecentlyCreated) {
+                    $model->roles()->syncWithoutDetaching(array_map(fn (RoleName $name): int => $roles[$name->value]->id, $permission->defaultRoles()));
+                }
+            }
+
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+            foreach (DocumentType::cases() as $type) {
+                DocumentNumberFormat::query()->firstOrCreate(['document_type' => $type], [
+                    'pattern' => $type->defaultPattern(),
+                    'reset_period' => ResetPeriod::Yearly,
+                    'padding' => 4,
+                ]);
+            }
+        });
+    }
+}
