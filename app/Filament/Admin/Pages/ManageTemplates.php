@@ -67,7 +67,7 @@ class ManageTemplates extends Page
                 array_keys(TemplateCode::from($arguments['code'])->placeholders()),
             )))
             ->schema([
-                TextInput::make('subject')->label(fn (Action $action): string => TemplateCode::from($action->getArguments()['code'])->channel() === 'pdf' ? __('Judul') : __('Subjek'))->required()->maxLength(200),
+                TextInput::make('subject')->label(fn (Action $action): string => TemplateCode::tryFrom((string) ($action->getArguments()['code'] ?? ''))?->channel() === 'pdf' ? __('Judul') : __('Subjek'))->required()->maxLength(200),
                 Textarea::make('body')->label(__('Isi'))->required()->rows(12)->maxLength(5000),
             ])
             ->fillForm(function (array $arguments): array {
