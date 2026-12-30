@@ -25,7 +25,6 @@ use App\Domain\Vendor\Models\VendorUser;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\Seeder;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Date;
 
 /** Dipanggil DemoSeeder. Waktu dimundurkan agar riwayat dan masa berlaku terlihat wajar. */
@@ -33,14 +32,14 @@ class DemoVendorSeeder extends Seeder
 {
     /** Nama, kategori, kota, dan keadaan akhir. Nomor urutnya menjadi alamat akun vendorNN@demo.test. */
     private const array VENDORS = [
-        ['PT Fiktif Kertas Makmur', ['ATK'], 'Jakarta', 'avl'],
+        ['PT Fiktif Kertas Makmur', ['ATK', 'TI'], 'Jakarta', 'avl'],
         ['PT Fiktif Solusi Komputer', ['TI', 'JTI'], 'Jakarta', 'avl'],
-        ['CV Fiktif Mebel Rapi', ['FURN'], 'Semarang', 'active'],
+        ['CV Fiktif Mebel Rapi', ['FURN', 'ATK'], 'Semarang', 'active'],
         ['PT Fiktif Aman Kerja', ['APD'], 'Surabaya', 'active'],
-        ['CV Fiktif Cahaya Listrik', ['LIST'], 'Bandung', 'active'],
-        ['PT Fiktif Bersih Selalu', ['BERSIH', 'JBERSIH'], 'Jakarta', 'expiring'],
+        ['CV Fiktif Cahaya Listrik', ['LIST', 'APD', 'TI'], 'Bandung', 'active'],
+        ['PT Fiktif Bersih Selalu', ['BERSIH', 'JBERSIH', 'APD', 'ATK'], 'Jakarta', 'expiring'],
         ['PT Fiktif Rawat Gedung', ['JPELIHARA'], 'Tangerang', 'expired'],
-        ['PT Fiktif Awan Data', ['JTI'], 'Yogyakarta', 'bank_change'],
+        ['PT Fiktif Awan Data', ['JTI', 'TI'], 'Yogyakarta', 'bank_change'],
         ['PT Fiktif Mitra Audit', ['JPROF'], 'Jakarta', 'blacklist_proposed'],
         ['CV Fiktif Alat Kantor', ['ATK', 'FURN'], 'Bekasi', 'inactive'],
         ['PT Fiktif Jaringan Prima', ['TI'], 'Depok', 'verification'],
@@ -129,12 +128,12 @@ class DemoVendorSeeder extends Seeder
         foreach (VendorDocumentType::query()->mandatory()->get() as $type) {
             app(SubmitVendorDocument::class)->execute($owner, $vendor, [
                 'type_id' => $type->id, 'number' => sprintf('CONTOH/%s/%03d', $type->code, $number), 'expires_at' => $type->has_expiry ? $permitExpiry : null,
-                'file' => $this->pdf("{$type->name} - {$vendor->name}"),
+                'file' => DemoPdf::make("{$type->name} - {$vendor->name}"),
             ]);
         }
 
         app(SubmitVendorBankAccount::class)->execute($owner, $vendor, [
-            'bank_name' => 'Bank Contoh', 'branch' => $city, 'account_number' => sprintf('000%07d', $number), 'account_holder' => $vendor->name, 'file' => $this->pdf("Bukti rekening - {$vendor->name}"),
+            'bank_name' => 'Bank Contoh', 'branch' => $city, 'account_number' => sprintf('000%07d', $number), 'account_holder' => $vendor->name, 'file' => DemoPdf::make("Bukti rekening - {$vendor->name}"),
         ]);
     }
 
@@ -169,7 +168,7 @@ class DemoVendorSeeder extends Seeder
             'avl' => app(SetVendorAvl::class)->execute($manager, $vendor, true),
             'inactive' => app(DeactivateVendor::class)->execute($manager, $vendor, 'Perusahaan sedang menghentikan kegiatan sementara.'),
             'bank_change' => app(SubmitVendorBankAccount::class)->execute($owner, $vendor, [
-                'bank_name' => 'Bank Contoh Lain', 'account_number' => '0009999999', 'account_holder' => $vendor->name, 'file' => $this->pdf("Rekening baru - {$vendor->name}"),
+                'bank_name' => 'Bank Contoh Lain', 'account_number' => '0009999999', 'account_holder' => $vendor->name, 'file' => DemoPdf::make("Rekening baru - {$vendor->name}"),
             ]),
             'blacklist_proposed' => app(ProposeVendorBlacklist::class)->execute($this->officer, $vendor, [
                 'reason' => 'Tiga kali terlambat menyerahkan hasil pekerjaan (contoh).', 'starts_at' => $now->toDateString(), 'ends_at' => $now->copy()->addYear()->toDateString(),
@@ -184,31 +183,5 @@ class DemoVendorSeeder extends Seeder
         $staff = app(SaveVendorUser::class)->execute($owner, $owner->vendor, ['name' => 'Staf Vendor 01', 'email' => 'vendor01.staf@demo.test', 'role' => 'staff', 'is_active' => true]);
         $staff->markEmailAsVerified();
         app(ChangeOwnPassword::class)->execute($staff, $password);
-    }
-
-    /** PDF satu halaman yang sah agar dapat dibuka saat peragaan. */
-    private function pdf(string $text): UploadedFile
-    {
-        $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
-        $stream = "BT /F1 16 Tf 60 760 Td (DOKUMEN CONTOH - FIKTIF) Tj 0 -28 Td /F1 12 Tf ({$text}) Tj ET";
-        $objects = [
-            '<< /Type /Catalog /Pages 2 0 R >>',
-            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-            '<< /Length '.strlen($stream)." >>\nstream\n{$stream}\nendstream",
-            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-        ];
-        $pdf = "%PDF-1.4\n";
-        $offsets = '';
-
-        foreach ($objects as $index => $object) {
-            $offsets .= sprintf("%010d 00000 n \n", strlen($pdf));
-            $pdf .= ($index + 1)." 0 obj\n{$object}\nendobj\n";
-        }
-
-        $xref = strlen($pdf);
-        $pdf .= "xref\n0 6\n0000000000 65535 f \n{$offsets}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
-
-        return UploadedFile::fake()->createWithContent('dokumen-contoh.pdf', $pdf);
     }
 }

@@ -4,15 +4,8 @@ namespace Database\Seeders;
 
 use App\Domain\Administration\Models\User;
 use App\Domain\Approval\Actions\CreateApprovalDelegation;
-use App\Domain\Approval\Actions\DecideApproval;
 use App\Domain\Approval\Enums\ApprovalDecision;
-use App\Domain\Approval\Enums\ApprovalStepStatus;
-use App\Domain\Approval\Models\Approvable;
-use App\Domain\Approval\Models\ApprovalStep;
-use App\Domain\Budget\Actions\SaveBudget;
 use App\Domain\Budget\Models\Budget;
-use App\Domain\Master\Models\Category;
-use App\Domain\Master\Models\Item;
 use App\Domain\Planning\Actions\AllocatePlanBudgets;
 use App\Domain\Planning\Actions\SavePlanItem;
 use App\Domain\Planning\Actions\SaveProcurementPlan;
@@ -21,30 +14,19 @@ use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Domain\Requisition\Actions\CancelRequisition;
 use App\Domain\Requisition\Actions\RequestMethodChange;
-use App\Domain\Requisition\Actions\SaveRequisition;
-use App\Domain\Requisition\Actions\SubmitRequisition;
-use App\Domain\Requisition\Models\PurchaseRequisition;
-use Carbon\CarbonInterface;
+use Database\Seeders\Concerns\BuildsDocuments;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Date;
 
 /** Dipanggil DemoSeeder. Rencana, anggaran, dan PR dalam berbagai status, termasuk yang menunggu persetujuan. */
 class DemoProcurementSeeder extends Seeder
 {
-    /** @var array<string, User> */
-    private array $users;
-
-    private CarbonInterface $now;
-
-    private CarbonInterface $needed;
+    use BuildsDocuments;
 
     /** @param array<string, User> $users */
     public function run(array $users): void
     {
-        $this->users = $users;
-        $this->now = Date::now();
-        // Semua kebutuhan jatuh pada satu tahun anggaran, juga bila data demo dibuat pada akhir tahun.
-        $this->needed = $this->now->copy()->addDays(45);
+        $this->begin($users);
 
         try {
             $plan = $this->technologyPlan();
@@ -57,11 +39,6 @@ class DemoProcurementSeeder extends Seeder
         app(CreateApprovalDelegation::class)->execute($this->users['head'], [
             'delegate_id' => $this->users['head2']->id, 'starts_at' => $this->now->copy()->addDays(7)->toDateString(), 'ends_at' => $this->now->copy()->addDays(14)->toDateString(), 'reason' => 'Cuti tahunan (contoh)',
         ]);
-    }
-
-    private function daysAgo(int $days): void
-    {
-        Date::setTestNow($this->now->copy()->subDays($days));
     }
 
     private function technologyPlan(): ProcurementPlan
@@ -164,56 +141,5 @@ class DemoProcurementSeeder extends Seeder
         }
 
         return app(SubmitPlan::class)->execute($requester, $plan);
-    }
-
-    private function budget(User $member, string $code, string $name, ?string $category, string $allocated): Budget
-    {
-        return app(SaveBudget::class)->execute($this->users['finance'], [
-            'fiscal_year' => $this->needed->year, 'division_id' => $member->division_id, 'category_id' => $category === null ? null : $this->category($category),
-            'code' => $code, 'name' => $name, 'funding_source' => 'Opex', 'is_active' => true, 'allocated' => $allocated,
-        ]);
-    }
-
-    private function category(string $code): int
-    {
-        return Category::query()->where('code', $code)->firstOrFail()->id;
-    }
-
-    /**
-     * @param  list<array{string, string, ProcurementPlanItem|Budget}>  $lines  kode barang, jumlah, lalu item rencana atau anggaran
-     * @param  array<string, mixed>  $overrides
-     */
-    private function requisition(User $requester, string $title, array $lines, array $overrides = []): PurchaseRequisition
-    {
-        return app(SaveRequisition::class)->execute($requester, [
-            'title' => $title, 'priority' => 'normal', 'needed_at' => $this->needed->toDateString(),
-            'items' => array_map(function (array $line): array {
-                [$code, $quantity, $source] = $line;
-                $item = Item::query()->where('code', $code)->firstOrFail();
-
-                return [
-                    'item_id' => $item->id, 'category_id' => $item->category_id, 'description' => $item->name, 'unit_id' => $item->unit_id, 'quantity' => $quantity, 'estimated_price' => $item->reference_price,
-                    'plan_item_id' => $source instanceof ProcurementPlanItem ? $source->id : null, 'budget_id' => $source instanceof ProcurementPlanItem ? $source->budget_id : $source->id,
-                ];
-            }, $lines),
-            ...$overrides,
-        ]);
-    }
-
-    /** @param array<string, int> $approvals penyetuju dan berapa hari yang lalu */
-    private function submit(PurchaseRequisition $requisition, array $approvals = []): void
-    {
-        app(SubmitRequisition::class)->execute($requisition->requester, $requisition);
-
-        foreach ($approvals as $approver => $days) {
-            $this->daysAgo($days);
-            $this->decide($approver, $requisition);
-        }
-    }
-
-    private function decide(string $approver, Approvable $document, ApprovalDecision $decision = ApprovalDecision::Approve, ?string $note = null): void
-    {
-        $step = ApprovalStep::query()->where('status', ApprovalStepStatus::Pending)->whereIn('request_id', $document->approvalRequests()->select('id'))->firstOrFail();
-        app(DecideApproval::class)->execute($this->users[$approver], $step, $decision, $note);
     }
 }

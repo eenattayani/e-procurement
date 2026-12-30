@@ -4,9 +4,13 @@ use App\Domain\Administration\Models\Division;
 use App\Domain\Administration\Models\User;
 use App\Domain\Approval\ApprovalInbox;
 use App\Domain\Master\Models\Item;
+use App\Domain\Ordering\Enums\OrderStatus;
+use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
+use App\Domain\Sourcing\Enums\SourcingStatus;
+use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorUser;
@@ -43,8 +47,16 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
     // Setiap keadaan PR yang sudah ada layarnya dapat diperagakan, dan anggaran cocok dengan ledger.
     expect(PurchaseRequisition::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
         RequisitionStatus::Draft, RequisitionStatus::Submitted, RequisitionStatus::Revision, RequisitionStatus::Approved, RequisitionStatus::Rejected, RequisitionStatus::Cancelled,
+        RequisitionStatus::InSourcing, RequisitionStatus::PartiallyOrdered, RequisitionStatus::Ordered,
     ])->and(PurchaseRequisition::query()->where('status', RequisitionStatus::Approved)->pluck('method')->all())->toContain(ProcurementMethod::Direct, ProcurementMethod::Rfq);
     $this->artisan('budget:reconcile')->assertSuccessful();
+
+    // RFQ dan PO tersedia pada setiap tahap yang memiliki layar.
+    expect(SourcingPackage::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
+        SourcingStatus::Draft, SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation, SourcingStatus::AwardApproval, SourcingStatus::Awarded, SourcingStatus::Cancelled,
+    ])->and(PurchaseOrder::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
+        OrderStatus::Draft, OrderStatus::PendingApproval, OrderStatus::Approved, OrderStatus::Sent, OrderStatus::Acknowledged,
+    ]);
 
     // Setiap penyetuju punya antrean: kepala divisi, Procurement Manager, dan Management.
     foreach (['head', 'head2', 'manager', 'management'] as $approver) {

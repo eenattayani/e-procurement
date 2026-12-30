@@ -39,6 +39,7 @@ class DemoSeeder extends Seeder
             'officer' => $this->users['officer'], 'manager' => $this->users['manager'], 'finance' => $this->users['finance'], 'password' => $password,
         ]);
         $this->callWith(DemoProcurementSeeder::class, ['users' => $this->users]);
+        $this->callWith(DemoSourcingSeeder::class, ['users' => $this->users]);
     }
 
     private function guard(): string
