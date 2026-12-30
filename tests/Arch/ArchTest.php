@@ -5,10 +5,10 @@ use App\Support\Policies\InternalPolicy;
 
 arch('tidak ada fungsi debug')->expect(['dd', 'dump', 'ray', 'var_dump', 'eval'])->not->toBeUsed();
 arch('enum domain')->expect('App\Domain')->enums()->toBeStringBackedEnums();
-arch('action mewarisi dasar yang sama')->expect(['App\Domain\Administration\Actions', 'App\Domain\Master\Actions', 'App\Domain\Vendor\Actions'])->toExtend(Action::class);
+arch('action mewarisi dasar yang sama')->expect(['App\Domain\Administration\Actions', 'App\Domain\Master\Actions', 'App\Domain\Vendor\Actions', 'App\Domain\Approval\Actions', 'App\Domain\Budget\Actions', 'App\Domain\Planning\Actions', 'App\Domain\Requisition\Actions'])->toExtend(Action::class);
 arch('kode inti tidak bergantung pada kode klien')->expect('App\Extensions')->not->toBeUsedIn(['App\Domain', 'App\Support', 'App\Filament', 'App\Http']);
 arch('domain tidak bergantung pada layar')->expect('App\Filament')->not->toBeUsedIn(['App\Domain', 'App\Support']);
-arch('policy internal menolak secara bawaan')->expect(['App\Domain\Administration\Policies', 'App\Domain\Master\Policies', 'App\Domain\Vendor\Policies'])->toExtend(InternalPolicy::class);
+arch('policy internal menolak secara bawaan')->expect(['App\Domain\Administration\Policies', 'App\Domain\Master\Policies', 'App\Domain\Vendor\Policies', 'App\Domain\Approval\Policies', 'App\Domain\Budget\Policies', 'App\Domain\Planning\Policies', 'App\Domain\Requisition\Policies'])->toExtend(InternalPolicy::class);
 
 function sourceFiles(string $directory): array
 {

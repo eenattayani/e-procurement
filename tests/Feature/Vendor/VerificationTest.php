@@ -258,6 +258,9 @@ describe('rekening bank', function () {
 });
 
 describe('AVL, nonaktif, dan usulan blacklist', function () {
+    // Usulan blacklist membutuhkan Procurement Manager lain sebagai penyetuju.
+    beforeEach(fn () => internalUser(RoleName::ProcurementManager));
+
     it('mengatur AVL hanya untuk vendor layak dan melepasnya saat nonaktif', function () {
         $officer = internalUser(RoleName::ProcurementOfficer);
         $vendor = activeVendor();

@@ -1,8 +1,28 @@
 <?php
 
 use App\Domain\Administration\Enums\RoleName;
+use App\Domain\Administration\Models\Division;
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\Actions\CreateApprovalDelegation;
+use App\Domain\Approval\Actions\DecideApproval;
+use App\Domain\Approval\Enums\ApprovalDecision;
+use App\Domain\Approval\Enums\ApprovalStepStatus;
+use App\Domain\Approval\Models\Approvable;
+use App\Domain\Approval\Models\ApprovalDelegation;
+use App\Domain\Approval\Models\ApprovalRequest;
+use App\Domain\Approval\Models\ApprovalStep;
+use App\Domain\Budget\Actions\SaveBudget;
+use App\Domain\Budget\Models\Budget;
 use App\Domain\Master\Models\Category;
+use App\Domain\Master\Models\Unit;
+use App\Domain\Planning\Actions\SavePlanItem;
+use App\Domain\Planning\Actions\SaveProcurementPlan;
+use App\Domain\Planning\Actions\SubmitPlan;
+use App\Domain\Planning\Models\ProcurementPlan;
+use App\Domain\Requisition\Actions\SaveRequisition;
+use App\Domain\Requisition\Actions\SubmitRequisition;
+use App\Domain\Requisition\Enums\RequisitionStatus;
+use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Vendor\Actions\ActivateVendor;
 use App\Domain\Vendor\Actions\ReviewVendorBankAccount;
 use App\Domain\Vendor\Actions\ReviewVendorDocument;
@@ -18,10 +38,15 @@ use App\Domain\Vendor\Models\VendorUser;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
-pest()->extend(TestCase::class)->in('Concurrency');
+// Uji akses bersamaan memakai database dasar tanpa transaksi, juga saat test berjalan paralel. Kunci ini membuatnya bergantian
+// dan terlepas sendiri saat koneksi ditutup di akhir test.
+pest()->extend(TestCase::class)->beforeEach(function () {
+    expect((int) DB::scalar("select get_lock('eprocurement_concurrency', 120)"))->toBe(1);
+})->in('Concurrency');
 
 function internalUser(RoleName ...$roles): User
 {
@@ -106,4 +131,136 @@ function activeVendor(): Vendor
     $vendor->bankAccounts()->get()->each(fn ($account) => app(ReviewVendorBankAccount::class)->execute(internalUser(RoleName::Finance), $account, true));
 
     return app(ActivateVendor::class)->execute($officer, $vendor);
+}
+
+/** Satu divisi beserta orang yang dibutuhkan alur PR. */
+final class Workplace
+{
+    public Division $division;
+
+    public User $requester;
+
+    public User $head;
+
+    public User $officer;
+
+    public User $manager;
+
+    public User $management;
+
+    public User $finance;
+
+    public function __construct()
+    {
+        $this->division = Division::factory()->create();
+        $this->requester = $this->member(RoleName::Requester);
+        $this->head = $this->member(RoleName::DivisionHead);
+        $this->division->forceFill(['head_user_id' => $this->head->id])->save();
+        $this->officer = internalUser(RoleName::ProcurementOfficer);
+        $this->manager = internalUser(RoleName::ProcurementManager);
+        $this->management = internalUser(RoleName::Management);
+        $this->finance = internalUser(RoleName::Finance);
+    }
+
+    public function member(RoleName ...$roles): User
+    {
+        $user = internalUser(...$roles);
+        $user->forceFill(['division_id' => $this->division->id])->save();
+
+        return $user->refresh();
+    }
+
+    /** @param array<string, mixed> $overrides */
+    public function budget(string $allocated = '100000000', array $overrides = []): Budget
+    {
+        return app(SaveBudget::class)->execute($this->finance, [
+            'fiscal_year' => now()->addMonth()->year, 'division_id' => $this->division->id, 'category_id' => null, 'code' => fake()->unique()->bothify('AGR-####'),
+            'name' => 'Operasional', 'funding_source' => 'Opex', 'is_active' => true, 'allocated' => $allocated, ...$overrides,
+        ]);
+    }
+
+    /** @param array<string, mixed> $overrides */
+    public function line(?Budget $budget, string $price = '1000000', array $overrides = []): array
+    {
+        return [
+            'category_id' => $budget?->category_id ?? Category::factory()->create()->id, 'description' => 'Laptop kerja', 'unit_id' => $this->unit()->id,
+            'quantity' => '1', 'estimated_price' => $price, 'budget_id' => $budget?->id, ...$overrides,
+        ];
+    }
+
+    /** @param array<string, mixed> $overrides */
+    public function requisition(?Budget $budget, string $price = '1000000', array $overrides = []): PurchaseRequisition
+    {
+        return app(SaveRequisition::class)->execute($this->requester, [
+            'title' => 'Kebutuhan kerja', 'priority' => 'normal', 'needed_at' => now()->addMonth()->toDateString(), 'unplanned_reason' => 'Kebutuhan mendadak',
+            'items' => [$this->line($budget, $price)], ...$overrides,
+        ]);
+    }
+
+    public function submitted(?Budget $budget, string $price = '1000000'): PurchaseRequisition
+    {
+        return app(SubmitRequisition::class)->execute($this->requester, $this->requisition($budget, $price));
+    }
+
+    /** Melewati semua tingkat dengan penyetuju yang sebenarnya. */
+    public function approved(?Budget $budget, string $price = '1000000'): PurchaseRequisition
+    {
+        $requisition = $this->submitted($budget, $price);
+
+        foreach ([$this->head, $this->manager, $this->management] as $approver) {
+            if ($requisition->refresh()->status === RequisitionStatus::Submitted) {
+                decide($approver, $requisition);
+            }
+        }
+
+        return $requisition->refresh();
+    }
+
+    /** @param list<array<string, mixed>> $items */
+    public function draftPlan(array $items = [[]], ?int $year = null): ProcurementPlan
+    {
+        $plan = app(SaveProcurementPlan::class)->execute($this->requester, ['fiscal_year' => $year ?? now()->addMonth()->year]);
+
+        foreach ($items as $item) {
+            app(SavePlanItem::class)->execute($this->requester, $plan, planItemData($item));
+        }
+
+        return $plan;
+    }
+
+    /** @param list<array<string, mixed>> $items */
+    public function activePlan(array $items = [[]], ?int $year = null): ProcurementPlan
+    {
+        $plan = app(SubmitPlan::class)->execute($this->requester, $this->draftPlan($items, $year));
+        decide($this->head, $plan);
+
+        return $plan->refresh();
+    }
+
+    public function unit(): Unit
+    {
+        return Unit::query()->firstOrCreate(['code' => 'PCS'], ['name' => 'Buah', 'decimal_places' => 0]);
+    }
+}
+
+function planItemData(array $overrides = []): array
+{
+    return ['category_id' => $overrides['category_id'] ?? Category::factory()->create()->id, 'name' => 'Laptop', 'funding_source' => 'Opex', 'estimated_amount' => '50000000', 'planned_month' => 3, ...$overrides];
+}
+
+function currentStep(Approvable $document): ApprovalStep
+{
+    return ApprovalStep::query()->where('status', ApprovalStepStatus::Pending)->whereIn('request_id', $document->approvalRequests()->select('id'))->firstOrFail();
+}
+
+function decide(User $actor, Approvable $document, ApprovalDecision $decision = ApprovalDecision::Approve, ?string $note = null): ApprovalRequest
+{
+    return app(DecideApproval::class)->execute($actor, currentStep($document), $decision, $note ?? ($decision === ApprovalDecision::Approve ? null : 'Perlu diperbaiki'));
+}
+
+function delegate(User $from, User $to, array $overrides = []): ApprovalDelegation
+{
+    $today = ApprovalDelegation::today();
+
+    return app(CreateApprovalDelegation::class)->execute($from, ['delegate_id' => $to->id, 'starts_at' => $today, 'ends_at' => $today, 'reason' => 'Cuti', ...$overrides]);
 }
