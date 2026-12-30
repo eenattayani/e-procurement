@@ -56,6 +56,18 @@ class StorePrivateFile extends Action
         });
     }
 
+    /**
+     * Pemeriksaan yang sama tanpa menyimpan, untuk berkas yang harus dienkripsi lebih dulu.
+     *
+     * @return array{string, string} Nama aman dan jenis MIME
+     */
+    public function inspect(UploadedFile $file): array
+    {
+        $type = $this->validate($file, FileType::cases());
+
+        return [$this->safeName($file->getClientOriginalName(), $type), $type->mime()];
+    }
+
     /** @param list<FileType> $allowed */
     private function validate(UploadedFile $file, array $allowed): FileType
     {

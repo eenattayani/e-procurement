@@ -87,6 +87,10 @@ class SyncReferenceData extends Action
             [ApprovalDocumentType::ProcurementPlan, 'Rencana pengadaan', '0', null, [$head]],
             [ApprovalDocumentType::MethodChange, 'Penggantian metode pengadaan', '0', null, [$manager]],
             [ApprovalDocumentType::VendorBlacklist, 'Blacklist vendor', '0', null, [$manager]],
+            [ApprovalDocumentType::Award, 'Pemenang sampai Rp200 juta', '0', '200000000', [$manager]],
+            [ApprovalDocumentType::Award, 'Pemenang di atas Rp200 juta', '200000000', null, [$manager, $role(RoleName::Management)]],
+            [ApprovalDocumentType::PurchaseOrder, 'PO sampai Rp200 juta', '0', '200000000', [$manager]],
+            [ApprovalDocumentType::PurchaseOrder, 'PO di atas Rp200 juta', '200000000', null, [$manager, $role(RoleName::Management)]],
         ];
         $configured = ApprovalRule::query()->distinct()->pluck('document_type')->all();
 

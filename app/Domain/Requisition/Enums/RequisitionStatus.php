@@ -62,8 +62,9 @@ enum RequisitionStatus: string implements Badgeable
             self::Revision => [self::Submitted, self::Cancelled],
             self::Approved => [self::InSourcing, self::PartiallyOrdered, self::Ordered, self::Cancelled],
             self::InSourcing => [self::Approved, self::PartiallyOrdered, self::Ordered],
-            self::PartiallyOrdered => [self::Ordered, self::Approved],
-            self::Ordered => [self::PartiallyOrdered],
+            // Mundur saat PO dibatalkan atau direvisi, mengikuti jumlah yang masih dipesan.
+            self::PartiallyOrdered => [self::Ordered, self::InSourcing, self::Approved],
+            self::Ordered => [self::PartiallyOrdered, self::InSourcing, self::Approved],
             self::Rejected, self::Cancelled => [],
         };
     }

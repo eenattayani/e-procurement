@@ -18,7 +18,7 @@ class TemplateRenderer
     public function render(TemplateCode $code, array $data): array
     {
         $template = DocumentTemplate::query()
-            ->where(['code' => $code, 'channel' => 'email', 'is_active' => true])
+            ->where(['code' => $code, 'channel' => $code->channel(), 'is_active' => true])
             ->latest('version')
             ->first();
 

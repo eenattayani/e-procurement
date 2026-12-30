@@ -2,12 +2,40 @@
 
 namespace App\Support\Money;
 
+use InvalidArgumentException;
+
 /** Penulisan kuantitas DECIMAL(15,4) tanpa nol di belakang koma. */
 final class Quantity
 {
     public static function format(string $quantity): string
     {
         return str_replace('.', ',', self::trim($quantity));
+    }
+
+    public static function add(string $a, string $b): string
+    {
+        return bcadd(self::numeric($a), self::numeric($b), 4);
+    }
+
+    public static function subtract(string $a, string $b): string
+    {
+        return bcsub(self::numeric($a), self::numeric($b), 4);
+    }
+
+    public static function compare(string $a, string $b): int
+    {
+        return bccomp(self::numeric($a), self::numeric($b), 4);
+    }
+
+    public static function min(string $a, string $b): string
+    {
+        return self::compare($a, $b) <= 0 ? $a : $b;
+    }
+
+    /** @return numeric-string */
+    private static function numeric(string $quantity): string
+    {
+        return is_numeric($quantity) ? $quantity : throw new InvalidArgumentException("Kuantitas tidak valid: {$quantity}");
     }
 
     public static function trim(string $quantity): string

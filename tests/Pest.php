@@ -41,6 +41,8 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
@@ -49,6 +51,45 @@ pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
 pest()->extend(TestCase::class)->beforeEach(function () {
     expect((int) DB::scalar("select get_lock('eprocurement_concurrency', 120)"))->toBe(1);
 })->in('Concurrency');
+
+/** TRUNCATE karena mutasi anggaran dan audit dijaga trigger sehingga tidak dapat dihapus baris demi baris. */
+function wipeTestDatabase(): void
+{
+    $connection = DB::connection();
+    expect($connection->getDatabaseName())->toStartWith('eprocurement_test');
+    Schema::withoutForeignKeyConstraints(function () use ($connection): void {
+        foreach (array_diff(Schema::getTableListing($connection->getDatabaseName(), schemaQualified: false), ['migrations']) as $table) {
+            if ($connection->table($table)->exists()) {
+                $connection->table($table)->truncate();
+            }
+        }
+    });
+    test()->seed();
+}
+
+/**
+ * Menjalankan skrip fixture yang sama pada saat bersamaan di proses terpisah.
+ *
+ * @param  list<list<string>>  $calls  Argumen setelah waktu mulai
+ * @return list<string>
+ */
+function runTogether(string $fixture, array $calls): array
+{
+    $start = (string) (microtime(true) + 6);
+    $env = ['APP_ENV' => 'testing', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync', 'MAIL_MAILER' => 'array', 'DB_DATABASE' => DB::connection()->getDatabaseName()];
+    $processes = array_map(function (array $arguments) use ($fixture, $start, $env): Process {
+        $process = new Process([PHP_BINARY, base_path("tests/Fixtures/{$fixture}"), $start, ...$arguments], base_path(), $env, null, 60);
+        $process->start();
+
+        return $process;
+    }, $calls);
+
+    return array_map(function (Process $process): string {
+        expect($process->wait())->toBe(0, $process->getErrorOutput().$process->getOutput());
+
+        return trim($process->getOutput());
+    }, $processes);
+}
 
 function internalUser(RoleName ...$roles): User
 {
@@ -207,7 +248,13 @@ final class Workplace
     /** Melewati semua tingkat dengan penyetuju yang sebenarnya. */
     public function approved(?Budget $budget, string $price = '1000000'): PurchaseRequisition
     {
-        $requisition = $this->submitted($budget, $price);
+        return $this->approvedLines($budget, [$this->line($budget, $price)]);
+    }
+
+    /** @param list<array<string, mixed>> $lines */
+    public function approvedLines(?Budget $budget, array $lines): PurchaseRequisition
+    {
+        $requisition = app(SubmitRequisition::class)->execute($this->requester, $this->requisition($budget, overrides: ['items' => $lines]));
 
         foreach ([$this->head, $this->manager, $this->management] as $approver) {
             if ($requisition->refresh()->status === RequisitionStatus::Submitted) {

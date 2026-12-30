@@ -61,6 +61,16 @@ final readonly class Money
         return self::of(bcmul($this->amount, $factor, 12));
     }
 
+    /** Bagian yang sebanding dengan kuantitas, dibulatkan ke sen terdekat. */
+    public function portion(string $part, string $whole): self
+    {
+        if (preg_match('/^\d+(\.\d+)?$/', $part) !== 1 || preg_match('/^\d+(\.\d+)?$/', $whole) !== 1 || ! is_numeric($part) || ! is_numeric($whole) || bccomp($whole, '0', 4) <= 0) {
+            throw new InvalidArgumentException("Pembagian tidak valid: {$part} dari {$whole}");
+        }
+
+        return self::of(bcdiv(bcmul($this->amount, $part, 12), $whole, 12));
+    }
+
     /** Pajak dibulatkan ke rupiah terdekat per dokumen (PRD 4.4). */
     public function roundToRupiah(): self
     {

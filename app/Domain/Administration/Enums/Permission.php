@@ -32,6 +32,11 @@ enum Permission: string
     case RequisitionsViewAll = 'requisitions.view_all';
     case RequisitionsCreate = 'requisitions.create';
     case RequisitionsProcess = 'requisitions.process';
+    case SourcingView = 'sourcing.view';
+    case SourcingManage = 'sourcing.manage';
+    case EvaluationScore = 'evaluation.score';
+    case OrdersView = 'orders.view';
+    case OrdersManage = 'orders.manage';
 
     public function label(): string
     {
@@ -64,6 +69,11 @@ enum Permission: string
             self::RequisitionsViewAll => __('Melihat PR semua divisi'),
             self::RequisitionsCreate => __('Membuat PR untuk divisi sendiri'),
             self::RequisitionsProcess => __('Mengusulkan metode dan membatalkan PR yang disetujui'),
+            self::SourcingView => __('Melihat semua paket RFQ'),
+            self::SourcingManage => __('Mengelola RFQ, membuka penawaran, dan mengusulkan pemenang'),
+            self::EvaluationScore => __('Menilai penawaran pada paket yang ditugaskan'),
+            self::OrdersView => __('Melihat semua PO'),
+            self::OrdersManage => __('Mencatat penawaran langsung dan mengelola PO'),
         };
     }
 
@@ -83,7 +93,10 @@ enum Permission: string
             self::BudgetsView, self::PlansView, self::PlansManage, self::RequisitionsView, self::RequisitionsCreate => [RoleName::Requester, RoleName::DivisionHead],
             self::BudgetsViewAll, self::PlansViewAll, self::RequisitionsViewAll => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Finance, RoleName::Management, RoleName::Auditor],
             self::BudgetsManage => [RoleName::Finance],
-            self::RequisitionsProcess => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
+            self::RequisitionsProcess, self::SourcingManage, self::OrdersManage => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
+            self::SourcingView => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Management, RoleName::Auditor],
+            self::EvaluationScore => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::TenderCommittee],
+            self::OrdersView => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Finance, RoleName::Warehouse, RoleName::Management, RoleName::Auditor],
             self::VendorsView => [RoleName::SuperAdmin, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::TenderCommittee, RoleName::Finance, RoleName::Legal, RoleName::Management, RoleName::Auditor],
         };
     }

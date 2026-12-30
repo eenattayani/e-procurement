@@ -23,6 +23,23 @@ enum TemplateCode: string
     case ApprovalOverdue = 'approval_overdue';
     case ApprovalDecided = 'approval_decided';
     case ApprovalDelegated = 'approval_delegated';
+    case RfqInvited = 'rfq_invited';
+    case EvaluatorAssigned = 'evaluator_assigned';
+    case RfqExtended = 'rfq_extended';
+    case RfqClosed = 'rfq_closed';
+    case RfqEnded = 'rfq_ended';
+    case RfqResult = 'rfq_result';
+    case RfqQuestionAsked = 'rfq_question_asked';
+    case RfqQuestionAnswered = 'rfq_question_answered';
+    case BidReceived = 'bid_received';
+    case ClarificationRequested = 'clarification_requested';
+    case ClarificationAnswered = 'clarification_answered';
+    case NegotiationInvited = 'negotiation_invited';
+    case OrderSent = 'order_sent';
+    case OrderRevising = 'order_revising';
+    case OrderCancelled = 'order_cancelled';
+    case OrderAcknowledged = 'order_acknowledged';
+    case OrderDocument = 'order_document';
 
     public function label(): string
     {
@@ -46,6 +63,23 @@ enum TemplateCode: string
             self::ApprovalOverdue => __('Persetujuan lewat batas waktu'),
             self::ApprovalDecided => __('Hasil persetujuan'),
             self::ApprovalDelegated => __('Delegasi persetujuan diterima'),
+            self::RfqInvited => __('Undangan RFQ'),
+            self::EvaluatorAssigned => __('Penugasan evaluator RFQ'),
+            self::RfqExtended => __('Batas waktu RFQ diperpanjang'),
+            self::RfqClosed => __('RFQ siap dibuka'),
+            self::RfqEnded => __('RFQ dihentikan'),
+            self::RfqResult => __('Hasil RFQ'),
+            self::RfqQuestionAsked => __('Pertanyaan peserta RFQ'),
+            self::RfqQuestionAnswered => __('Jawaban pertanyaan RFQ'),
+            self::BidReceived => __('Tanda terima penawaran'),
+            self::ClarificationRequested => __('Permintaan klarifikasi penawaran'),
+            self::ClarificationAnswered => __('Klarifikasi dijawab'),
+            self::NegotiationInvited => __('Undangan negosiasi harga'),
+            self::OrderSent => __('PO dikirim ke vendor'),
+            self::OrderRevising => __('PO sedang direvisi'),
+            self::OrderCancelled => __('PO dibatalkan'),
+            self::OrderAcknowledged => __('PO dikonfirmasi vendor'),
+            self::OrderDocument => __('PDF Purchase Order'),
         };
     }
 
@@ -53,7 +87,7 @@ enum TemplateCode: string
     public function placeholders(): array
     {
         $common = [
-            'nama' => __('Nama penerima'),
+            ...($this->channel() === 'pdf' ? [] : ['nama' => __('Nama penerima')]),
             'nama_produk' => __('Nama produk'),
             'nama_perusahaan' => __('Nama perusahaan'),
         ];
@@ -75,6 +109,23 @@ enum TemplateCode: string
             self::ApprovalRequested, self::ApprovalOverdue => ['jenis' => __('Jenis dokumen'), 'dokumen' => __('Nomor dan judul dokumen'), 'nominal' => __('Nominal'), 'batas' => __('Batas waktu keputusan')],
             self::ApprovalDecided => ['jenis' => __('Jenis dokumen'), 'dokumen' => __('Nomor dan judul dokumen'), 'nominal' => __('Nominal'), 'hasil' => __('Hasil persetujuan'), 'catatan' => __('Catatan penyetuju')],
             self::ApprovalDelegated => ['pemberi' => __('Pemberi delegasi'), 'jenis' => __('Jenis dokumen'), 'mulai' => __('Tanggal mulai'), 'sampai' => __('Tanggal akhir')],
+            self::RfqInvited => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::EvaluatorAssigned => ['paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::RfqExtended => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu'), 'alasan' => __('Alasan perpanjangan')],
+            self::RfqClosed => ['paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu'), 'jumlah' => __('Jumlah penawaran masuk')],
+            self::RfqEnded => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu'), 'hasil' => __('Status akhir')],
+            self::RfqResult => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu'), 'hasil' => __('Hasil untuk vendor ini')],
+            self::RfqQuestionAsked => ['paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::RfqQuestionAnswered => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::BidReceived => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu'), 'kode' => __('Kode tanda terima'), 'versi' => __('Versi penawaran'), 'waktu' => __('Waktu diterima')],
+            self::ClarificationRequested => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::ClarificationAnswered => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::NegotiationInvited => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::OrderSent => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'versi' => __('Versi PO'), 'total' => __('Total termasuk pajak'), 'kirim' => __('Jadwal kirim')],
+            self::OrderRevising => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'alasan' => __('Alasan revisi')],
+            self::OrderCancelled => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'alasan' => __('Alasan pembatalan')],
+            self::OrderAcknowledged => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'catatan' => __('Catatan vendor')],
+            self::OrderDocument => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'versi' => __('Versi PO')],
         };
     }
 
@@ -100,6 +151,23 @@ enum TemplateCode: string
             self::ApprovalOverdue => 'Persetujuan lewat batas waktu: {{ dokumen }}',
             self::ApprovalDecided => '{{ dokumen }}: {{ hasil }}',
             self::ApprovalDelegated => '{{ pemberi }} mendelegasikan persetujuan kepada Anda',
+            self::RfqInvited => 'Undangan penawaran {{ paket }}',
+            self::EvaluatorAssigned => 'Anda ditugaskan menilai {{ paket }}',
+            self::RfqExtended => 'Batas waktu {{ paket }} diperpanjang',
+            self::RfqClosed => '{{ paket }} ditutup dengan {{ jumlah }} penawaran',
+            self::RfqEnded => '{{ paket }}: {{ hasil }}',
+            self::RfqResult => 'Hasil {{ paket }}: {{ hasil }}',
+            self::RfqQuestionAsked => 'Pertanyaan baru untuk {{ paket }}',
+            self::RfqQuestionAnswered => 'Jawaban baru untuk {{ paket }}',
+            self::BidReceived => 'Penawaran {{ paket }} diterima',
+            self::ClarificationRequested => 'Klarifikasi diperlukan untuk {{ paket }}',
+            self::ClarificationAnswered => '{{ vendor }} menjawab klarifikasi {{ paket }}',
+            self::NegotiationInvited => 'Negosiasi harga {{ paket }}',
+            self::OrderSent => 'Purchase Order {{ nomor }}',
+            self::OrderRevising => '{{ nomor }} sedang direvisi',
+            self::OrderCancelled => '{{ nomor }} dibatalkan',
+            self::OrderAcknowledged => '{{ nomor }} dikonfirmasi {{ vendor }}',
+            self::OrderDocument => 'PURCHASE ORDER',
         };
     }
 
@@ -125,7 +193,30 @@ enum TemplateCode: string
             self::ApprovalOverdue => "Halo {{ nama }},\n\n{{ jenis }} berikut sudah lewat batas waktu dan masih menunggu keputusan Anda.\n\nDokumen: {{ dokumen }}\nNominal: {{ nominal }}\nBatas waktu: {{ batas }}",
             self::ApprovalDecided => "Halo {{ nama }},\n\nHasil persetujuan {{ jenis }}: {{ hasil }}.\n\nDokumen: {{ dokumen }}\nNominal: {{ nominal }}\nCatatan: {{ catatan }}",
             self::ApprovalDelegated => "Halo {{ nama }},\n\n{{ pemberi }} mendelegasikan wewenang persetujuannya kepada Anda mulai {{ mulai }} sampai {{ sampai }}.\n\nJenis dokumen: {{ jenis }}\n\nKeputusan Anda dicatat atas nama pemberi delegasi.",
+            self::RfqInvited => "Halo {{ nama }},\n\n{{ vendor }} diundang mengirim penawaran untuk {{ judul }} ({{ paket }}).\n\nBatas waktu: {{ batas }}\n\nSetiap akun vendor dapat melihat rincian, mengajukan pertanyaan, dan mengirim penawaran di portal. Penawaran tersegel sampai batas waktu.",
+            self::EvaluatorAssigned => "Halo {{ nama }},\n\nAnda menjadi evaluator untuk {{ judul }} ({{ paket }}). Nyatakan ada atau tidaknya konflik kepentingan sebelum menilai.\n\nPenilaian dimulai setelah penawaran dibuka, paling cepat {{ batas }}.",
+            self::RfqExtended => "Halo {{ nama }},\n\nBatas waktu penawaran {{ judul }} ({{ paket }}) menjadi {{ batas }}.\n\nAlasan: {{ alasan }}\n\nPenawaran yang sudah dikirim tetap berlaku dan masih dapat diganti sebelum batas waktu baru.",
+            self::RfqClosed => "Halo {{ nama }},\n\nBatas waktu {{ judul }} ({{ paket }}) sudah lewat. Penawaran yang masuk: {{ jumlah }}.\n\nBuka penawaran untuk memulai evaluasi, atau nyatakan RFQ gagal bila penawarannya tidak cukup.",
+            self::RfqEnded => "Halo {{ nama }},\n\nPengadaan {{ judul }} ({{ paket }}) dihentikan dengan status {{ hasil }}. Tidak ada tindak lanjut yang diperlukan dari {{ vendor }}. Bila pengadaan diulang, undangan baru akan dikirim.",
+            self::RfqResult => "Halo {{ nama }},\n\nHasil penawaran {{ vendor }} untuk {{ judul }} ({{ paket }}): {{ hasil }}.\n\nTerima kasih atas partisipasi Anda.",
+            self::RfqQuestionAsked => "Halo {{ nama }},\n\nAda pertanyaan peserta untuk {{ judul }} ({{ paket }}). Jawaban Anda akan terlihat oleh semua peserta tanpa nama penanya.",
+            self::RfqQuestionAnswered => "Halo {{ nama }},\n\nAda jawaban pertanyaan peserta untuk {{ judul }} ({{ paket }}). Baca sebelum mengirim penawaran, karena jawabannya berlaku bagi semua peserta.",
+            self::BidReceived => "Halo {{ nama }},\n\nPenawaran {{ vendor }} untuk {{ judul }} ({{ paket }}) sudah diterima.\n\nKode tanda terima: {{ kode }}\nVersi: {{ versi }}\nWaktu: {{ waktu }}\n\nIsinya tersegel sampai pembukaan. Anda masih dapat mengganti atau menariknya sebelum {{ batas }}.",
+            self::ClarificationRequested => "Halo {{ nama }},\n\nTim pengadaan meminta klarifikasi atas penawaran {{ vendor }} untuk {{ judul }} ({{ paket }}). Jawab lewat portal vendor. Klarifikasi tidak mengubah harga.",
+            self::ClarificationAnswered => "Halo {{ nama }},\n\n{{ vendor }} sudah menjawab klarifikasi untuk {{ judul }} ({{ paket }}).",
+            self::NegotiationInvited => "Halo {{ nama }},\n\n{{ vendor }} diundang mengirim harga akhir untuk {{ judul }} ({{ paket }}).\n\nBatas waktu: {{ batas }}\n\nHarga baru tidak boleh lebih tinggi dari penawaran sebelumnya. Bila tidak dikirim, penawaran terakhir tetap berlaku.",
+            self::OrderSent => "Halo {{ nama }},\n\n{{ nama_perusahaan }} mengirim Purchase Order {{ nomor }} versi {{ versi }} kepada {{ vendor }}.\n\nTotal: {{ total }}\nJadwal kirim: {{ kirim }}\n\nDokumennya terlampir. Konfirmasi penerimaan PO lewat portal vendor.",
+            self::OrderRevising => "Halo {{ nama }},\n\nPurchase Order {{ nomor }} untuk {{ vendor }} sedang direvisi.\n\nAlasan: {{ alasan }}\n\nTunggu versi baru sebelum melanjutkan pengiriman. Kami akan mengirimkannya setelah disetujui.",
+            self::OrderCancelled => "Halo {{ nama }},\n\nPurchase Order {{ nomor }} untuk {{ vendor }} dibatalkan. Jangan melanjutkan pengiriman.\n\nAlasan: {{ alasan }}",
+            self::OrderAcknowledged => "Halo {{ nama }},\n\n{{ vendor }} sudah mengonfirmasi Purchase Order {{ nomor }}.\n\nCatatan: {{ catatan }}",
+            self::OrderDocument => "Cantumkan nomor PO {{ nomor }} pada surat jalan dan invoice.\nBarang atau jasa yang tidak sesuai dapat ditolak saat diterima.\nPerubahan pesanan hanya sah melalui versi PO baru dari {{ nama_perusahaan }}.",
         };
+    }
+
+    /** Template PDF mengatur judul dan teks penutup dokumen. Isi tabelnya selalu berasal dari data. */
+    public function channel(): string
+    {
+        return $this === self::OrderDocument ? 'pdf' : 'email';
     }
 
     /** Pesan yang memuat tautan rahasia hanya dikirim lewat email. */

@@ -2,56 +2,22 @@
 
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Symfony\Component\Process\Process;
-
-/** TRUNCATE karena mutasi anggaran dan audit dijaga trigger sehingga tidak dapat dihapus baris demi baris. */
-$clean = function (): void {
-    $connection = DB::connection();
-    expect($connection->getDatabaseName())->toStartWith('eprocurement_test');
-    Schema::withoutForeignKeyConstraints(function () use ($connection): void {
-        foreach (array_diff(Schema::getTableListing($connection->getDatabaseName(), schemaQualified: false), ['migrations']) as $table) {
-            if ($connection->table($table)->exists()) {
-                $connection->table($table)->truncate();
-            }
-        }
-    });
-    $this->seed();
-};
 
 // Tanpa RefreshDatabase karena proses lain harus melihat data yang sudah di-commit.
-beforeEach(function () use ($clean) {
+beforeEach(function () {
     $this->artisan('migrate', ['--force' => true]);
-    $clean->call($this);
+    wipeTestDatabase();
     $this->office = new Workplace;
     $this->budget = $this->office->budget('10000000');
 });
 
-afterEach($clean);
+afterEach(fn () => wipeTestDatabase());
 
-/**
- * Menjalankan keputusan pada saat yang sama di proses terpisah.
- *
- * @param  list<int>  $steps
- * @return list<string>
- */
+/** @param list<int> $steps
+ * @return list<string> */
 function decideTogether(int $userId, array $steps): array
 {
-    $start = (string) (microtime(true) + 6);
-    $env = ['APP_ENV' => 'testing', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync', 'MAIL_MAILER' => 'array', 'DB_DATABASE' => DB::connection()->getDatabaseName()];
-    $processes = array_map(function (int $step) use ($start, $userId, $env): Process {
-        $process = new Process([PHP_BINARY, base_path('tests/Fixtures/decide-approval.php'), $start, (string) $userId, (string) $step], base_path(), $env, null, 60);
-        $process->start();
-
-        return $process;
-    }, $steps);
-
-    return array_map(function (Process $process): string {
-        expect($process->wait())->toBe(0, $process->getErrorOutput().$process->getOutput());
-
-        return trim($process->getOutput());
-    }, $processes);
+    return runTogether('decide-approval.php', array_map(fn (int $step): array => [(string) $userId, (string) $step], $steps));
 }
 
 it('tidak memakai anggaran ganda saat beberapa PR disetujui bersamaan', function () {

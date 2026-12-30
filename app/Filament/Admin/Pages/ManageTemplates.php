@@ -38,17 +38,17 @@ class ManageTemplates extends Page
 
     public static function getNavigationLabel(): string
     {
-        return __('Template email');
+        return __('Template email dan PDF');
     }
 
     public function getTitle(): string|Htmlable
     {
-        return __('Template email');
+        return __('Template email dan PDF');
     }
 
     public function content(Schema $schema): Schema
     {
-        $active = DocumentTemplate::query()->where(['channel' => 'email', 'is_active' => true])->get()->keyBy(fn (DocumentTemplate $template): string => $template->code->value);
+        $active = DocumentTemplate::query()->where('is_active', true)->get()->keyBy(fn (DocumentTemplate $template): string => $template->code->value);
 
         return $schema->components(array_map(fn (TemplateCode $code): Section => Section::make($code->label())
             ->description($active->has($code->value) ? __('Versi :version', ['version' => $active[$code->value]->version]) : __('Bawaan'))
@@ -67,12 +67,12 @@ class ManageTemplates extends Page
                 array_keys(TemplateCode::from($arguments['code'])->placeholders()),
             )))
             ->schema([
-                TextInput::make('subject')->label(__('Subjek'))->required()->maxLength(200),
+                TextInput::make('subject')->label(fn (Action $action): string => TemplateCode::from($action->getArguments()['code'])->channel() === 'pdf' ? __('Judul') : __('Subjek'))->required()->maxLength(200),
                 Textarea::make('body')->label(__('Isi'))->required()->rows(12)->maxLength(5000),
             ])
             ->fillForm(function (array $arguments): array {
                 $code = TemplateCode::from($arguments['code']);
-                $template = DocumentTemplate::query()->where(['code' => $code, 'channel' => 'email', 'is_active' => true])->first();
+                $template = DocumentTemplate::query()->where(['code' => $code, 'channel' => $code->channel(), 'is_active' => true])->first();
 
                 return ['subject' => $template->subject ?? $code->defaultSubject(), 'body' => $template->body ?? $code->defaultBody()];
             })

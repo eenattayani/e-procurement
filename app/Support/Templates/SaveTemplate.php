@@ -20,7 +20,7 @@ class SaveTemplate extends Action
         $validated = Validator::make($data, [
             'subject' => ['required', 'string', 'max:200'],
             'body' => ['required', 'string', 'max:5000'],
-        ], attributes: ['subject' => __('Subjek'), 'body' => __('Isi')])
+        ], attributes: ['subject' => $code->channel() === 'pdf' ? __('Judul') : __('Subjek'), 'body' => __('Isi')])
             ->after(function (ValidatorInstance $validator) use ($code): void {
                 foreach (['subject', 'body'] as $field) {
                     $unknown = $this->renderer->unknownPlaceholders($code, (string) ($validator->getData()[$field] ?? ''));
@@ -34,7 +34,7 @@ class SaveTemplate extends Action
 
         return $this->transact($actor, function () use ($actor, $code, $validated): DocumentTemplate {
             $versions = DocumentTemplate::query()
-                ->where(['code' => $code, 'channel' => 'email'])
+                ->where(['code' => $code, 'channel' => $code->channel()])
                 ->lockForUpdate()
                 ->get();
 
@@ -43,7 +43,7 @@ class SaveTemplate extends Action
             return DocumentTemplate::query()->create([
                 ...$validated,
                 'code' => $code,
-                'channel' => 'email',
+                'channel' => $code->channel(),
                 'version' => ((int) $versions->max('version')) + 1,
                 'is_active' => true,
                 'created_by' => $actor->id,

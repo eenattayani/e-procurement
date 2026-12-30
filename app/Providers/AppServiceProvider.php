@@ -22,6 +22,12 @@ use App\Domain\Budget\Models\Budget;
 use App\Domain\Budget\Models\BudgetEntry;
 use App\Domain\Budget\Policies\BudgetEntryPolicy;
 use App\Domain\Budget\Policies\BudgetPolicy;
+use App\Domain\Evaluation\Models\Award;
+use App\Domain\Evaluation\Models\CommitteeMember;
+use App\Domain\Evaluation\Models\EvaluationCriterion;
+use App\Domain\Evaluation\Models\EvaluationResult;
+use App\Domain\Evaluation\Models\EvaluationScore;
+use App\Domain\Evaluation\Policies\EvaluationScorePolicy;
 use App\Domain\Master\Models\Category;
 use App\Domain\Master\Models\Holiday;
 use App\Domain\Master\Models\Item;
@@ -30,6 +36,13 @@ use App\Domain\Master\Models\Tax;
 use App\Domain\Master\Models\Unit;
 use App\Domain\Master\Policies\HolidayPolicy;
 use App\Domain\Master\Policies\MasterDataPolicy;
+use App\Domain\Ordering\Models\DirectQuote;
+use App\Domain\Ordering\Models\PurchaseOrder;
+use App\Domain\Ordering\Models\PurchaseOrderItem;
+use App\Domain\Ordering\Models\PurchaseOrderVersion;
+use App\Domain\Ordering\Policies\DirectQuotePolicy;
+use App\Domain\Ordering\Policies\OrderChildPolicy;
+use App\Domain\Ordering\Policies\PurchaseOrderPolicy;
 use App\Domain\Planning\Models\ImportBatch;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
@@ -40,6 +53,17 @@ use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\Models\PurchaseRequisitionItem;
 use App\Domain\Requisition\Policies\PurchaseRequisitionPolicy;
 use App\Domain\Requisition\Policies\RequisitionChildPolicy;
+use App\Domain\Sourcing\Models\Bid;
+use App\Domain\Sourcing\Models\BidClarification;
+use App\Domain\Sourcing\Models\DeadlineExtension;
+use App\Domain\Sourcing\Models\SourcingItem;
+use App\Domain\Sourcing\Models\SourcingPackage;
+use App\Domain\Sourcing\Models\SourcingParticipant;
+use App\Domain\Sourcing\Models\SourcingQuestion;
+use App\Domain\Sourcing\Models\SourcingRound;
+use App\Domain\Sourcing\Policies\BidPolicy;
+use App\Domain\Sourcing\Policies\PackageChildPolicy;
+use App\Domain\Sourcing\Policies\SourcingPackagePolicy;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorBankAccount;
 use App\Domain\Vendor\Models\VendorBlacklist;
@@ -134,6 +158,18 @@ class AppServiceProvider extends ServiceProvider
             'purchase_requisition' => PurchaseRequisition::class,
             'purchase_requisition_item' => PurchaseRequisitionItem::class,
             'procurement_method_change' => ProcurementMethodChange::class,
+            'sourcing_package' => SourcingPackage::class,
+            'sourcing_item' => SourcingItem::class,
+            'sourcing_participant' => SourcingParticipant::class,
+            'sourcing_question' => SourcingQuestion::class,
+            'bid' => Bid::class,
+            'bid_clarification' => BidClarification::class,
+            'committee_member' => CommitteeMember::class,
+            'evaluation_criterion' => EvaluationCriterion::class,
+            'evaluation_score' => EvaluationScore::class,
+            'direct_quote' => DirectQuote::class,
+            'purchase_order' => PurchaseOrder::class,
+            'purchase_order_item' => PurchaseOrderItem::class,
         ]);
 
         $this->registerPolicies();
@@ -200,6 +236,23 @@ class AppServiceProvider extends ServiceProvider
             PurchaseRequisition::class => PurchaseRequisitionPolicy::class,
             PurchaseRequisitionItem::class => RequisitionChildPolicy::class,
             ProcurementMethodChange::class => RequisitionChildPolicy::class,
+            SourcingPackage::class => SourcingPackagePolicy::class,
+            Bid::class => BidPolicy::class,
+            SourcingItem::class => PackageChildPolicy::class,
+            SourcingParticipant::class => PackageChildPolicy::class,
+            SourcingQuestion::class => PackageChildPolicy::class,
+            BidClarification::class => PackageChildPolicy::class,
+            SourcingRound::class => PackageChildPolicy::class,
+            DeadlineExtension::class => PackageChildPolicy::class,
+            CommitteeMember::class => PackageChildPolicy::class,
+            EvaluationCriterion::class => PackageChildPolicy::class,
+            EvaluationResult::class => PackageChildPolicy::class,
+            Award::class => PackageChildPolicy::class,
+            EvaluationScore::class => EvaluationScorePolicy::class,
+            PurchaseOrder::class => PurchaseOrderPolicy::class,
+            PurchaseOrderItem::class => OrderChildPolicy::class,
+            PurchaseOrderVersion::class => OrderChildPolicy::class,
+            DirectQuote::class => DirectQuotePolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,

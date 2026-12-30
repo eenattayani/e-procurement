@@ -9,6 +9,7 @@ use App\Domain\Approval\Enums\ApprovalDocumentType;
 use App\Domain\Approval\Models\Approvable;
 use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Approval\Models\HasApprovals;
+use App\Domain\Ordering\Models\DirectQuote;
 use App\Domain\Requisition\Actions\ApproveRequisition;
 use App\Domain\Requisition\Actions\ReturnRequisition;
 use App\Domain\Requisition\Enums\ProcurementMethod;
@@ -114,6 +115,12 @@ class PurchaseRequisition extends Model implements AcceptsCustomFields, Approvab
     public function attachments(): MorphMany
     {
         return $this->morphMany(PrivateFile::class, 'owner');
+    }
+
+    /** @return HasMany<DirectQuote, $this> */
+    public function directQuotes(): HasMany
+    {
+        return $this->hasMany(DirectQuote::class, 'requisition_id');
     }
 
     /** @return HasMany<ProcurementMethodChange, $this> */

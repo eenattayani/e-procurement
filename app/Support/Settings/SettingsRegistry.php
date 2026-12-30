@@ -43,6 +43,10 @@ class SettingsRegistry
             new SettingDefinition('procurement.direct_max', SettingType::Money, SettingGroup::Procurement, __('Batas pembelian langsung'), '10000000.00', ['required', 'numeric', 'decimal:0,2', 'min:0', 'lt:procurement__rfq_max'], __('PR sampai nilai ini memakai pembelian langsung. Nilai termasuk pajak.')),
             new SettingDefinition('procurement.rfq_max', SettingType::Money, SettingGroup::Procurement, __('Batas RFQ'), '200000000.00', ['required', 'numeric', 'decimal:0,2', 'max:9999999999999999', 'gt:procurement__direct_max'], __('PR di atas batas pembelian langsung sampai nilai ini memakai RFQ. Di atasnya memakai tender.')),
 
+            new SettingDefinition('procurement.direct_min_quotes', SettingType::Integer, SettingGroup::Procurement, __('Minimal penawaran untuk pembelian langsung'), 1, ['required', 'integer', 'between:1,10']),
+            new SettingDefinition('sourcing.min_invited_vendors', SettingType::Integer, SettingGroup::Procurement, __('Minimal vendor diundang untuk RFQ'), 3, ['required', 'integer', 'between:1,20']),
+            new SettingDefinition('evaluation.technical_weight', SettingType::Integer, SettingGroup::Procurement, __('Bobot teknis bawaan (%)'), 60, ['required', 'integer', 'between:0,100'], __('Bobot harga adalah sisanya. Dapat diubah per paket sebelum dipublikasikan.')),
+            new SettingDefinition('evaluation.technical_minimum', SettingType::Integer, SettingGroup::Procurement, __('Nilai teknis minimum bawaan'), 70, ['required', 'integer', 'between:0,100'], __('Peserta di bawah nilai ini gugur. Dapat diubah per paket sebelum dipublikasikan.')),
             new SettingDefinition('vendor.registration_open', SettingType::Boolean, SettingGroup::Vendor, __('Buka pendaftaran vendor'), true, ['boolean'], __('Bila ditutup, vendor baru hanya dapat dibuat petugas.')),
             new SettingDefinition('vendor.document_reminder_days', SettingType::String, SettingGroup::Vendor, __('Pengingat dokumen (hari sebelum kedaluwarsa)'), '60,30,7', ['required', 'regex:/^[1-9]\d{0,2}(,[1-9]\d{0,2}){0,5}$/'], __('Angka dipisah koma tanpa spasi. Contoh: 60,30,7.')),
 
