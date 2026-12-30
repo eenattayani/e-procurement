@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Modules\Module;
 use Illuminate\Support\Facades\Schedule;
 
 // Jadwal milik modul opsional wajib memakai ->whenModuleEnabled(Module::...).
@@ -9,6 +10,7 @@ Schedule::command('auth:clear-resets vendor_users')->daily();
 Schedule::command('vendors:remind-documents')->dailyAt('00:30')->withoutOverlapping();
 Schedule::command('vendors:update-blacklists')->dailyAt('17:05')->withoutOverlapping();
 Schedule::command('sourcing:close-due')->everyMinute()->withoutOverlapping(5);
+Schedule::command('tenders:complete-due')->everyTenMinutes()->withoutOverlapping(10)->whenModuleEnabled(Module::Tendering);
 Schedule::command('approvals:remind')->dailyAt('00:30')->withoutOverlapping();
 Schedule::command('budget:reconcile')->dailyAt('18:00')->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();

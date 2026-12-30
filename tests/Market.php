@@ -31,6 +31,14 @@ use App\Domain\Sourcing\Models\Bid;
 use App\Domain\Sourcing\Models\SourcingItem;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Sourcing\Models\SourcingParticipant;
+use App\Domain\Tendering\Actions\AnnounceWinner;
+use App\Domain\Tendering\Actions\CompleteTender;
+use App\Domain\Tendering\Actions\ConfirmOpening;
+use App\Domain\Tendering\Actions\LockTechnicalEvaluation;
+use App\Domain\Tendering\Actions\RegisterParticipant;
+use App\Domain\Tendering\Actions\SaveTender;
+use App\Domain\Tendering\Actions\StartEvaluation;
+use App\Domain\Tendering\Enums\ScheduleStage;
 use App\Domain\Vendor\Enums\ReviewStatus;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorDocument;
@@ -49,6 +57,9 @@ final class Market
 
     public User $evaluator;
 
+    /** Anggota panitia kedua, hanya untuk tender. */
+    public User $second;
+
     /** @var list<VendorUser> */
     public array $vendors;
 
@@ -58,6 +69,7 @@ final class Market
         $this->budget = $this->office->budget('1000000000');
         $this->category = Category::factory()->create();
         $this->evaluator = internalUser(RoleName::TenderCommittee);
+        $this->second = internalUser(RoleName::TenderCommittee);
         $this->vendors = array_map(fn (): VendorUser => $this->vendor(), range(1, $vendors));
     }
 
@@ -264,5 +276,129 @@ final class Market
                 'id' => $item->id, 'quantity' => $lines === null ? $item->quantity : ($lines[$index][0] ?? '0'), 'unit_price' => $lines === null ? $item->estimated_price : ($lines[$index][1] ?? null), 'discount' => '0',
             ])->all(), ...$overrides,
         ];
+    }
+
+    /** PR di atas Rp200 juta, sehingga metodenya tender. */
+    public function largeRequisition(): PurchaseRequisition
+    {
+        return $this->requisition([['Laptop', '50', '5000000']]);
+    }
+
+    /** @param array<string, mixed> $overrides */
+    public function tenderData(array $overrides = [], ?PurchaseRequisition $requisition = null): array
+    {
+        return $this->packageData([
+            'title' => 'Laptop kantor cabang', 'access' => 'open', 'envelope_mode' => 'two', 'objection_days' => 3, 'vendor_ids' => [],
+            'evaluator_ids' => [$this->evaluator->id, $this->second->id], 'chair_id' => $this->evaluator->id,
+            'registration_deadline' => now()->addDays(4)->toIso8601String(), 'aanwijzing_at' => now()->addDays(2)->toIso8601String(), 'aanwijzing_place' => 'Ruang rapat utama',
+            'opening_at' => now()->addDays(7)->addHour()->toIso8601String(), 'announcement_at' => now()->addDays(14)->toIso8601String(), ...$overrides,
+        ], $requisition ?? $this->largeRequisition());
+    }
+
+    /** @param array<string, mixed> $overrides */
+    public function tenderDraft(array $overrides = [], ?PurchaseRequisition $requisition = null): SourcingPackage
+    {
+        return app(SaveTender::class)->execute($this->office->officer, $this->tenderData($overrides, $requisition));
+    }
+
+    /**
+     * Dipublikasikan, lalu setiap vendor mendaftar.
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    public function tender(array $overrides = [], bool $registers = true): SourcingPackage
+    {
+        $package = app(PublishPackage::class)->execute($this->office->officer, $this->tenderDraft($overrides));
+
+        foreach ($registers ? $this->vendors : [] as $account) {
+            app(RegisterParticipant::class)->execute($account, $package);
+        }
+
+        return $package->refresh();
+    }
+
+    /**
+     * Penawaran masuk dan jadwal pembukaan sudah tiba.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @param  list<string>  $prices
+     */
+    public function tenderClosed(array $overrides = [], array $prices = ['5000000', '4500000', '4800000']): SourcingPackage
+    {
+        $package = $this->tender($overrides);
+
+        foreach ($prices as $vendor => $price) {
+            $this->bid($package, $vendor, [$price], $package->isTwoEnvelope() ? ['technical_files' => [pdfUpload("teknis-{$vendor}.pdf")], 'files' => [pdfUpload("harga-{$vendor}.pdf")]] : []);
+        }
+
+        test()->travelTo($package->scheduledAt(ScheduleStage::Opening)->addMinute());
+
+        return $package->refresh();
+    }
+
+    /** Kedua anggota panitia mengonfirmasi pembukaan sampul yang sedang menunggu. */
+    public function confirm(SourcingPackage $package): SourcingPackage
+    {
+        foreach ([$this->evaluator, $this->second] as $member) {
+            if ($package->members()->where('user_id', $member->id)->value('has_conflict') === null) {
+                app(DeclareConflict::class)->execute($member, $package, ['has_conflict' => false, 'note' => null]);
+            }
+
+            app(ConfirmOpening::class)->execute($member, $package->refresh());
+        }
+
+        return $package->refresh();
+    }
+
+    /**
+     * Sampul teknis (atau sampul tunggal) terbuka dan kedua anggota panitia sudah menilai.
+     *
+     * @param  array<int, list<string>>  $scores
+     * @param  array<string, mixed>  $overrides
+     */
+    public function tenderScored(array $scores = [['80', '80'], ['80', '80'], ['60', '60']], array $overrides = []): SourcingPackage
+    {
+        $package = app(StartEvaluation::class)->execute($this->office->officer, $this->confirm($this->tenderClosed($overrides)));
+        $this->score($package, $scores);
+        $this->score($package, $scores, $this->second);
+
+        return $package->refresh();
+    }
+
+    /**
+     * Pada dua sampul, sampul harga peserta yang lulus sudah dibuka. Vendor kedua peringkat 1, vendor ketiga gugur teknis.
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    public function tenderEvaluated(array $overrides = []): SourcingPackage
+    {
+        $package = $this->tenderScored(overrides: $overrides);
+
+        return $package->isTwoEnvelope()
+            ? $this->confirm(app(LockTechnicalEvaluation::class)->execute($this->office->officer, $package))
+            : app(LockEvaluation::class)->execute($this->office->officer, $package);
+    }
+
+    /** @param array<string, mixed> $overrides */
+    public function tenderAwarded(array $overrides = []): SourcingPackage
+    {
+        $package = $this->propose($this->tenderEvaluated($overrides));
+        $this->approve($package);
+
+        return $package->refresh();
+    }
+
+    /** @param array<string, mixed> $overrides */
+    public function tenderAnnounced(array $overrides = []): SourcingPackage
+    {
+        return app(AnnounceWinner::class)->execute($this->office->officer, $this->tenderAwarded($overrides))->refresh();
+    }
+
+    public function tenderCompleted(): SourcingPackage
+    {
+        $package = $this->tenderAnnounced();
+        test()->travelTo($package->tender()->sole()->objection_ends_at->addMinute());
+
+        return app(CompleteTender::class)->execute($this->office->officer, $package)->refresh();
     }
 }
