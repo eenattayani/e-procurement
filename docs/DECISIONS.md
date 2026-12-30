@@ -1,0 +1,86 @@
+# Keputusan, asumsi, dan pertentangan
+
+Status:
+
+- **DISETUJUI**: diputuskan pemilik produk.
+- **DEFAULT**: dipakai kecuali ada keberatan.
+
+Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi per klien (PRD 8).
+
+## A. Keputusan pemilik produk
+
+### K-01 MySQL 8.4 belum tersedia di komputer ini
+
+- **Temuan:** port 3306 dipakai MariaDB 10.4.28 milik XAMPP. Laragon memuat MySQL 8.0.30. Tidak ada MySQL 8.4 maupun Docker.
+- **Usulan:** unduh MySQL 8.4 portabel ke `D:\mysql-8.4` di port 3307, tanpa mengubah XAMPP atau Laragon.
+- **Alternatif:** MySQL 8.0.30 Laragon (berbeda dari aturan proyek), atau Docker Desktop (perlu instalasi dan memori lebih besar).
+- **Status:** DISETUJUI sesuai usulan (30-12-2026)
+
+### K-02 Versi minimal PHP
+
+- **Pertentangan:** CLAUDE.md mengizinkan PHP 8.3, tetapi Pest 5 dan activitylog 5 membutuhkan PHP 8.4. Di PHP 8.3, activitylog turun ke versi 4 yang skemanya berbeda.
+- **Usulan:** wajibkan PHP 8.4 di semua instalasi.
+- **Akibat:** server klien yang hanya memiliki PHP 8.3 harus memakai Docker atau meningkatkan PHP.
+- **Status:** DISETUJUI sesuai usulan (30-12-2026)
+
+### K-04 Kontrak tanpa PO
+
+- **Pertentangan:** PRD 3 menulis "PO dan/atau Kontrak" dan PRD 4.7 mengizinkan invoice termin dari kontrak. Namun PRD 4.3 hanya membebankan committed lewat PO, dan pemisahan wewenang PRD 2 juga merujuk ke PO.
+- **Usulan:** setiap pengeluaran memiliki PO. Kontrak menjadi payung bagi satu atau beberapa PO, dan invoice termin merujuk PO serta terminnya. Untuk kontrak jasa, PO dapat dibuat otomatis sebagai draft dari kontrak.
+- **Alternatif:** kontrak dapat ditagih langsung. Ini membutuhkan jalur kedua untuk anggaran, matching, wewenang, dan laporan.
+- **Status:** DISETUJUI sesuai usulan (30-12-2026)
+
+### K-05 Dasar nilai anggaran: termasuk atau sebelum pajak
+
+- **Celah:** PRD 4.3 menyebut "nilai PO" tanpa menjelaskan pajak. PRD M15 menghitung penghematan dari nilai PO sebelum pajak.
+- **Usulan:** anggaran, batas metode, dan matriks approval memakai nilai **termasuk** pajak penambah. PR menyimpan estimasi sebelum pajak dan estimasi pajaknya, sehingga penghematan tetap membandingkan nilai sebelum pajak dengan sebelum pajak.
+- **Alternatif:** sebelum pajak, cocok bila PPN klien selalu dapat dikreditkan.
+- **Akibat:** mengubahnya setelah ada transaksi membutuhkan penghitungan ulang ledger.
+- **Status:** DISETUJUI sesuai usulan (30-12-2026)
+
+### K-06 Satu akun per peran bertentangan dengan pemisahan wewenang
+
+- **Pertentangan:** PRD 7 meminta satu akun per peran. Namun pembukaan tender membutuhkan dua panitia, dan kontrak yang dibuat Legal tidak boleh disetujui oleh Legal yang sama.
+- **Usulan:** data demo berisi **minimal** satu akun per peran, dengan dua akun untuk Legal dan Tender Committee. Kontrak boleh juga disusun Procurement Officer, sehingga klien dengan satu staf Legal tetap dapat berjalan.
+- **Status:** DISETUJUI sesuai usulan (30-12-2026)
+
+## B. Pertentangan dan celah yang diselesaikan dengan default
+
+| Kode | Temuan | Default | Status |
+|---|---|---|---|
+| K-03 | CLAUDE.md memberi pilihan maatwebsite/excel atau exporter Filament | Exporter Filament dan openspout, karena sudah terbawa dan hemat memori. Impor `.xlsx` ditulis dengan openspout | DEFAULT |
+| K-07 | RFQ dan tender adalah dokumen berbeda, tetapi berbagi penawaran, segel, dan evaluasi | Satu tabel `sourcing_packages` dengan kolom `type`. Status dan aturan tetap terpisah per jenis | DEFAULT |
+| K-08 | PRD 4.2 memiliki aksi tolak dan revisi, tetapi status PO dan kontrak tidak memuat `rejected` atau `revision` | Kembali ke `draft`. Hasil dan alasannya tersimpan di riwayat approval. Untuk pemenang, kembali ke `evaluation`. Untuk invoice, revisi kembali ke `draft` | DEFAULT |
+| K-09 | Tidak diatur apakah satu orang boleh menyetujui dua tingkat | Tidak boleh, dapat diatur untuk perusahaan kecil | DEFAULT |
+| K-10 | Kepala divisi yang membuat PR sendiri tidak memiliki penyetuju tingkat pertama | Pengajuan ditolak dengan pesan jelas sesuai PRD 4.2. Solusinya aturan khusus divisi. Delegasi tidak berlaku | DEFAULT |
+| K-11 | Kriteria M07 mensyaratkan pemenang dari Bid Evaluation, tetapi pembelian langsung tidak melalui evaluasi | Syarat itu berlaku untuk RFQ dan tender. Pembelian langsung membutuhkan minimal satu penawaran tercatat dan approval PO | DEFAULT |
+| K-12 | Status tender hanya memiliki satu `opened`, padahal dua sampul dibuka dua kali | `opened` berarti sampul pertama. Pembukaan harga dicatat per sampul selama `evaluation` dan juga membutuhkan dua panitia | DEFAULT |
+| K-13 | M08 meminta pengumuman, tetapi PRD 4.6 melarang vendor melihat identitas pesaing | Pengumuman hanya memuat nama pemenang. Nilai pemenang dan peserta lain tidak ditampilkan. Peserta melihat hasilnya sendiri | DEFAULT |
+| K-14 | "Yang terlihat hanya jumlah penawaran masuk" | Nama vendor yang sudah mengirim juga disembunyikan sampai pembukaan | DEFAULT |
+| K-15 | Masa sanggah memakai hari kerja, tetapi master hari libur tidak ada | Tambah master hari libur. Sabtu dan Minggu selalu libur | DEFAULT |
+| K-16 | Blacklist membutuhkan persetujuan (Fase 1), sedangkan mesin approval baru ada di Fase 2 | Usulan blacklist dibuat di Fase 1 dan belum dapat diberlakukan. Persetujuan Procurement Manager disambungkan di Fase 2 | DEFAULT |
+| K-17 | PO dapat menggabungkan PR dari beberapa divisi, padahal matriks approval per divisi | Anggaran dibebankan per baris PR. PO lintas divisi memakai aturan umum | DEFAULT |
+| K-18 | Saat nomor diberikan tidak ditentukan | Saat dokumen pertama kali disimpan. Nomor draft yang dibatalkan tidak dipakai ulang | DEFAULT |
+| K-19 | Audit tidak boleh diubah "dari aplikasi" | Dijaga di model dan trigger MySQL. Server dengan binary log membutuhkan `log_bin_trust_function_creators=1` saat migrasi | DEFAULT |
+| K-20 | Retur setelah invoice disetujui tidak diatur | Retur dicatat dan mengurangi jumlah yang dapat ditagih berikutnya. Nota kredit tidak termasuk versi 1 | DEFAULT |
+| K-21 | PO lintas tahun anggaran tidak diatur | Tetap membebani anggaran tahun asal | DEFAULT |
+| K-22 | PRD 9.1 mematikan Kontrak, tetapi termin berada di kontrak | Tanpa modul Kontrak, jasa bertahap memakai penerimaan parsial pada PO | DEFAULT |
+| K-23 | Pembulatan pajak per dokumen dapat berselisih pada tagihan parsial | Invoice terakhir atas PO menyerap selisih pembulatan | DEFAULT |
+| K-24 | Dasar harga evaluasi tidak dijelaskan | Harga setelah diskon, sebelum pajak. Untuk pemenang per item, nilai harga dihitung per item | DEFAULT |
+| K-25 | Harga hasil negosiasi dapat mengubah peringkat | Putaran negosiasi tersegel. Nilai harga dihitung ulang dari penawaran terakhir yang sah | DEFAULT |
+| K-26 | Vendor menjadi tidak layak setelah mengirim penawaran | Kelayakan diperiksa lagi saat penetapan pemenang dan persetujuan PO | DEFAULT |
+| K-27 | Masa blacklist habis | Vendor kembali ke `inactive`, dan pengaktifan membutuhkan pemeriksaan | DEFAULT |
+| K-28 | PRD M16 meminta status backup, sedangkan backup berjalan di server | Skrip backup menulis hasilnya, dan aplikasi hanya menampilkan | DEFAULT |
+| K-29 | Wizard baru ada di Fase 7, tetapi admin dibutuhkan sejak Fase 0 | Perintah artisan interaktif, tanpa kata sandi bawaan | DEFAULT |
+
+## C. Risiko
+
+| Risiko | Dampak | Penanganan |
+|---|---|---|
+| Selisih anggaran karena akses bersamaan, revisi PO, atau pembulatan | Tinggi | Ledger hanya tambah, kunci baris, kunci idempoten, uji proses paralel di MySQL asli, rekonsiliasi |
+| Kebocoran harga sebelum pembukaan | Tinggi | Satu pintu baca, enkripsi, uji kebocoran di tiap jalur keluar |
+| `APP_KEY` hilang | Tinggi | Prosedur cadangan kunci terpisah, dicek saat uji restore |
+| Kombinasi modul dan pengaturan melebar | Tinggi | Uji alur penuh per modul yang dimatikan dijalankan sejak modulnya jadi, bukan menunggu Fase 7 |
+| Asumsi PRD ditolak klien pertama | Sedang | Nilai dapat diatur. Konfirmasi matriks, pajak, dan format dokumen sebelum Fase 3 |
+| Kode sumber di tangan klien membuat versi bercabang | Sedang | Extensions, versi semantik, CHANGELOG |
+| dompdf terbatas untuk tata letak rumit | Sedang | Uji contoh kop dan PO klien pada awal Fase 3 |

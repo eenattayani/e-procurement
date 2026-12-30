@@ -1,0 +1,130 @@
+# Progres
+
+**Status terakhir (30-12-2026):** Rencana disetujui. Fase 0 sedang dikerjakan.
+
+Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
+
+Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, serta tanpa izin sudah lulus. Sebuah fase selesai bila semua perintah kualitas di CLAUDE.md lulus.
+
+## Langkah A - Rencana
+
+- [x] Pemeriksaan alat dan kompatibilitas paket
+- [x] ARCHITECTURE, PROGRESS, DECISIONS
+- [x] Persetujuan rencana
+
+## Fase 0 - Fondasi
+
+- [ ] 0.1 Lingkungan: `php.ini`, Composer terbaru, MySQL 8.4 terpisah dari XAMPP (K-01)
+- [ ] 0.2 Instalasi Laravel 13, Filament 5, Pest, Larastan, Pint, `.env.example`, `docs/LICENSES.md`
+- [ ] 0.3 Kerangka `app/Domain`, kelas uang, dan uji arsitektur (tanpa float, tanpa nama klien)
+- [ ] 0.4 Dua panel dengan guard dan tabel akun terpisah (M06, M16)
+- [ ] 0.5 Autentikasi: login, reset kata sandi, batas percobaan, log login (PRD 6, M16)
+- [ ] 0.6 2FA TOTP, kode pemulihan, dan kewajiban per peran (PRD 6)
+- [ ] 0.7 Divisi, pengguna, 11 peran internal, izin, dan Policy (PRD 2, M16)
+- [ ] 0.8 Audit yang hanya dapat ditambah dan layar audit trail (PRD 4.8, M16)
+- [ ] 0.9 Pengaturan bertipe dan layarnya (PRD 9.1)
+- [ ] 0.10 Identitas dan tema: nama, logo, favicon, warna (PRD 9.1)
+- [ ] 0.11 Sakelar modul di menu, route, Action, API, dan jadwal (PRD 9.1)
+- [ ] 0.12 Field tambahan untuk PR, vendor, PO, dan kontrak (PRD 9.1)
+- [ ] 0.13 Penomoran dokumen beserta uji akses bersamaan (PRD 4.5)
+- [ ] 0.14 File privat: unggah, periksa MIME, unduh berotorisasi (PRD 4.8)
+- [ ] 0.15 Notifikasi database dan email lewat antrean, template dengan placeholder (PRD 9.1)
+- [ ] 0.16 CI: test, phpstan, pint, build, audit
+
+## Fase 1 - Master data, vendor, portal dasar
+
+- [ ] 1.1 Master kategori, satuan, barang/jasa (M16)
+- [ ] 1.2 Master pajak dengan masa berlaku, syarat bayar, hari libur (M16, PRD 4.4)
+- [ ] 1.3 Jenis dokumen vendor wajib (M16)
+- [ ] 1.4 Data vendor, kontak, bidang usaha, field tambahan (M05)
+- [ ] 1.5 Registrasi vendor dan verifikasi email (M06)
+- [ ] 1.6 Profil, legalitas, dan beberapa akun per vendor (M06)
+- [ ] 1.7 Verifikasi per dokumen, revisi, aktivasi, AVL (M05)
+- [ ] 1.8 Rekening bank dengan verifikasi ulang Finance (M05)
+- [ ] 1.9 Nonaktif dan usulan blacklist. Persetujuannya disambungkan di 2.6 (M05, K-16)
+- [ ] 1.10 Pemeriksa kelayakan vendor untuk undangan dan PO (M05)
+- [ ] 1.11 Pengingat dokumen 60, 30, dan 7 hari (M05)
+- [ ] 1.12 Uji isolasi vendor A dan B lewat ID dan URL file (M06)
+
+## Fase 2 - Planning, anggaran, approval, PR
+
+- [ ] 2.1 Ledger anggaran, rekonsiliasi, dan uji akses bersamaan (PRD 4.3)
+- [ ] 2.2 Alokasi anggaran lewat menu Finance (PRD 4.3, 9.1)
+- [ ] 2.3 Rencana tahunan, jadwal bulanan, revisi (M02)
+- [ ] 2.4 Impor Excel rencana dengan laporan baris gagal (M02)
+- [ ] 2.5 Mesin approval, matriks, salinan aturan (M04, PRD 4.2)
+- [ ] 2.6 Sambungkan persetujuan blacklist vendor (M05)
+- [ ] 2.7 Delegasi, kotak masuk, pengingat, riwayat (M04)
+- [ ] 2.8 PR: item, lampiran, di luar rencana, salin PR, linimasa (M03)
+- [ ] 2.9 Pengajuan, revisi, pembatalan PR, dan reserved (M03, PRD 4.3)
+- [ ] 2.10 Penentuan dan penggantian metode pengadaan (PRD 3)
+- [ ] 2.11 Rencana vs realisasi (M02)
+- [ ] 2.12 Uji pembuat tidak dapat menyetujui lewat UI, URL, dan delegasi (M04)
+
+## Fase 3 - RFQ, evaluasi, PO
+
+- [ ] 3.1 Paket RFQ dari satu atau beberapa PR, undangan vendor (M07)
+- [ ] 3.2 Penawaran tersegel berversi dari portal (M06, M07, PRD 4.6)
+- [ ] 3.3 Perpanjangan, tanya jawab, penutupan, pembukaan (M07, PRD 4.6)
+- [ ] 3.4 Evaluasi administrasi, teknis, harga, dan pernyataan bebas konflik (M09)
+- [ ] 3.5 Perhitungan nilai akhir, seri, dan contoh uji manual (M09)
+- [ ] 3.6 Tabel perbandingan, klarifikasi, negosiasi (M07)
+- [ ] 3.7 Persetujuan pemenang per paket atau per item, RFQ ulang (M07, M09)
+- [ ] 3.8 PO dari pemenang dan pembelian langsung, pajak, diskon (M10, PRD 4.4)
+- [ ] 3.9 Approval PO dan committed (M10, PRD 4.3)
+- [ ] 3.10 Kirim, konfirmasi vendor, revisi berversi, pembatalan (M06, M10)
+- [ ] 3.11 PDF berkop dengan QR verifikasi (M10)
+
+## Fase 4 - E-Tendering
+
+- [ ] 4.1 Tender terbuka/terbatas, jadwal, dokumen, pendaftaran (M08)
+- [ ] 4.2 Aanwijzing, berita acara, addendum (M08)
+- [ ] 4.3 Panitia dan pembukaan oleh dua orang dengan berita acara (M08, PRD 4.6)
+- [ ] 4.4 Evaluasi dua sampul (M08, M09)
+- [ ] 4.5 Klarifikasi, negosiasi, penetapan, pengumuman (M08)
+- [ ] 4.6 Masa sanggah hari kerja, tender gagal dan ulang (M08)
+- [ ] 4.7 Jaminan penawaran dan pelaksanaan (M08)
+- [ ] 4.8 Uji kebocoran segel di UI, API, ekspor, log, notifikasi (PRD 4.6)
+
+## Fase 5 - Kontrak, penerimaan, invoice
+
+- [ ] 5.1 Kontrak, termin 100%, kewajiban, approval (M11)
+- [ ] 5.2 Addendum, perpanjangan, penghentian, batas nilai PO (M11)
+- [ ] 5.3 Pengingat kontrak 90, 30, dan 7 hari (M11)
+- [ ] 5.4 Penerimaan parsial, pemeriksaan kualitas, foto, surat jalan (M12)
+- [ ] 5.5 Retur, BAST PDF, progres jasa per termin (M12)
+- [ ] 5.6 Pengajuan invoice vendor dan faktur pajak (M06, M13)
+- [ ] 5.7 Three-way matching dan toleransi (M13, PRD 4.7)
+- [ ] 5.8 Approval invoice, termasuk mismatch, dan realized (M13, PRD 4.3)
+- [ ] 5.9 PPh, jatuh tempo, pembayaran, bukti, umur utang (M13)
+- [ ] 5.10 Uji pemisahan wewenang butir 2 dan 3 (PRD 2)
+
+## Fase 6 - Kinerja, dashboard, laporan, demo
+
+- [ ] 6.1 Kriteria, usulan nilai otomatis, grade, tren (M14)
+- [ ] 6.2 Query metrik bersama untuk dashboard dan laporan (M01, M15)
+- [ ] 6.3 Dashboard per peran dengan filter dan tautan sumber (M01)
+- [ ] 6.4 Laporan, umur proses, penghematan (M15)
+- [ ] 6.5 Ekspor Excel dan PDF, ekspor besar lewat antrean (M15)
+- [ ] 6.6 Data demo 12 bulan lewat Action (PRD 7)
+- [ ] 6.7 Mode demo dan reset terjadwal (PRD 7)
+
+## Fase 7 - Instalasi klien
+
+- [ ] 7.1 Wizard instalasi sekali pakai (PRD 9.2)
+- [ ] 7.2 Impor divisi, pengguna, vendor, barang/jasa, anggaran (PRD 9.2)
+- [ ] 7.3 Ekspor dan impor profil konfigurasi (PRD 9.2)
+- [ ] 7.4 Mekanisme Extensions, versi semantik, CHANGELOG (PRD 9.3)
+- [ ] 7.5 Uji dua instalasi berbeda (PRD 9.4 butir 1)
+- [ ] 7.6 Uji alur PR sampai bayar dengan tiap modul dimatikan (PRD 9.4 butir 2)
+- [ ] 7.7 Uji instalasi bersih tanpa data demo (PRD 9.4 butir 3)
+
+## Fase 8 - API, pengerasan, serah terima
+
+- [ ] 8.1 REST API v1: token, cakupan, pembatasan laju (M16)
+- [ ] 8.2 Dokumentasi OpenAPI (M16)
+- [ ] 8.3 Uji keamanan OWASP dan uji akses API (PRD 6)
+- [ ] 8.4 Uji kinerja 10.000 PO dan pemeriksaan N+1 (PRD 6)
+- [ ] 8.5 Docker Compose (CLAUDE.md)
+- [ ] 8.6 Backup di luar server, layar status, uji restore (PRD 6, M16)
+- [ ] 8.7 Panduan admin, pengguna, vendor, instalasi, keamanan (PRD 5)
