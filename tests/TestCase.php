@@ -3,6 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -16,6 +17,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+        // Tanpa ini berkas uji tertinggal di penyimpanan aplikasi yang sebenarnya.
+        Storage::fake('private');
     }
 
     protected function setUpTraits(): array
