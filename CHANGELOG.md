@@ -15,4 +15,12 @@ Mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - Registrasi vendor dengan verifikasi email, profil perusahaan, dokumen legal, rekening, kontak, dan beberapa akun per vendor
 - Verifikasi vendor per dokumen, verifikasi rekening oleh Finance, AVL, nonaktif, dan usulan blacklist
 - Pengingat dokumen vendor yang akan berakhir
+- Rencana pengadaan tahunan dengan impor Excel, anggaran dengan buku mutasi, serta laporan rencana dan realisasi
+- Mesin approval dengan matriks, delegasi, kotak masuk, dan pengingat
+- Purchase Requisition dengan lampiran, revisi, pembatalan, dan penggantian metode pengadaan
+- RFQ dari satu atau beberapa PR, undangan vendor, tanya jawab, perpanjangan, dan RFQ ulang
+- Penawaran tersegel dari portal vendor dengan versi dan tanda terima
+- Evaluasi administrasi, teknis, dan harga, klarifikasi, negosiasi, serta persetujuan pemenang per paket atau per item
+- Purchase Order dari pemenang dan pembelian langsung, dengan pajak, diskon, revisi berversi, pembatalan, dan konfirmasi vendor
+- PDF PO berkop dengan kode QR dan halaman verifikasinya
 - Data demo lewat seeder terpisah

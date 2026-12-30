@@ -109,9 +109,36 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-63 | Letak tingkat Finance pada mode peringatan anggaran | Ditambahkan di akhir, hanya bila PR melebihi sisa saat diajukan | DEFAULT |
 | K-64 | Anggaran cukup saat diajukan tetapi habis saat disetujui | Persetujuan terakhir dibatalkan dengan pesan, dan PR tetap menunggu. Pada mode peringatan, PR harus diminta revisi agar melewati Finance | DEFAULT |
 | K-65 | Siapa yang boleh membatalkan PR | Draft dan revisi: pemohon. PR disetujui: pemohon atau tim pengadaan, dengan alasan. PR yang sedang berjalan tidak dapat dibatalkan pemohon, tetapi dapat ditolak atau diminta revisi | DEFAULT |
-| K-66 | Realisasi pada laporan rencana | Dihitung dari PR yang disetujui, pada bulan tanggal dibutuhkan. Nilai PO dan invoice menyusul di Fase 3 dan 5 | DEFAULT |
+| K-66 | Realisasi pada laporan rencana | Dihitung dari PR yang disetujui, pada bulan tanggal dibutuhkan. Nilai PO disetujui ditampilkan sebagai pembanding pada bulan yang sama. Nilai invoice menyusul di Fase 5 | DEFAULT |
 | K-67 | Pencabutan blacklist sebelum waktunya | Membutuhkan izin `vendors.lift_blacklist` (default Procurement Manager) dan alasan. Vendor menjadi `inactive` (K-27) | DEFAULT |
 | K-68 | Alasan blacklist di email vendor | Tidak disertakan. Vendor diminta menghubungi perusahaan | DEFAULT |
+| K-69 | Penggabungan item dari beberapa PR | Barang katalog dengan satuan dan spesifikasi yang sama digabung otomatis. Seluruh sisa item PR ikut masuk paket dan ditahan sejak draft, sehingga satu item tidak masuk dua RFQ | DEFAULT |
+| K-70 | Vendor mana yang cocok dengan kategori paket | Vendor layak (AVL) yang bidang usahanya sama dengan kategori item atau induknya | DEFAULT |
+| K-71 | PR tender saat modul E-Tendering mati | Boleh masuk RFQ (lanjutan K-62). PR yang masih punya usulan penggantian metode ditolak | DEFAULT |
+| K-72 | Audit pengiriman dan penarikan penawaran dapat membocorkan siapa yang sudah menawar | Riwayatnya baru ditulis ke audit saat pembukaan, dengan waktu kirim aslinya. Unduhan berkas tersegel oleh pemiliknya sebelum pembukaan tidak dicatat | DEFAULT |
+| K-73 | Pembukaan RFQ | Oleh satu petugas pengadaan setelah batas waktu, tanpa berita acara. Dua panitia dan berita acara berlaku untuk tender (Fase 4) | DEFAULT |
+| K-74 | Anonimitas tanya jawab | Penanya tidak disebut kepada peserta lain maupun di notifikasi. Petugas dapat menyunting kalimat yang diterbitkan. Audit internal tetap mencatat penanya | DEFAULT |
+| K-75 | Wewenang akun staf vendor | Semua akun aktif vendor boleh menawar, bertanya, dan mengonfirmasi PO, serta menerima notifikasinya | DEFAULT |
+| K-76 | Vendor dinonaktifkan setelah diundang | Tidak dapat mengirim penawaran, diusulkan menang, atau menerima PO. Kelayakan diperiksa ulang di setiap langkah | DEFAULT |
+| K-77 | Harga pada putaran negosiasi | Tersegel seperti penawaran awal dan tidak boleh lebih tinggi dari penawaran sebelumnya. Peserta yang tidak mengirim memakai harga terakhirnya | DEFAULT |
+| K-78 | Evaluasi administrasi berbeda antar evaluator | Satu tanda gugur menggugurkan peserta, dan alasannya wajib | DEFAULT |
+| K-79 | Pembulatan dan nilai seri | Nilai disimpan 4 desimal dan ditampilkan 2 desimal. Bila tetap seri setelah nilai teknis dan harga, peringkatnya sama | DEFAULT |
+| K-80 | Kapan nilai evaluator lain terlihat | Setelah hasil evaluasi dikunci, agar penilaian tidak saling memengaruhi | DEFAULT |
+| K-81 | Kapan aturan evaluasi dikunci | Bobot, kriteria, item, dan dokumen terkunci saat publikasi. Total bobot 100% diperiksa saat publikasi, sehingga draft boleh belum lengkap. Evaluator yang belum menilai dapat diganti sampai evaluasi dikunci | DEFAULT |
+| K-82 | Tempat menyimpan nilai evaluasi | Melekat pada peserta, bukan versi penawaran, sehingga nilai teknis tetap berlaku setelah negosiasi harga | DEFAULT |
+| K-83 | Nominal approval pemenang dan PO | Pemenang memakai nilai sebelum pajak (K-24), PO memakai total termasuk pajak. Paket lintas divisi memakai aturan umum (K-17) | DEFAULT |
+| K-84 | Item yang tidak punya peserta lulus | Tidak ada pemenang untuk item itu, dan jumlahnya kembali ke PR | DEFAULT |
+| K-85 | Asal RFQ ulang | Dari paket gagal, batal, atau yang pemenangnya sudah ditetapkan. Untuk yang terakhir hanya jumlah yang belum dipesan | DEFAULT |
+| K-86 | Cara menghitung sisa PR | Semua PO yang tidak batal ikut dihitung, termasuk draft. Jumlah dipesan pada PR baru bertambah saat PO disetujui | DEFAULT |
+| K-87 | Harga PO dari pemenang | Terkunci sesuai penawaran. Boleh dipesan sebagian. Diskon dibagi menurut jumlah, dan pesanan terakhir mengambil sisanya | DEFAULT |
+| K-88 | Bentuk pembelian langsung | Satu PO untuk satu PR. Penawaran dengan bukti dicatat lebih dulu, termasuk dari vendor yang dipilih. Total PO langsung per PR tidak boleh melewati batas metode, kecuali metodenya sudah diganti dengan persetujuan | DEFAULT |
+| K-89 | PO melebihi anggaran | Mode blokir menolak saat diajukan. Mode peringatan menambahkan tingkat Finance di akhir | DEFAULT |
+| K-90 | Revisi PO | Komitmen anggaran dan jumlah dipesan dikembalikan, lalu dibukukan lagi saat versi baru disetujui. Vendor tidak dapat diganti. Vendor tetap melihat versi terakhir yang dikirim dengan tanda sedang direvisi | DEFAULT |
+| K-91 | PPh pada PO | Dicatat dan dicetak, tetapi tidak mengubah total maupun komitmen anggaran | DEFAULT |
+| K-92 | Hasil yang dilihat vendor | Hanya hasilnya sendiri: terpilih atau belum terpilih. Tahap persetujuan internal tampil sebagai evaluasi | DEFAULT |
+| K-93 | Isi halaman verifikasi QR | Publik dan hanya memuat nomor, versi, vendor, tanggal disetujui, total, dan status. Item tidak ditampilkan | DEFAULT |
+| K-94 | Yang dapat diubah pada PDF PO | Kop dan warna dari identitas, judul dan teks penutup dari template. Tata letak tetap | DEFAULT |
+| K-95 | Akses Super Administrator ke RFQ dan PO | Tidak punya izin melihatnya. Bila diberi peran lain, tetap hanya melihat jumlah penawaran sebelum pembukaan | DEFAULT |
 
 ## C. Risiko
 

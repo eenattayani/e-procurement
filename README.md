@@ -46,6 +46,8 @@ Akun internal: `admin`, `requester`, `head`, `requester2`, `head2`, `officer`, `
 
 `requester` dan `head` berada di divisi Teknologi Informasi, sedangkan `requester2` dan `head2` di divisi Operasional.
 
+Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ dan PO di setiap tahap yang tersedia, dari draft sampai dikonfirmasi vendor.
+
 ## Jadwal
 
 `php artisan schedule:work` menjalankan semua jadwal di lokal. Perintahnya juga dapat dijalankan sendiri:
@@ -54,6 +56,7 @@ Akun internal: `admin`, `requester`, `head`, `requester2`, `head2`, `officer`, `
 |---|---|
 | `vendors:remind-documents` | Mengingatkan dokumen vendor yang akan kedaluwarsa |
 | `vendors:update-blacklists` | Memulai dan mengakhiri blacklist sesuai tanggalnya |
+| `sourcing:close-due` | Menutup RFQ yang melewati batas waktu, setiap menit. Penawaran terlambat tetap ditolak walau jadwal ini mati |
 | `approvals:remind` | Mengingatkan persetujuan yang lewat batas waktu |
 | `budget:reconcile` | Membandingkan saldo anggaran dengan mutasinya. Selisih dilaporkan, tidak diperbaiki otomatis |
 
@@ -64,10 +67,11 @@ Test memakai database MySQL terpisah, `eprocurement_test`.
 ```bash
 php artisan test
 php artisan test --parallel --processes=4
+TEST_REUSE_SCHEMA=1 php artisan test   # lebih cepat, memakai ulang skema bila migrasi tidak berubah
 vendor/bin/phpstan analyse --memory-limit=1G
 vendor/bin/pint --test
 ```
 
 ## Penting
 
-`APP_KEY` mengenkripsi 2FA, kata sandi SMTP, dan nantinya penawaran tersegel. Cadangkan terpisah dari database. Data tersebut tidak dapat dibuka bila kunci hilang.
+`APP_KEY` mengenkripsi 2FA, kata sandi SMTP, dan penawaran tersegel. Cadangkan terpisah dari database. Data tersebut tidak dapat dibuka bila kunci hilang. Sebaliknya, pemegang akses server dan `APP_KEY` dapat membuka penawaran sebelum waktunya, jadi batasi aksesnya. Rinciannya ada di [ARCHITECTURE bagian 8](docs/ARCHITECTURE.md#8-penyegelan-penawaran).

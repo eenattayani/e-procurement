@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0, 1, dan 2 selesai. Berikutnya Fase 3.
+**Status terakhir (31-12-2026):** Fase 0 sampai 3 selesai. Berikutnya Fase 4.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -63,21 +63,30 @@ Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, ser
 - [x] 2.12 Uji pembuat tidak dapat menyetujui lewat UI, URL, dan delegasi (M04)
 - [x] 2.13 Data demo: rencana, anggaran, PR dalam semua status yang tersedia, antrean untuk setiap penyetuju (PRD 7)
 
-Bagian M03 dan M04 yang mengikuti fase lain: penggabungan item beberapa PR ke satu paket (3.1), larangan menyetujui dokumen sendiri lewat API (8.1, 8.3), serta status PR `in_sourcing`, `partially_ordered`, dan `ordered` (3.1, 3.9).
+Bagian M04 yang mengikuti fase lain: larangan menyetujui dokumen sendiri lewat API (8.1, 8.3).
 
 ## Fase 3 - RFQ, evaluasi, PO
 
-- [ ] 3.1 Paket RFQ dari satu atau beberapa PR, undangan vendor (M07)
-- [ ] 3.2 Penawaran tersegel berversi dari portal (M06, M07, PRD 4.6)
-- [ ] 3.3 Perpanjangan, tanya jawab, penutupan, pembukaan (M07, PRD 4.6)
-- [ ] 3.4 Evaluasi administrasi, teknis, harga, dan pernyataan bebas konflik (M09)
-- [ ] 3.5 Perhitungan nilai akhir, seri, dan contoh uji manual (M09)
-- [ ] 3.6 Tabel perbandingan, klarifikasi, negosiasi (M07)
-- [ ] 3.7 Persetujuan pemenang per paket atau per item, RFQ ulang (M07, M09)
-- [ ] 3.8 PO dari pemenang dan pembelian langsung, pajak, diskon (M10, PRD 4.4)
-- [ ] 3.9 Approval PO dan committed (M10, PRD 4.3)
-- [ ] 3.10 Kirim, konfirmasi vendor, revisi berversi, pembatalan (M06, M10)
-- [ ] 3.11 PDF berkop dengan QR verifikasi (M10)
+- [x] 3.1 Paket RFQ dari satu atau beberapa PR, undangan vendor (M07)
+- [x] 3.2 Penawaran tersegel berversi dari portal (M06, M07, PRD 4.6)
+- [x] 3.3 Perpanjangan, tanya jawab, penutupan, pembukaan (M07, PRD 4.6)
+- [x] 3.4 Evaluasi administrasi, teknis, harga, dan pernyataan bebas konflik (M09)
+- [x] 3.5 Perhitungan nilai akhir, seri, dan contoh uji manual (M09)
+- [x] 3.6 Tabel perbandingan, klarifikasi, negosiasi (M07)
+- [x] 3.7 Persetujuan pemenang per paket atau per item, RFQ ulang (M07, M09)
+- [x] 3.8 PO dari pemenang dan pembelian langsung, pajak, diskon (M10, PRD 4.4)
+- [x] 3.9 Approval PO dan committed (M10, PRD 4.3)
+- [x] 3.10 Kirim, konfirmasi vendor, revisi berversi, pembatalan (M06, M10)
+- [x] 3.11 PDF berkop dengan QR verifikasi (M10)
+- [x] 3.12 Nilai PO di laporan rencana dan realisasi (M02)
+- [x] 3.13 Data demo: RFQ dan PO dalam semua status yang tersedia (PRD 7)
+
+Bagian M06, M07, M09, dan M10 yang mengikuti fase lain:
+
+- Status PO diterima dan ditutup dibuat di Fase 5. Larangan membatalkan PO yang sudah ada penerimaan sudah berlaku dan diuji dengan jumlah diterima yang diisi langsung oleh test.
+- Kontrak, invoice, dan status bayar di portal vendor dibuat di Fase 5.
+- Evaluasi untuk tender dibuat di Fase 4. Segel lewat API dan ekspor diuji saat keduanya dibuat (6.5, 8.1).
+- PO di atas batas nilai kontrak payung mengikuti kontrak di Fase 5.
 
 ## Fase 4 - E-Tendering
 
