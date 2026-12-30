@@ -31,6 +31,25 @@ enum OrderStatus: string implements Badgeable
         };
     }
 
+    /** Draft setelah pernah dikirim berarti sedang direvisi. Tahap internalnya tidak ditampilkan ke vendor. */
+    public function vendorLabel(): string
+    {
+        return match ($this) {
+            self::Draft, self::PendingApproval, self::Approved => __('Sedang direvisi'),
+            self::Sent => __('Menunggu konfirmasi Anda'),
+            self::Acknowledged => __('Sudah Anda konfirmasi'),
+            default => $this->label(),
+        };
+    }
+
+    public function vendorColor(): string
+    {
+        return match ($this) {
+            self::Draft, self::PendingApproval, self::Approved, self::Sent => 'warning',
+            default => $this->color(),
+        };
+    }
+
     public function color(): string
     {
         return match ($this) {

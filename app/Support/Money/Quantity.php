@@ -12,6 +12,12 @@ final class Quantity
         return str_replace('.', ',', self::trim($quantity));
     }
 
+    /** Nilai evaluasi tersimpan 4 desimal dan ditampilkan 2 desimal. */
+    public static function score(string $score): string
+    {
+        return str_replace('.', ',', Money::of($score)->amount);
+    }
+
     public static function add(string $a, string $b): string
     {
         return bcadd(self::numeric($a), self::numeric($b), 4);

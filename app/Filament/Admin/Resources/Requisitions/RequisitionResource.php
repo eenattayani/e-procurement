@@ -12,6 +12,7 @@ use App\Filament\Admin\Resources\Requisitions\Pages\EditRequisition;
 use App\Filament\Admin\Resources\Requisitions\Pages\ListRequisitions;
 use App\Filament\Admin\Resources\Requisitions\Pages\ViewRequisition;
 use App\Filament\Admin\Resources\Requisitions\RelationManagers\AttachmentsRelationManager;
+use App\Filament\Admin\Resources\Requisitions\RelationManagers\DirectQuotesRelationManager;
 use App\Filament\Admin\Resources\Requisitions\RelationManagers\MethodChangesRelationManager;
 use App\Filament\Shared\Display;
 use BackedEnum;
@@ -98,7 +99,7 @@ class RequisitionResource extends Resource
 
     public static function getRelations(): array
     {
-        return [AttachmentsRelationManager::class, MethodChangesRelationManager::class];
+        return [DirectQuotesRelationManager::class, AttachmentsRelationManager::class, MethodChangesRelationManager::class];
     }
 
     public static function getPages(): array

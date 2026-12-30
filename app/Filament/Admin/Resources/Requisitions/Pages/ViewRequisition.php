@@ -4,15 +4,21 @@ namespace App\Filament\Admin\Resources\Requisitions\Pages;
 
 use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Models\ApprovalRequest;
+use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Requisition\Actions\CancelRequisition;
 use App\Domain\Requisition\Actions\CopyRequisition;
 use App\Domain\Requisition\Actions\RequestMethodChange;
 use App\Domain\Requisition\Actions\SubmitRequisition;
+use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\ProcurementMethodSelector;
+use App\Domain\Sourcing\Models\SourcingPackage;
+use App\Domain\Sourcing\SourcingAllocation;
 use App\Filament\Admin\Approvals\DecidesApprovals;
+use App\Filament\Admin\Resources\PurchaseOrders\PurchaseOrderResource;
 use App\Filament\Admin\Resources\Requisitions\RequisitionResource;
+use App\Filament\Admin\Resources\Sourcing\SourcingResource;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -36,6 +42,13 @@ class ViewRequisition extends ViewRecord
                 ->modalDescription(__('PR tidak dapat diubah setelah diajukan, kecuali penyetuju meminta revisi.'))
                 ->action(fn (PurchaseRequisition $record) => $this->perform($record, fn () => app(SubmitRequisition::class)->execute(auth()->user(), $record), __('PR diajukan'))),
             EditAction::make(),
+            Action::make('source')->label(__('Buat RFQ'))
+                ->visible(fn (PurchaseRequisition $record): bool => Gate::allows('create', SourcingPackage::class) && app(SourcingAllocation::class)->availableItems()->where('requisition_id', $record->id)->exists())
+                ->url(fn (PurchaseRequisition $record): string => SourcingResource::getUrl('create', ['requisition' => $record->id])),
+            Action::make('order')->label(__('Buat PO'))
+                ->visible(fn (PurchaseRequisition $record): bool => $record->method === ProcurementMethod::Direct && Gate::allows('create', PurchaseOrder::class)
+                    && in_array($record->status, [RequisitionStatus::Approved, RequisitionStatus::InSourcing, RequisitionStatus::PartiallyOrdered], true))
+                ->url(fn (PurchaseRequisition $record): string => PurchaseOrderResource::getUrl('create', ['requisition' => $record->id])),
             Action::make('changeMethod')->label(__('Ganti metode'))->color('gray')->authorize('changeMethod')
                 ->modalDescription(__('Metode baru berlaku setelah disetujui.'))
                 ->schema([

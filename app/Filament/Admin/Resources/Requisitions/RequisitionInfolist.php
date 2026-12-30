@@ -3,12 +3,18 @@
 namespace App\Filament\Admin\Resources\Requisitions;
 
 use App\Domain\Budget\Models\Budget;
+use App\Domain\Ordering\Enums\OrderStatus;
+use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\Models\PurchaseRequisitionItem;
 use App\Domain\Requisition\RequisitionReadiness;
+use App\Domain\Sourcing\Enums\SourcingStatus;
+use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Filament\Admin\Approvals\ApprovalSections;
+use App\Filament\Admin\Resources\PurchaseOrders\PurchaseOrderResource;
+use App\Filament\Admin\Resources\Sourcing\SourcingResource;
 use App\Filament\Shared\Display;
 use App\Support\CustomFields\CustomFieldDisplay;
 use App\Support\Money\Quantity;
@@ -18,6 +24,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 
@@ -65,9 +72,40 @@ final class RequisitionInfolist
                             ->helperText(fn (PurchaseRequisitionItem $record): ?string => self::budgetInfo($record->budget)),
                     ]),
             ]),
+            ...self::procurement($requisition),
             ApprovalSections::steps($requisition),
             ApprovalSections::timeline($requisition, ['requisition', 'approval']),
         ]);
+    }
+
+    /** @return list<Section> Agar pemohon dapat melacak PR-nya sampai PO */
+    private static function procurement(PurchaseRequisition $requisition): array
+    {
+        $itemIds = $requisition->items()->select('id');
+        $packages = SourcingPackage::query()->whereHas('items.sources', fn (Builder $sources) => $sources->whereIn('pr_item_id', $itemIds))->orderBy('id')->get()->toBase();
+        $orders = PurchaseOrder::query()->whereHas('items.allocations', fn (Builder $allocations) => $allocations->whereIn('pr_item_id', $itemIds))->orderBy('id')->get()->toBase();
+        $rows = [
+            ...$packages->map(fn (SourcingPackage $package): array => self::documentRow(__('RFQ'), $package, SourcingResource::getUrl('view', ['record' => $package])))->all(),
+            ...$orders->map(fn (PurchaseOrder $order): array => self::documentRow(__('PO'), $order, PurchaseOrderResource::getUrl('view', ['record' => $order])))->all(),
+        ];
+
+        return $rows === [] ? [] : [Section::make(__('Pengadaan'))->schema([
+            RepeatableEntry::make('procurement')->hiddenLabel()->state($rows)
+                ->table([TableColumn::make(__('Dokumen')), TableColumn::make(__('Nomor')), TableColumn::make(__('Status'))])
+                ->schema([
+                    TextEntry::make('type')->label(__('Dokumen')),
+                    TextEntry::make('number')->label(__('Nomor'))->html(),
+                    Display::badgeEntry('status'),
+                ]),
+        ])];
+    }
+
+    /** @return array{type: string, number: string, status: SourcingStatus|OrderStatus} */
+    private static function documentRow(string $type, SourcingPackage|PurchaseOrder $record, string $url): array
+    {
+        $number = e((string) $record->number);
+
+        return ['type' => $type, 'number' => Gate::allows('view', $record) ? '<a class="text-primary-600 underline" href="'.e($url).'">'.$number.'</a>' : $number, 'status' => $record->status];
     }
 
     private static function budgetInfo(?Budget $budget): ?string

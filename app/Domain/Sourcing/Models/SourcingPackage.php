@@ -203,6 +203,16 @@ class SourcingPackage extends Model implements Approvable
         return $this->status === SourcingStatus::Published && $this->submission_deadline !== null && now()->lt($this->submission_deadline);
     }
 
+    /** Tahap yang boleh diketahui peserta. Persetujuan internal tampil sebagai evaluasi. */
+    public function vendorStatus(): SourcingStatus
+    {
+        return match ($this->status) {
+            SourcingStatus::Published => $this->acceptsBids() ? SourcingStatus::Published : SourcingStatus::Closed,
+            SourcingStatus::AwardApproval => SourcingStatus::Evaluation,
+            default => $this->status,
+        };
+    }
+
     public function hasTechnicalCriteria(): bool
     {
         return $this->criteria()->where('stage', CriterionStage::Technical)->exists();
