@@ -19,6 +19,8 @@ use App\Domain\Sourcing\OfferComparison;
 use App\Domain\Sourcing\PackageReadiness;
 use App\Filament\Admin\Approvals\ApprovalSections;
 use App\Filament\Admin\Resources\PurchaseOrders\PurchaseOrderResource;
+use App\Filament\Admin\Resources\Tenders\TenderResource;
+use App\Filament\Admin\Resources\Tenders\TenderSections;
 use App\Filament\Shared\Display;
 use App\Support\Money\Quantity;
 use App\Support\Settings\Settings;
@@ -40,8 +42,9 @@ final class PackageInfolist
         $package = $schema->getRecord();
 
         return $schema->columns(1)->components([
-            ...self::notices($package),
+            ...($package->isTender() && $package->status !== SourcingStatus::Draft ? TenderSections::notices($package) : self::notices($package)),
             self::summary($package),
+            ...($package->isTender() ? TenderSections::details($package) : []),
             ...self::offers($package),
             ...self::awards($package),
             self::items($package),
@@ -69,9 +72,9 @@ final class PackageInfolist
             // Sebelum pembukaan, hanya jumlahnya yang boleh terlihat (PRD 4.6).
             TextEntry::make('bid_count')->label($round === null ? __('Penawaran masuk') : __('Penawaran masuk (:round)', ['round' => $round->label()]))->state($round === null ? '-' : (string) $round->submittedCount()),
             TextEntry::make('description')->label(__('Keterangan untuk vendor'))->placeholder('-')->columnSpanFull(),
-            TextEntry::make('participants')->label(__('Vendor diundang'))->state($participants->map(fn ($participant): string => (string) $participant->vendor?->name)->all())->placeholder(__('Belum ada'))->listWithLineBreaks()->columnSpan(['sm' => 2]),
+            TextEntry::make('participants')->visible(! $package->isTender())->label(__('Vendor diundang'))->state($participants->map(fn ($participant): string => (string) $participant->vendor?->name)->all())->placeholder(__('Belum ada'))->listWithLineBreaks()->columnSpan(['sm' => 2]),
             TextEntry::make('parent.number')->label(__('Ulang dari'))->visible($package->parent_package_id !== null)
-                ->url($package->parent_package_id === null ? null : SourcingResource::getUrl('view', ['record' => $package->parent_package_id])),
+                ->url($package->parent_package_id === null ? null : ($package->isTender() ? TenderResource::class : SourcingResource::class)::getUrl('view', ['record' => $package->parent_package_id])),
             TextEntry::make('close_reason')->label(__('Alasan dihentikan'))->visible($package->close_reason !== null),
             TextEntry::make('extensions')->label(__('Perpanjangan'))->visible($extensions->isNotEmpty())->listWithLineBreaks()->columnSpan(['sm' => 2])
                 ->state($extensions->map(fn (DeadlineExtension $extension): string => __(':from menjadi :to: :reason', ['from' => $time($extension->old_deadline), 'to' => $time($extension->new_deadline), 'reason' => $extension->reason]))->all()),
@@ -138,8 +141,8 @@ final class PackageInfolist
             TextEntry::make('evaluation_method')->label(__('Metode'))->formatStateUsing(fn (EvaluationMethod $state): string => $state->label()),
             TextEntry::make('weights')->label(__('Bobot teknis / harga'))->state(Quantity::format($package->technical_weight).'% / '.Quantity::format($package->price_weight).'%'),
             TextEntry::make('technical_minimum')->label(__('Nilai teknis minimum'))->formatStateUsing(fn (string $state): string => Quantity::format($state)),
-            TextEntry::make('members')->label(__('Evaluator'))->placeholder(__('Belum ada'))->listWithLineBreaks()
-                ->state($members->map(fn (CommitteeMember $member): string => $member->user?->name.': '.$member->declarationLabel())->all()),
+            TextEntry::make('members')->label($package->isTender() ? __('Panitia') : __('Evaluator'))->placeholder(__('Belum ada'))->listWithLineBreaks()
+                ->state($members->map(fn (CommitteeMember $member): string => $member->user?->name.($package->isTender() ? ' ('.$member->role->label().')' : '').': '.$member->declarationLabel())->all()),
             TextEntry::make('criteria')->label(__('Kriteria'))->placeholder(__('Belum ada'))->listWithLineBreaks()->columnSpanFull()
                 ->state($criteria->map(fn (EvaluationCriterion $criterion): string => $criterion->stage->label().': '.$criterion->name.($criterion->weight === null ? '' : ' ('.Quantity::format($criterion->weight).'%)'))->all()),
         ]);
@@ -148,7 +151,7 @@ final class PackageInfolist
     /** @return list<Component> Rincian nilai baru terbuka setelah evaluasi dikunci */
     private static function scores(SourcingPackage $package): array
     {
-        if ($package->evaluation_locked_at === null) {
+        if (! $package->isScoringLocked()) {
             return [];
         }
 
@@ -193,12 +196,12 @@ final class PackageInfolist
         ]));
     }
 
-    private static function progress(SourcingPackage $package): Callout
+    public static function progress(SourcingPackage $package): Callout
     {
         $problems = app(EvaluationProgress::class)->problems($package);
 
         return $problems === []
-            ? Callout::make(__('Penilaian lengkap'))->success()->description(__('Kunci hasil evaluasi untuk melihat peringkat.'))
+            ? Callout::make(__('Penilaian lengkap'))->success()->description($package->isTwoEnvelope() ? __('Kunci evaluasi teknis agar sampul harga dapat dibuka.') : __('Kunci hasil evaluasi untuk melihat peringkat.'))
             : Callout::make(__('Penilaian belum lengkap'))->info()->description(implode(' ', $problems));
     }
 }

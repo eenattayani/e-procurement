@@ -9,6 +9,7 @@ use App\Domain\Evaluation\Models\Award;
 use App\Domain\Evaluation\Models\AwardItem;
 use App\Domain\Evaluation\Models\EvaluationCriterion;
 use App\Domain\Sourcing\Enums\BidStatus;
+use App\Domain\Sourcing\Enums\EnvelopeKind;
 use App\Domain\Sourcing\Enums\RoundType;
 use App\Domain\Sourcing\Enums\SourcingStatus;
 use App\Domain\Sourcing\Models\Bid;
@@ -50,6 +51,7 @@ final class OpportunityInfolist
                 TextEntry::make('files')->label(__('Dokumen'))->placeholder(__('Tidak ada'))->html()->listWithLineBreaks()->columnSpanFull()
                     ->state($files->map(fn (PrivateFile $file): string => self::link($file->url(), $file->original_name))->all()),
             ]),
+            ...($package->isTender() ? OpportunityTenderSections::details($package) : []),
             ...self::bid($package),
             Section::make(__('Item yang dibutuhkan'))->schema([
                 RepeatableEntry::make('item_rows')->hiddenLabel()->state(fn () => $items)
@@ -72,7 +74,7 @@ final class OpportunityInfolist
     private static function bid(SourcingPackage $package): array
     {
         $account = VendorAccount::current();
-        $bids = Bid::query()->with(['round', 'submitter', 'files'])->whereIn('round_id', $package->rounds()->select('id'))
+        $bids = Bid::query()->with(['round', 'submitter'])->whereIn('round_id', $package->rounds()->select('id'))
             ->whereRelation('participant', 'vendor_id', $account->vendor_id)->orderByDesc('round_id')->orderByDesc('version')->get();
         $latest = $bids->firstWhere('status', BidStatus::Submitted);
 
@@ -92,10 +94,14 @@ final class OpportunityInfolist
         return [Section::make(__('Penawaran Anda'))->columns(['default' => 1, 'sm' => 2, 'lg' => 4])->schema([
             ...($content === null ? [] : [
                 Display::moneyEntry('bid_total', __('Total sebelum pajak'))->state($total->amount)->weight('bold'),
-                TextEntry::make('bid_delivery')->label(__('Waktu kirim'))->state(__(':days hari', ['days' => $content['delivery_days']])),
+                TextEntry::make('bid_delivery')->label(__('Waktu kirim'))->state($content['delivery_days'] === null ? null : __(':days hari', ['days' => $content['delivery_days']]))->placeholder(__('Sesuai sampul teknis')),
                 TextEntry::make('bid_valid')->label(__('Berlaku sampai'))->state($content['valid_until'])->date('d/m/Y', 'UTC'),
                 TextEntry::make('bid_files')->label(__('Berkas'))->placeholder(__('Tidak ada'))->html()->listWithLineBreaks()
-                    ->state(array_map(fn (array $file): string => self::link(route('files.download', $file['uuid']), $file['name']), $content['files'])),
+                    ->state(array_map(fn (array $file): string => self::link(route('files.download', $file['uuid']), $file['name'].match ($file['kind'] ?? null) {
+                        EnvelopeKind::Technical->value => ' ('.__('sampul teknis').')',
+                        EnvelopeKind::Price->value => ' ('.__('sampul harga').')',
+                        default => '',
+                    }), $content['files'])),
                 TextEntry::make('bid_note')->label(__('Catatan'))->state($content['note'])->placeholder('-')->columnSpanFull(),
                 RepeatableEntry::make('bid_lines')->hiddenLabel()->state($lines)->columnSpanFull()
                     ->table([TableColumn::make(__('Item')), TableColumn::make(__('Harga satuan')), TableColumn::make(__('Diskon')), TableColumn::make(__('Total')), TableColumn::make(__('Catatan'))])
@@ -120,17 +126,20 @@ final class OpportunityInfolist
         $account = VendorAccount::current();
         $round = $package->currentRound()->first();
 
-        if ($package->status === SourcingStatus::Awarded) {
+        $isDecided = in_array($package->status, $package->isTender() ? [SourcingStatus::Objection, SourcingStatus::Completed] : [SourcingStatus::Awarded], true);
+
+        if ($isDecided) {
             $awards = $package->awards()->with('items.item')->where('status', AwardStatus::Approved)->where('vendor_id', $account->vendor_id)->get();
             $items = $awards->flatMap(fn (Award $award) => $award->items)->map(fn (AwardItem $line): string => (string) $line->item?->description)->implode(', ');
 
             return [$awards->isEmpty()
                 ? Callout::make(__('Belum terpilih'))->info()->description(__('Terima kasih atas penawaran Anda.'))
-                : Callout::make(__('Penawaran Anda terpilih'))->success()->description(__('Item: :items. PO akan dikirim lewat portal ini.', ['items' => $items]))];
+                : Callout::make(__('Penawaran Anda terpilih'))->success()->description($package->status === SourcingStatus::Objection
+                    ? __('Item: :items. PO dikirim setelah masa sanggah selesai.', ['items' => $items]) : __('Item: :items. PO akan dikirim lewat portal ini.', ['items' => $items]))];
         }
 
         if (in_array($package->status, [SourcingStatus::Failed, SourcingStatus::Cancelled], true)) {
-            return [Callout::make(__('RFQ dihentikan'))->warning()->description(__('Penawaran tidak diproses lebih lanjut.'))];
+            return [Callout::make(__(':type dihentikan', ['type' => $package->type->label()]))->warning()->description(__('Penawaran tidak diproses lebih lanjut.'))];
         }
 
         if ($package->status === SourcingStatus::Evaluation && $round?->type === RoundType::Negotiation && $round->isOpenForBids()
@@ -138,12 +147,18 @@ final class OpportunityInfolist
             return [Callout::make(__('Anda diundang bernegosiasi'))->warning()->description(trim(__('Kirim harga baru sebelum batas waktu negosiasi. Tanpa harga baru, penawaran sebelumnya tetap berlaku.').' '.$round->note))];
         }
 
+        $notice = $package->isTender() ? OpportunityTenderSections::notice($package) : null;
+
+        if ($notice !== null) {
+            return [$notice];
+        }
+
         return $package->acceptsBids()
-            ? [Callout::make(__('Penawaran tersegel'))->info()->description(__('Harga dan berkas Anda baru dapat dibaca tim pengadaan setelah batas waktu lewat. Sebelum itu Anda dapat mengganti atau menariknya.'))]
+            ? [Callout::make(__('Penawaran tersegel'))->info()->description(($package->isTwoEnvelope() ? __('Sampul teknis dibuka sesuai jadwal pembukaan. Sampul harga baru dibuka bila Anda lulus evaluasi teknis.') : __('Harga dan berkas Anda baru dapat dibaca tim pengadaan setelah batas waktu lewat.')).' '.__('Sebelum batas waktu Anda dapat mengganti atau menariknya.'))]
             : [];
     }
 
-    private static function link(string $url, string $label): string
+    public static function link(string $url, string $label): string
     {
         return '<a class="text-primary-600 underline dark:text-primary-400" target="_blank" href="'.e($url).'">'.e($label).'</a>';
     }

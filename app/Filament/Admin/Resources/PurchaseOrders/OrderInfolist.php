@@ -13,6 +13,7 @@ use App\Domain\Ordering\OrderReadiness;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Filament\Admin\Approvals\ApprovalSections;
 use App\Filament\Admin\Resources\Sourcing\SourcingResource;
+use App\Filament\Admin\Resources\Tenders\TenderResource;
 use App\Filament\Shared\Display;
 use App\Support\CustomFields\CustomFieldDisplay;
 use App\Support\Money\Money;
@@ -41,8 +42,8 @@ final class OrderInfolist
                 Display::badgeEntry('status'),
                 TextEntry::make('vendor.name')->label(__('Vendor'))->columnSpan(['sm' => 2]),
                 TextEntry::make('source')->label(__('Sumber'))->formatStateUsing(fn (OrderSource $state): string => $state->label()),
-                TextEntry::make('award.package.number')->label(__('RFQ'))->visible($package !== null)->color('primary')
-                    ->url($package !== null && Gate::allows('view', $package) ? SourcingResource::getUrl('view', ['record' => $package]) : null),
+                TextEntry::make('award.package.number')->label($package?->type->label())->visible($package !== null)->color('primary')
+                    ->url($package !== null && Gate::allows('view', $package) ? ($package->isTender() ? TenderResource::class : SourcingResource::class)::getUrl('view', ['record' => $package]) : null),
                 TextEntry::make('requisition_numbers')->label(__('PR'))->listWithLineBreaks()
                     ->state($order->requisitions()->with('division')->orderBy('id')->get()->map(fn (PurchaseRequisition $requisition): string => "{$requisition->number} ({$requisition->division?->name})")->all()),
                 TextEntry::make('creator.name')->label(__('Petugas')),

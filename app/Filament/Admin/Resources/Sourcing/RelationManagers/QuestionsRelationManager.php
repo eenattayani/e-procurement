@@ -53,7 +53,7 @@ class QuestionsRelationManager extends RelationManager
             ])
             ->recordActions([
                 Action::make('answer')->label(__('Jawab'))
-                    ->visible(fn (SourcingQuestion $record): bool => $record->published_at === null && $this->package()->acceptsBids() && Gate::allows('manage', $this->package()))
+                    ->visible(fn (SourcingQuestion $record): bool => $record->published_at === null && $this->package()->acceptsBids() && Gate::allows('conduct', $this->package()))
                     ->fillForm(fn (SourcingQuestion $record): array => ['published_question' => $record->question])
                     ->schema([
                         Textarea::make('published_question')->label(__('Pertanyaan yang ditampilkan'))->helperText(__('Sunting bila kalimatnya menunjukkan siapa penanyanya.'))->required()->maxLength(5000),

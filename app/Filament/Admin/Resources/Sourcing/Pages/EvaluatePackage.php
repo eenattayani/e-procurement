@@ -78,9 +78,9 @@ class EvaluatePackage extends Page
         return $schema->statePath('data')->components(match (true) {
             $member->has_conflict === null => [Callout::make(__('Pernyataan konflik kepentingan'))->warning()
                 ->description(__('Nyatakan ada atau tidaknya hubungan dengan peserta sebelum menilai. Gunakan tombol di atas.'))],
-            $member->has_conflict => [Callout::make(__('Anda menyatakan ada konflik kepentingan'))->danger()->description(__('Nilai Anda tidak dihitung untuk RFQ ini.'))],
-            $this->package()->status !== SourcingStatus::Evaluation => [Callout::make(__('Penawaran belum dibuka'))->info()->description(__('Penilaian dapat diisi setelah petugas membuka penawaran.'))],
-            $this->package()->evaluation_locked_at !== null => [Callout::make(__('Hasil evaluasi sudah dikunci'))->info()->description(__('Nilai tidak dapat diubah lagi.'))],
+            $member->has_conflict => [Callout::make(__('Anda menyatakan ada konflik kepentingan'))->danger()->description(__('Nilai Anda tidak dihitung untuk paket ini.'))],
+            $this->package()->status !== SourcingStatus::Evaluation => [Callout::make($this->package()->status === SourcingStatus::Opened ? __('Evaluasi belum dimulai') : __('Penawaran belum dibuka'))->info()->description(__('Penilaian dapat diisi setelah penawaran dibuka dan evaluasi dimulai.'))],
+            $this->package()->isScoringLocked() => [Callout::make(__('Hasil evaluasi sudah dikunci'))->info()->description(__('Nilai tidak dapat diubah lagi.'))],
             default => $this->participantSections($member),
         });
     }
@@ -88,7 +88,7 @@ class EvaluatePackage extends Page
     /** @return array<Action> */
     protected function getHeaderActions(): array
     {
-        $canDeclare = fn (bool $isClear): bool => $this->package()->evaluation_locked_at === null && in_array($this->package()->status, [SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation], true)
+        $canDeclare = fn (bool $isClear): bool => ! $this->package()->isScoringLocked() && $this->package()->status->isCommitteePhase()
             && ($isClear ? $this->member()->has_conflict === null : $this->member()->has_conflict !== true);
 
         return [
@@ -96,10 +96,10 @@ class EvaluatePackage extends Page
                 ->modalDescription(__('Saya tidak memiliki hubungan keluarga, kepemilikan, atau kepentingan keuangan dengan peserta mana pun.'))
                 ->action(fn () => $this->declare(['has_conflict' => false])),
             Action::make('conflict')->label(__('Laporkan konflik'))->color('danger')->outlined()->visible(fn (): bool => $canDeclare(false))
-                ->modalDescription(__('Pernyataan konflik tidak dapat dicabut, dan Anda tidak dapat menilai RFQ ini.'))
+                ->modalDescription(__('Pernyataan konflik tidak dapat dicabut, dan Anda tidak dapat menilai paket ini.'))
                 ->schema([Textarea::make('note')->label(__('Penjelasan'))->required()->maxLength(1000)])
                 ->action(fn (array $data) => $this->declare(['has_conflict' => true, 'note' => $data['note']])),
-            Action::make('back')->label(__('Lihat RFQ'))->color('gray')->url(SourcingResource::getUrl('view', ['record' => $this->package()])),
+            Action::make('back')->label(__('Lihat :type', ['type' => $this->package()->type->label()]))->color('gray')->url(static::getResource()::getUrl('view', ['record' => $this->package()])),
         ];
     }
 
@@ -122,7 +122,7 @@ class EvaluatePackage extends Page
     {
         self::runInModal(fn () => app(DeclareConflict::class)->execute(auth()->user(), $this->package(), $data));
         Notification::make()->success()->title(__('Pernyataan disimpan'))->send();
-        $this->redirect(SourcingResource::getUrl('evaluate', ['record' => $this->package()]));
+        $this->redirect(static::getResource()::getUrl('evaluate', ['record' => $this->package()]));
     }
 
     /** @return list<Component> */
@@ -142,15 +142,15 @@ class EvaluatePackage extends Page
     private function participantSection(Collection $bids, int $participantId, array $criteria, bool $isDone): Section
     {
         $offer = $bids->last();
-        $files = $bids->flatMap(fn (Bid $bid) => $bid->files);
+        $files = $bids->flatMap(fn (Bid $bid) => $bid->openedFiles());
 
         return Section::make((string) $offer?->participant?->vendor?->name)
             ->key("participant-{$participantId}")->statePath("p{$participantId}")->collapsible()
             ->description($isDone ? __('Nilai Anda sudah lengkap.') : __('Belum Anda nilai.'))
             ->schema([
                 Grid::make(['default' => 1, 'sm' => 3])->schema([
-                    TextEntry::make('delivery')->label(__('Waktu kirim'))->state($offer?->envelope?->delivery_days === null ? '-' : __(':days hari', ['days' => $offer->envelope->delivery_days])),
-                    TextEntry::make('offer_note')->label(__('Catatan peserta'))->state($offer?->envelope?->note)->placeholder('-'),
+                    TextEntry::make('delivery')->label(__('Waktu kirim'))->state($offer?->deliveryDays() === null ? '-' : __(':days hari', ['days' => $offer->deliveryDays()])),
+                    TextEntry::make('offer_note')->label(__('Catatan peserta'))->state($offer?->openedNote())->placeholder('-'),
                     TextEntry::make('files')->label(__('Dokumen'))->placeholder(__('Tidak ada'))->html()->listWithLineBreaks()
                         ->state($files->map(fn (PrivateFile $file): string => '<a class="text-primary-600 underline" target="_blank" href="'.e($file->url()).'">'.e($file->original_name).'</a>')->values()->all()),
                 ]),

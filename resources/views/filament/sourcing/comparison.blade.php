@@ -22,7 +22,7 @@
                         @php($cell = $row['cells'][$offer['participant_id']])
                         <td class="p-2 text-end">
                             @if ($cell === null)
-                                <span class="text-gray-500 dark:text-gray-400">{{ __('Tidak menawar') }}</span>
+                                <span class="text-gray-500 dark:text-gray-400">{{ $offer['is_price_open'] ? __('Tidak menawar') : __('Tersegel') }}</span>
                             @else
                                 <span @class(['font-semibold text-success-700 dark:text-success-400' => $cell['is_lowest']])>{{ $cell['total']->format() }}</span>
                                 @if ($cell['is_lowest'])
@@ -44,7 +44,7 @@
                 <th scope="row" class="p-2 text-start">{{ __('Total sebelum pajak') }}</th>
                 @foreach ($offers as $offer)
                     <td class="p-2 text-end">
-                        {{ $offer['total']->format() }}
+                        {{ $offer['is_price_open'] ? $offer['total']->format() : __('Tersegel') }}
                         @if ($offer['is_negotiated'])
                             <br><span class="text-xs font-normal text-gray-500 dark:text-gray-400">{{ __('awal :amount', ['amount' => $offer['initial_total']->format()]) }}</span>
                         @endif

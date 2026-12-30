@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Sourcing;
 
 use App\Domain\Sourcing\Enums\SourcingStatus;
+use App\Domain\Sourcing\Enums\SourcingType;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Filament\Admin\NavigationGroup;
 use App\Filament\Admin\Resources\Sourcing\Pages\CreatePackage;
@@ -43,19 +44,31 @@ class SourcingResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'number';
 
+    /** Tender memakai halaman yang sama lewat TenderResource. */
+    public static function packageType(): SourcingType
+    {
+        return SourcingType::Rfq;
+    }
+
     public static function getModelLabel(): string
     {
-        return __('RFQ');
+        return static::packageType()->label();
     }
 
     public static function getPluralModelLabel(): string
     {
-        return __('RFQ');
+        return static::packageType()->label();
+    }
+
+    /** @return Builder<SourcingPackage> */
+    public static function getEloquentQuery(): Builder
+    {
+        return SourcingPackage::query()->where('type', static::packageType());
     }
 
     public static function form(Schema $schema): Schema
     {
-        return PackageForm::configure($schema);
+        return PackageForm::configure($schema, static::packageType());
     }
 
     public static function infolist(Schema $schema): Schema
@@ -73,25 +86,25 @@ class SourcingResource extends Resource
                 TextColumn::make('number')->label(__('Nomor'))->searchable()->sortable(),
                 TextColumn::make('title')->label(__('Judul'))->searchable()->wrap()->extraCellAttributes(['style' => 'min-width: 14rem']),
                 TextColumn::make('items_count')->label(__('Item'))->alignEnd(),
-                TextColumn::make('participants_count')->label(__('Vendor diundang'))->alignEnd(),
+                TextColumn::make('participants_count')->label(static::packageType() === SourcingType::Tender ? __('Peserta') : __('Vendor diundang'))->alignEnd(),
                 TextColumn::make('submission_deadline')->label(__('Batas penawaran'))->dateTime('d/m/Y H:i')->sortable()->placeholder(__('Belum diisi')),
                 TextColumn::make('creator.name')->label(__('Petugas')),
                 Display::badgeColumn('status'),
             ])
             ->filters([
-                SelectFilter::make('status')->label(__('Status'))->multiple()->options(SourcingStatus::options()),
+                SelectFilter::make('status')->label(__('Status'))->multiple()->options(SourcingStatus::options(static::packageType())),
                 TernaryFilter::make('mine')->label(__('Milik saya'))->queries(
                     true: fn (Builder $query) => $query->where('created_by', auth()->id()),
                     false: fn (Builder $query) => $query->where('created_by', '!=', auth()->id()),
                 ),
-                TernaryFilter::make('assigned')->label(__('Saya evaluator'))->queries(
+                TernaryFilter::make('assigned')->label(static::packageType() === SourcingType::Tender ? __('Saya panitia') : __('Saya evaluator'))->queries(
                     true: fn (Builder $query) => $query->whereHas('members', fn (Builder $members) => $members->where('user_id', auth()->id())),
                     false: fn (Builder $query) => $query->whereDoesntHave('members', fn (Builder $members) => $members->where('user_id', auth()->id())),
                 ),
             ])
             ->recordActions([ViewAction::make(), EditAction::make()])
-            ->emptyStateHeading(__('Belum ada RFQ'))
-            ->emptyStateDescription(__('Buat RFQ dari item PR yang sudah disetujui.'));
+            ->emptyStateHeading(__('Belum ada :type', ['type' => static::packageType()->label()]))
+            ->emptyStateDescription(__('Buat :type dari item PR yang sudah disetujui.', ['type' => static::packageType()->label()]));
     }
 
     public static function getRelations(): array

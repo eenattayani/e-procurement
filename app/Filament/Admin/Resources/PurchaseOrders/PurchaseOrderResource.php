@@ -33,7 +33,7 @@ class PurchaseOrderResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Procurement;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     protected static bool $isGloballySearchable = false;
 
@@ -75,7 +75,7 @@ class PurchaseOrderResource extends Resource
             ])
             ->recordActions([ViewAction::make(), EditAction::make()])
             ->emptyStateHeading(__('Belum ada PO'))
-            ->emptyStateDescription(__('PO dibuat dari RFQ yang pemenangnya sudah disetujui, atau dari PR pembelian langsung.'));
+            ->emptyStateDescription(__('PO dibuat dari RFQ atau tender yang pemenangnya sudah disetujui, atau dari PR pembelian langsung.'));
     }
 
     public static function getPages(): array

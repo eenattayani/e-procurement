@@ -8,6 +8,7 @@ use App\Domain\Evaluation\Actions\AssignEvaluators;
 use App\Domain\Evaluation\Actions\LockEvaluation;
 use App\Domain\Evaluation\Actions\ProposeAward;
 use App\Domain\Evaluation\Enums\AwardStatus;
+use App\Domain\Evaluation\Enums\CommitteeRole;
 use App\Domain\Evaluation\EvaluationProgress;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Evaluation\Models\AwardItem;
@@ -36,6 +37,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -57,18 +59,12 @@ class ViewPackage extends ViewRecord
             ...$this->decisionActions(),
             Action::make('publish')->label(__('Publikasikan'))->authorize('manage')->visible(fn (SourcingPackage $record): bool => $record->status === SourcingStatus::Draft)->requiresConfirmation()
                 ->modalDescription(__('Undangan dikirim ke semua vendor. Item, bobot, kriteria, dan dokumen tidak dapat diubah lagi.'))
-                ->action(fn (SourcingPackage $record) => $this->perform($record, fn () => app(PublishPackage::class)->execute(auth()->user(), $record), __('RFQ dipublikasikan'))),
+                ->action(fn (SourcingPackage $record) => $this->perform($record, fn () => app(PublishPackage::class)->execute(auth()->user(), $record), __(':type dipublikasikan', ['type' => $record->type->label()]))),
             EditAction::make(),
             Action::make('evaluate')->label(__('Isi penilaian'))->authorize('evaluate')
-                ->visible(fn (SourcingPackage $record): bool => in_array($record->status, [SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation], true) && $record->evaluation_locked_at === null)
-                ->url(fn (SourcingPackage $record): string => SourcingResource::getUrl('evaluate', ['record' => $record])),
-            Action::make('open')->label(__('Buka penawaran'))->authorize('manage')->visible(fn (SourcingPackage $record): bool => $this->canOpen($record))->requiresConfirmation()
-                ->modalDescription(__('Semua penawaran dibuka sekaligus dan pembukaannya dicatat atas nama Anda.'))
-                ->action(fn (SourcingPackage $record) => $this->perform($record, fn () => app(OpenBids::class)->execute(auth()->user(), $record), __('Penawaran dibuka'))),
-            Action::make('lock')->label(__('Kunci hasil evaluasi'))->authorize('manage')->requiresConfirmation()
-                ->visible(fn (SourcingPackage $record): bool => $record->status === SourcingStatus::Evaluation && $record->evaluation_locked_at === null)
-                ->modalDescription(__('Peringkat dihitung dan nilai tidak dapat diubah lagi.'))
-                ->action(fn (SourcingPackage $record) => $this->perform($record, fn () => app(LockEvaluation::class)->execute(auth()->user(), $record), __('Hasil evaluasi dikunci'))),
+                ->visible(fn (SourcingPackage $record): bool => $record->status->isCommitteePhase() && ! $record->isScoringLocked())
+                ->url(fn (SourcingPackage $record): string => static::getResource()::getUrl('evaluate', ['record' => $record])),
+            ...$this->phaseActions(),
             Action::make('propose')->label(__('Usulkan pemenang'))->authorize('manage')->visible(fn (SourcingPackage $record): bool => $this->isRanked($record))
                 ->modalDescription(__('Usulan dikirim ke penyetuju. PO baru dapat dibuat setelah disetujui.'))
                 ->schema(fn (SourcingPackage $record): array => [
@@ -78,18 +74,16 @@ class ViewPackage extends ViewRecord
                 ->action(fn (SourcingPackage $record, array $data) => $this->perform($record, fn () => app(ProposeAward::class)->execute(auth()->user(), $record, $data), __('Usulan pemenang dikirim'))),
             ...$this->orderActions(),
             ActionGroup::make([
+                ...$this->documentActions(),
                 Action::make('extend')->label(__('Perpanjang batas waktu'))->authorize('manage')->visible(fn (SourcingPackage $record): bool => $record->acceptsBids())
                     ->modalDescription(__('Semua peserta diberi tahu beserta alasannya.'))
-                    ->schema([
-                        DateTimePicker::make('deadline')->label(__('Batas waktu baru'))->seconds(false)->required(),
-                        Textarea::make('reason')->label(__('Alasan'))->required()->maxLength(1000),
-                    ])
+                    ->schema(fn (SourcingPackage $record): array => $this->extensionFields($record))
                     ->action(fn (SourcingPackage $record, array $data) => $this->perform($record, fn () => app(ExtendDeadline::class)->execute(auth()->user(), $record, $data), __('Batas waktu diperpanjang'))),
-                Action::make('assign')->label(__('Ganti evaluator'))->authorize('manage')
-                    ->visible(fn (SourcingPackage $record): bool => in_array($record->status, [SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation], true) && $record->evaluation_locked_at === null)
-                    ->fillForm(fn (SourcingPackage $record): array => ['evaluator_ids' => $record->members()->pluck('user_id')->all()])
-                    ->schema([Select::make('evaluator_ids')->label(__('Evaluator'))->multiple()->required()->options(fn (): array => PackageForm::evaluators())])
-                    ->action(fn (SourcingPackage $record, array $data) => $this->perform($record, fn () => app(AssignEvaluators::class)->execute(auth()->user(), $record, array_values(array_map(intval(...), $data['evaluator_ids']))), __('Evaluator diperbarui'))),
+                Action::make('assign')->label(fn (SourcingPackage $record): string => $record->isTender() ? __('Ganti panitia') : __('Ganti evaluator'))->authorize('manage')
+                    ->visible(fn (SourcingPackage $record): bool => $record->status->isCommitteePhase() && ! $record->isScoringLocked())
+                    ->fillForm(fn (SourcingPackage $record): array => ['evaluator_ids' => $record->members()->pluck('user_id')->all(), 'chair_id' => $record->members()->where('role', CommitteeRole::Chair)->value('user_id')])
+                    ->schema(fn (SourcingPackage $record): array => PackageForm::committeeFields($record->type, isRequired: true))
+                    ->action(fn (SourcingPackage $record, array $data) => $this->perform($record, fn () => app(AssignEvaluators::class)->execute(auth()->user(), $record, array_values(array_map(intval(...), $data['evaluator_ids'])), isset($data['chair_id']) ? (int) $data['chair_id'] : null), __('Evaluator diperbarui'))),
                 Action::make('clarify')->label(__('Minta klarifikasi'))->authorize('manage')->visible(fn (SourcingPackage $record): bool => $record->status === SourcingStatus::Evaluation)
                     ->modalDescription(__('Klarifikasi tidak dapat mengubah harga.'))
                     ->schema(fn (SourcingPackage $record): array => [
@@ -106,19 +100,48 @@ class ViewPackage extends ViewRecord
                         Textarea::make('note')->label(__('Pesan untuk peserta'))->maxLength(2000),
                     ])
                     ->action(fn (SourcingPackage $record, array $data) => $this->perform($record, fn () => app(StartNegotiation::class)->execute(auth()->user(), $record, $data), __('Negosiasi dimulai'))),
-                Action::make('reissue')->label(__('Buat RFQ ulang'))->authorize('manage')->requiresConfirmation()
-                    ->visible(fn (SourcingPackage $record): bool => in_array($record->status, [SourcingStatus::Failed, SourcingStatus::Cancelled, SourcingStatus::Awarded], true))
+                Action::make('reissue')->label(fn (SourcingPackage $record): string => __('Buat :type ulang', ['type' => $record->type->label()]))->authorize('manage')->requiresConfirmation()
+                    ->visible(fn (SourcingPackage $record): bool => in_array($record->status, [SourcingStatus::Failed, SourcingStatus::Cancelled, $record->type->orderableStatus()], true))
                     ->modalDescription(__('Draft baru dibuat dari sisa item PR yang belum dipesan, dengan vendor dan kriteria yang sama.'))
                     ->action(function (SourcingPackage $record): void {
                         $copy = self::runInModal(fn () => app(ReissuePackage::class)->execute(auth()->user(), $record));
-                        Notification::make()->success()->title(__('Draft RFQ ulang dibuat'))->send();
-                        $this->redirect(SourcingResource::getUrl('edit', ['record' => $copy]));
+                        Notification::make()->success()->title(__('Draft ulang dibuat'))->send();
+                        $this->redirect(static::getResource()::getUrl('edit', ['record' => $copy]));
                     }),
-                $this->stop('fail', __('Nyatakan gagal'), SourcingStatus::Failed, __('RFQ dinyatakan gagal'))
-                    ->visible(fn (SourcingPackage $record): bool => in_array($record->status, [SourcingStatus::Closed, SourcingStatus::Evaluation], true) || ($record->status === SourcingStatus::Published && ! $record->acceptsBids())),
-                $this->stop('cancel', __('Batalkan RFQ'), SourcingStatus::Cancelled, __('RFQ dibatalkan'))
-                    ->visible(fn (SourcingPackage $record): bool => in_array(SourcingStatus::Cancelled, $record->status->allowedTransitions(), true)),
+                $this->stop('fail', __('Nyatakan gagal'), SourcingStatus::Failed, __('Paket dinyatakan gagal'))
+                    ->visible(fn (SourcingPackage $record): bool => in_array(SourcingStatus::Failed, $record->status->allowedTransitions($record->type), true) || ($record->status === SourcingStatus::Published && ! $record->acceptsBids())),
+                $this->stop('cancel', __('Batalkan paket'), SourcingStatus::Cancelled, __('Paket dibatalkan'))
+                    ->visible(fn (SourcingPackage $record): bool => in_array(SourcingStatus::Cancelled, $record->status->allowedTransitions($record->type), true)),
             ])->label(__('Lainnya'))->button()->color('gray'),
+        ];
+    }
+
+    /** @return list<Action> Langkah pembukaan dan penguncian, yang berbeda antara RFQ dan tender */
+    protected function phaseActions(): array
+    {
+        return [
+            Action::make('open')->label(__('Buka penawaran'))->authorize('manage')->visible(fn (SourcingPackage $record): bool => $this->canOpen($record))->requiresConfirmation()
+                ->modalDescription(__('Semua penawaran dibuka sekaligus dan pembukaannya dicatat atas nama Anda.'))
+                ->action(fn (SourcingPackage $record) => $this->perform($record, fn () => app(OpenBids::class)->execute(auth()->user(), $record), __('Penawaran dibuka'))),
+            Action::make('lock')->label(__('Kunci hasil evaluasi'))->authorize('manage')->requiresConfirmation()
+                ->visible(fn (SourcingPackage $record): bool => $record->status === SourcingStatus::Evaluation && $record->evaluation_locked_at === null)
+                ->modalDescription(__('Peringkat dihitung dan nilai tidak dapat diubah lagi.'))
+                ->action(fn (SourcingPackage $record) => $this->perform($record, fn () => app(LockEvaluation::class)->execute(auth()->user(), $record), __('Hasil evaluasi dikunci'))),
+        ];
+    }
+
+    /** @return list<Action> */
+    protected function documentActions(): array
+    {
+        return [];
+    }
+
+    /** @return list<Field> */
+    protected function extensionFields(SourcingPackage $package): array
+    {
+        return [
+            DateTimePicker::make('deadline')->label(__('Batas waktu baru'))->seconds(false)->required(),
+            Textarea::make('reason')->label(__('Alasan'))->required()->maxLength(1000),
         ];
     }
 
@@ -144,7 +167,7 @@ class ViewPackage extends ViewRecord
         /** @var SourcingPackage $package */
         $package = $this->getRecord();
 
-        if ($package->status !== SourcingStatus::Awarded || ! Gate::allows('create', PurchaseOrder::class)) {
+        if ($package->status !== $package->type->orderableStatus() || ! Gate::allows('create', PurchaseOrder::class)) {
             return [];
         }
 
@@ -161,7 +184,7 @@ class ViewPackage extends ViewRecord
         return $round !== null && $round->opened_at === null && ! $round->isOpenForBids() && in_array($package->status, [SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation], true);
     }
 
-    private function isRanked(SourcingPackage $package): bool
+    protected function isRanked(SourcingPackage $package): bool
     {
         $this->round ??= $package->currentRound()->first();
 
@@ -185,16 +208,16 @@ class ViewPackage extends ViewRecord
      * @param  list<int>  $ids
      * @return array<int, string>
      */
-    private function participants(SourcingPackage $package, array $ids): array
+    protected function participants(SourcingPackage $package, array $ids): array
     {
         return $package->participants()->with('vendor')->whereKey($ids)->get()->toBase()->mapWithKeys(fn (SourcingParticipant $participant): array => [$participant->id => (string) $participant->vendor?->name])->all();
     }
 
     /** @param Closure(): mixed $callback */
-    private function perform(SourcingPackage $package, Closure $callback, string $message): void
+    protected function perform(SourcingPackage $package, Closure $callback, string $message): void
     {
         self::runInModal($callback);
         Notification::make()->success()->title($message)->send();
-        $this->redirect(SourcingResource::getUrl('view', ['record' => $package]));
+        $this->redirect(static::getResource()::getUrl('view', ['record' => $package]));
     }
 }

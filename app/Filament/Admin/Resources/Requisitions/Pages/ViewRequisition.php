@@ -13,12 +13,14 @@ use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\ProcurementMethodSelector;
+use App\Domain\Sourcing\Enums\SourcingType;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Sourcing\SourcingAllocation;
 use App\Filament\Admin\Approvals\DecidesApprovals;
 use App\Filament\Admin\Resources\PurchaseOrders\PurchaseOrderResource;
 use App\Filament\Admin\Resources\Requisitions\RequisitionResource;
 use App\Filament\Admin\Resources\Sourcing\SourcingResource;
+use App\Filament\Admin\Resources\Tenders\TenderResource;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -42,9 +44,8 @@ class ViewRequisition extends ViewRecord
                 ->modalDescription(__('PR tidak dapat diubah setelah diajukan, kecuali penyetuju meminta revisi.'))
                 ->action(fn (PurchaseRequisition $record) => $this->perform($record, fn () => app(SubmitRequisition::class)->execute(auth()->user(), $record), __('PR diajukan'))),
             EditAction::make(),
-            Action::make('source')->label(__('Buat RFQ'))
-                ->visible(fn (PurchaseRequisition $record): bool => Gate::allows('create', SourcingPackage::class) && app(SourcingAllocation::class)->availableItems()->where('requisition_id', $record->id)->exists())
-                ->url(fn (PurchaseRequisition $record): string => SourcingResource::getUrl('create', ['requisition' => $record->id])),
+            $this->sourceAction('source', SourcingType::Rfq, SourcingResource::class),
+            $this->sourceAction('tender', SourcingType::Tender, TenderResource::class),
             Action::make('order')->label(__('Buat PO'))
                 ->visible(fn (PurchaseRequisition $record): bool => $record->method === ProcurementMethod::Direct && Gate::allows('create', PurchaseOrder::class)
                     && in_array($record->status, [RequisitionStatus::Approved, RequisitionStatus::InSourcing, RequisitionStatus::PartiallyOrdered], true))
@@ -85,5 +86,13 @@ class ViewRequisition extends ViewRecord
         self::runInModal($callback);
         Notification::make()->success()->title($message)->send();
         $this->redirect(RequisitionResource::getUrl('view', ['record' => $requisition]));
+    }
+
+    /** @param class-string<SourcingResource> $resource */
+    private function sourceAction(string $name, SourcingType $type, string $resource): Action
+    {
+        return Action::make($name)->label(__('Buat :type', ['type' => $type->label()]))
+            ->visible(fn (PurchaseRequisition $record): bool => Gate::allows('create', SourcingPackage::class) && app(SourcingAllocation::class)->availableItems($type)->where('requisition_id', $record->id)->exists())
+            ->url(fn (PurchaseRequisition $record): string => $resource::getUrl('create', ['requisition' => $record->id]));
     }
 }

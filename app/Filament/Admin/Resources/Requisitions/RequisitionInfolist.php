@@ -15,6 +15,7 @@ use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Filament\Admin\Approvals\ApprovalSections;
 use App\Filament\Admin\Resources\PurchaseOrders\PurchaseOrderResource;
 use App\Filament\Admin\Resources\Sourcing\SourcingResource;
+use App\Filament\Admin\Resources\Tenders\TenderResource;
 use App\Filament\Shared\Display;
 use App\Support\CustomFields\CustomFieldDisplay;
 use App\Support\Money\Quantity;
@@ -85,7 +86,7 @@ final class RequisitionInfolist
         $packages = SourcingPackage::query()->whereHas('items.sources', fn (Builder $sources) => $sources->whereIn('pr_item_id', $itemIds))->orderBy('id')->get()->toBase();
         $orders = PurchaseOrder::query()->whereHas('items.allocations', fn (Builder $allocations) => $allocations->whereIn('pr_item_id', $itemIds))->orderBy('id')->get()->toBase();
         $rows = [
-            ...$packages->map(fn (SourcingPackage $package): array => self::documentRow(__('RFQ'), $package, SourcingResource::getUrl('view', ['record' => $package])))->all(),
+            ...$packages->map(fn (SourcingPackage $package): array => self::documentRow($package->type->label(), $package, ($package->isTender() ? TenderResource::class : SourcingResource::class)::getUrl('view', ['record' => $package])))->all(),
             ...$orders->map(fn (PurchaseOrder $order): array => self::documentRow(__('PO'), $order, PurchaseOrderResource::getUrl('view', ['record' => $order])))->all(),
         ];
 

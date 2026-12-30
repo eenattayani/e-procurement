@@ -19,7 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/** RFQ yang mengundang vendor ini. RFQ lain menghasilkan 404, sehingga keberadaannya tidak dapat ditebak. */
+/** RFQ dan tender yang mengundang vendor ini, dan tender terbuka di bidang usahanya. Paket lain menghasilkan 404, sehingga keberadaannya tidak dapat ditebak. */
 class OpportunityResource extends Resource
 {
     protected static ?string $model = SourcingPackage::class;
@@ -34,12 +34,12 @@ class OpportunityResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('undangan RFQ');
+        return __('peluang');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return __('Undangan RFQ');
+        return __('RFQ dan tender');
     }
 
     public static function canAccess(): bool
@@ -65,12 +65,13 @@ class OpportunityResource extends Resource
             ->columns([
                 TextColumn::make('number')->label(__('Nomor'))->searchable(),
                 TextColumn::make('title')->label(__('Judul'))->searchable()->wrap()->extraCellAttributes(['style' => 'min-width: 14rem']),
+                TextColumn::make('type')->label(__('Jenis'))->formatStateUsing(fn (SourcingPackage $record): string => $record->isTender() ? __('Tender :access', ['access' => mb_strtolower($record->access->label())]) : $record->type->label()),
                 TextColumn::make('submission_deadline')->label(__('Batas penawaran'))->dateTime('d/m/Y H:i')->sortable(),
                 Display::badgeColumn('status')->state(fn (SourcingPackage $record) => $record->vendorStatus()),
             ])
             ->recordActions([ViewAction::make()])
-            ->emptyStateHeading(__('Belum ada undangan'))
-            ->emptyStateDescription(__('Undangan dikirim ke vendor aktif sesuai bidang usahanya.'));
+            ->emptyStateHeading(__('Belum ada RFQ atau tender'))
+            ->emptyStateDescription(__('Undangan dan tender terbuka tampil untuk vendor aktif sesuai bidang usahanya.'));
     }
 
     public static function getRelations(): array

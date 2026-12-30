@@ -18,16 +18,22 @@ class CreatePackage extends CreateRecord
 
     public function getSubheading(): string
     {
-        return __('Disimpan sebagai draft. Dokumen untuk peserta ditambahkan di halaman berikutnya, lalu RFQ dipublikasikan dari sana.');
+        return __('Disimpan sebagai draft. Dokumen untuk peserta ditambahkan di halaman berikutnya, lalu paket dipublikasikan dari sana.');
     }
 
     protected function handleRecordCreation(array $data): Model
     {
-        return $this->runAction(fn (): Model => app(SavePackage::class)->execute(auth()->user(), $data));
+        return $this->runAction(fn (): Model => app($this->saver())->execute(auth()->user(), $data));
+    }
+
+    /** @return class-string<SavePackage> */
+    protected function saver(): string
+    {
+        return SavePackage::class;
     }
 
     protected function getRedirectUrl(): string
     {
-        return SourcingResource::getUrl('view', ['record' => $this->getRecord()]);
+        return static::getResource()::getUrl('view', ['record' => $this->getRecord()]);
     }
 }

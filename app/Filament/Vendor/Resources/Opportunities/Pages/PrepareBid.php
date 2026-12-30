@@ -4,6 +4,7 @@ namespace App\Filament\Vendor\Resources\Opportunities\Pages;
 
 use App\Domain\Evaluation\Enums\AwardMode;
 use App\Domain\Sourcing\Actions\SubmitBid;
+use App\Domain\Sourcing\Enums\EnvelopeKind;
 use App\Domain\Sourcing\Enums\RoundType;
 use App\Domain\Sourcing\Models\Bid;
 use App\Domain\Sourcing\Models\SourcingItem;
@@ -21,6 +22,7 @@ use App\Support\Settings\Settings;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
@@ -94,25 +96,42 @@ class PrepareBid extends Page
     public function form(Schema $schema): Schema
     {
         $items = $this->package()->items()->with('unit')->get();
-        $files = $this->currentFiles();
+        $isTwo = $this->package()->isTwoEnvelope();
+        // Negosiasi pada dua sampul hanya mengganti harga.
+        $isPriceOnly = $isTwo && $this->round()->type === RoundType::Negotiation;
         $isPartial = $this->package()->award_mode === AwardMode::Item;
 
+        $terms = [
+            TextInput::make('delivery_days')->label(__('Waktu kirim (hari sejak PO)'))->required()->integer()->minValue(0)->maxValue(3650),
+            Textarea::make('note')->label(__('Penjelasan teknis dan catatan'))->rows(4)->maxLength(5000)->columnSpanFull(),
+        ];
+        $validity = DatePicker::make('valid_until')->label(__('Berlaku sampai'))->required();
+
         return $schema->statePath('data')->columns(1)->components([
-            Section::make(__('Harga'))
+            ...($isTwo && ! $isPriceOnly ? [Section::make(__('Sampul teknis'))->columns(2)
+                ->description(__('Dibuka lebih dulu. Jangan menulis harga di sampul ini atau di berkasnya.'))->schema([...$terms, ...$this->fileFields('technical_files', __('Berkas teknis'), EnvelopeKind::Technical)])] : []),
+            Section::make($isTwo ? __('Sampul harga') : __('Harga'))
                 ->description(($isPartial ? __('Kosongkan harga item yang tidak Anda tawarkan.') : __('Isi harga untuk semua item.')).' '.__('Harga sebelum pajak.')
                     .($this->round()->type === RoundType::Negotiation ? ' '.__('Harga tidak boleh lebih tinggi dari penawaran Anda sebelumnya.') : ''))
                 ->schema([
                     ...$items->map(fn (SourcingItem $item): Grid => $this->itemFields($item))->values()->all(),
                     TextEntry::make('total')->label(__('Total penawaran'))->weight('bold')->state(fn (Get $get): string => $this->total((array) $get('items'), $items->pluck('quantity', 'id')->all())->format()),
                 ]),
-            Section::make(__('Ketentuan'))->columns(2)->schema([
-                TextInput::make('delivery_days')->label(__('Waktu kirim (hari sejak PO)'))->required()->integer()->minValue(0)->maxValue(3650),
-                DatePicker::make('valid_until')->label(__('Berlaku sampai'))->required(),
-                Textarea::make('note')->label(__('Penjelasan teknis dan catatan'))->rows(4)->maxLength(5000)->columnSpanFull(),
-                ...($files === [] ? [] : [CheckboxList::make('keep_files')->label(__('Berkas dari versi sebelumnya yang tetap dipakai'))->options($files)->columnSpanFull()]),
-                VendorForm::upload(__('Berkas penawaran'))->name('files')->statePath('files')->multiple()->maxFiles(10)->required(false),
-            ]),
+            $isTwo
+                ? Section::make(__('Masa berlaku dan berkas harga'))->columns(2)->schema([$validity, ...$this->fileFields('files', __('Berkas harga'), EnvelopeKind::Price)])
+                : Section::make(__('Ketentuan'))->columns(2)->schema([$terms[0], $validity, $terms[1], ...$this->fileFields('files', __('Berkas penawaran'), EnvelopeKind::Single)]),
         ]);
+    }
+
+    /** @return list<Field> */
+    private function fileFields(string $name, string $label, EnvelopeKind $kind): array
+    {
+        $files = $this->currentFiles($kind);
+
+        return [
+            ...($files === [] ? [] : [CheckboxList::make("keep_{$name}")->label(__('Berkas dari versi sebelumnya yang tetap dipakai'))->options($files)->columnSpanFull()]),
+            VendorForm::upload($label)->name($name)->statePath($name)->multiple()->maxFiles(10)->required(false),
+        ];
     }
 
     public function submit(): void
@@ -132,7 +151,7 @@ class PrepareBid extends Page
         }
 
         // Berkas sementara masih terbaca, jadi tidak dibiarkan menunggu pembersihan berkala.
-        foreach ((array) ($state['files'] ?? []) as $file) {
+        foreach ([...(array) ($state['files'] ?? []), ...(array) ($state['technical_files'] ?? [])] as $file) {
             if ($file instanceof TemporaryUploadedFile) {
                 $file->delete();
             }
@@ -166,17 +185,18 @@ class PrepareBid extends Page
 
         return [
             'items' => $items, 'delivery_days' => $content['delivery_days'] ?? null, 'valid_until' => $content['valid_until'] ?? null, 'note' => $content['note'] ?? null,
-            'keep_files' => array_keys($this->currentFiles()), 'files' => [],
+            'keep_files' => [...array_keys($this->currentFiles(EnvelopeKind::Single)), ...array_keys($this->currentFiles(EnvelopeKind::Price))], 'files' => [],
+            'keep_technical_files' => array_keys($this->currentFiles(EnvelopeKind::Technical)), 'technical_files' => [],
         ];
     }
 
     /** @return array<string, string> Berkas versi terakhir di putaran ini */
-    private function currentFiles(): array
+    private function currentFiles(EnvelopeKind $kind): array
     {
-        return once(function (): array {
+        return once(function () use ($kind): array {
             $bid = $this->ownBids()->firstWhere('round_id', $this->round()->id);
 
-            return $bid === null ? [] : array_column(app(SealedBidReader::class)->forVendor(VendorAccount::current(), $bid)['files'], 'name', 'uuid');
+            return $bid === null ? [] : array_column(array_filter(app(SealedBidReader::class)->forVendor(VendorAccount::current(), $bid)['files'], fn (array $file): bool => ($file['kind'] ?? null) === $kind->value), 'name', 'uuid');
         });
     }
 

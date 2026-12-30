@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
-/** Permintaan klarifikasi dibuat dari tombol di halaman RFQ. */
+/** Permintaan klarifikasi dibuat dari tombol di halaman paket. */
 class ClarificationsRelationManager extends RelationManager
 {
     protected static string $relationship = 'clarifications';
@@ -24,7 +24,7 @@ class ClarificationsRelationManager extends RelationManager
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
         return $ownerRecord instanceof SourcingPackage && Gate::allows('view', $ownerRecord)
-            && in_array($ownerRecord->status, [SourcingStatus::Evaluation, SourcingStatus::AwardApproval, SourcingStatus::Awarded, SourcingStatus::Failed, SourcingStatus::Cancelled], true);
+            && in_array($ownerRecord->status, [SourcingStatus::Evaluation, SourcingStatus::AwardApproval, SourcingStatus::Awarded, SourcingStatus::Objection, SourcingStatus::Completed, SourcingStatus::Failed, SourcingStatus::Cancelled], true);
     }
 
     public function table(Table $table): Table

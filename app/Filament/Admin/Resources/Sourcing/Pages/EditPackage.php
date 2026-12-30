@@ -27,12 +27,18 @@ class EditPackage extends EditRecord
     /** @param SourcingPackage $record */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
-        return $this->runAction(fn (): Model => app(SavePackage::class)->execute(auth()->user(), $data, $record));
+        return $this->runAction(fn (): Model => app($this->saver())->execute(auth()->user(), $data, $record));
+    }
+
+    /** @return class-string<SavePackage> */
+    protected function saver(): string
+    {
+        return SavePackage::class;
     }
 
     protected function getRedirectUrl(): string
     {
-        return SourcingResource::getUrl('view', ['record' => $this->getRecord()]);
+        return static::getResource()::getUrl('view', ['record' => $this->getRecord()]);
     }
 
     public function getRelationManagers(): array
