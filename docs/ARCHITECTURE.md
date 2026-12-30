@@ -205,6 +205,7 @@ Konvensi:
 | `custom_field_values` | definition_id, entity morph, value_text, value_number, value_date, value_boolean | UQ (definition_id, entity_type, entity_id) |
 | `document_number_formats` | document_type, pattern, reset_period, padding | UQ document_type |
 | `document_sequences` | document_type, period_key, last_number | UQ (document_type, period_key) |
+| `issued_document_numbers` | document_type, number, issued_at | UQ (document_type, number); nomor terbit tidak pernah dipakai ulang (K-33) |
 | `private_files` | uuid, disk, path, original_name, mime, size, sha256, collection, owner morph, sealed_package_id, is_content_encrypted, uploader morph | UQ uuid; UQ path; IX owner |
 | `document_templates` | code, channel (pdf/email), subject, body, version, is_active | UQ (code, channel, version) |
 | `notifications`, `jobs`, `failed_jobs`, `cache`, `sessions` | bawaan Laravel | bawaan |

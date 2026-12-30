@@ -4,6 +4,7 @@ Status:
 
 - **DISETUJUI**: diputuskan pemilik produk.
 - **DEFAULT**: dipakai kecuali ada keberatan.
+- **PERLU KONFIRMASI**: sudah berjalan, tetapi menyimpang dari aturan tertulis.
 
 Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi per klien (PRD 8).
 
@@ -72,6 +73,15 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-27 | Masa blacklist habis | Vendor kembali ke `inactive`, dan pengaktifan membutuhkan pemeriksaan | DEFAULT |
 | K-28 | PRD M16 meminta status backup, sedangkan backup berjalan di server | Skrip backup menulis hasilnya, dan aplikasi hanya menampilkan | DEFAULT |
 | K-29 | Wizard baru ada di Fase 7, tetapi admin dibutuhkan sejak Fase 0 | Perintah artisan interaktif, tanpa kata sandi bawaan | DEFAULT |
+| K-30 | `lightningcss` (MPL-2.0) adalah dependensi wajib Vite dan Tailwind, tetapi MPL tidak ada di daftar lisensi CLAUDE.md | Dipakai tanpa modifikasi dan hanya saat build. Tidak ikut dalam aplikasi yang berjalan | PERLU KONFIRMASI |
+| K-31 | Batas login bawaan Filament 5 kali per menit per IP akan mengunci kantor yang berbagi IP | Dibatasi per akun dan IP (default 5 kali, 15 menit), per akun dari semua IP (5 kali lipatnya), dan 60 kali per menit per IP | DEFAULT |
+| K-32 | Peran "berwenang" yang wajib 2FA tidak disebutkan | Super Administrator, Division Head, Procurement Manager, Finance, Legal, Management. Vendor tidak wajib. Dapat diatur | DEFAULT |
+| K-33 | Perubahan periode reset dapat menghasilkan nomor yang pernah terbit | Semua nomor terbit dicatat di `issued_document_numbers` dan dilewati | DEFAULT |
+| K-34 | Kebijakan kata sandi tidak disebutkan | Minimal 12 karakter dengan huruf besar, huruf kecil, dan angka | DEFAULT |
+| K-35 | Logo tampil di halaman masuk, sedangkan berkas bisnis harus privat | Logo dan favicon menjadi satu-satunya berkas publik, lewat route khusus. Hanya PNG dan JPG | DEFAULT |
+| K-36 | Penyedia Git belum ditentukan | CI memakai GitHub Actions | DEFAULT |
+| K-37 | Pengaturan aturan bisnis (batas metode, toleransi, bobot, pengingat) | Didaftarkan bersama modul pemakainya, agar tidak ada pengaturan yang belum berfungsi | DEFAULT |
+| K-38 | Template PDF | Mesin template sudah ada. Template PDF ditambahkan bersama dokumennya mulai Fase 3 | DEFAULT |
 
 ## C. Risiko
 

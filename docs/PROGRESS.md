@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (30-12-2026):** Rencana disetujui. Fase 0 sedang dikerjakan.
+**Status terakhir (30-12-2026):** Fase 0 selesai. Berikutnya Fase 1.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -14,22 +14,22 @@ Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, ser
 
 ## Fase 0 - Fondasi
 
-- [ ] 0.1 Lingkungan: `php.ini`, Composer terbaru, MySQL 8.4 terpisah dari XAMPP (K-01)
-- [ ] 0.2 Instalasi Laravel 13, Filament 5, Pest, Larastan, Pint, `.env.example`, `docs/LICENSES.md`
-- [ ] 0.3 Kerangka `app/Domain`, kelas uang, dan uji arsitektur (tanpa float, tanpa nama klien)
-- [ ] 0.4 Dua panel dengan guard dan tabel akun terpisah (M06, M16)
-- [ ] 0.5 Autentikasi: login, reset kata sandi, batas percobaan, log login (PRD 6, M16)
-- [ ] 0.6 2FA TOTP, kode pemulihan, dan kewajiban per peran (PRD 6)
-- [ ] 0.7 Divisi, pengguna, 11 peran internal, izin, dan Policy (PRD 2, M16)
-- [ ] 0.8 Audit yang hanya dapat ditambah dan layar audit trail (PRD 4.8, M16)
-- [ ] 0.9 Pengaturan bertipe dan layarnya (PRD 9.1)
-- [ ] 0.10 Identitas dan tema: nama, logo, favicon, warna (PRD 9.1)
-- [ ] 0.11 Sakelar modul di menu, route, Action, API, dan jadwal (PRD 9.1)
-- [ ] 0.12 Field tambahan untuk PR, vendor, PO, dan kontrak (PRD 9.1)
-- [ ] 0.13 Penomoran dokumen beserta uji akses bersamaan (PRD 4.5)
-- [ ] 0.14 File privat: unggah, periksa MIME, unduh berotorisasi (PRD 4.8)
-- [ ] 0.15 Notifikasi database dan email lewat antrean, template dengan placeholder (PRD 9.1)
-- [ ] 0.16 CI: test, phpstan, pint, build, audit
+- [x] 0.1 Lingkungan: `php.ini`, Composer terbaru, MySQL 8.4 terpisah dari XAMPP (K-01)
+- [x] 0.2 Instalasi Laravel 13, Filament 5, Pest, Larastan, Pint, `.env.example`, `docs/LICENSES.md`
+- [x] 0.3 Kerangka `app/Domain`, kelas uang, dan uji arsitektur (tanpa float, tanpa nama klien)
+- [x] 0.4 Dua panel dengan guard dan tabel akun terpisah (M06, M16)
+- [x] 0.5 Autentikasi: login, reset kata sandi, batas percobaan, log login (PRD 6, M16)
+- [x] 0.6 2FA TOTP, kode pemulihan, dan kewajiban per peran (PRD 6)
+- [x] 0.7 Divisi, pengguna, 11 peran internal, izin, dan Policy (PRD 2, M16)
+- [x] 0.8 Audit yang hanya dapat ditambah dan layar audit trail (PRD 4.8, M16)
+- [x] 0.9 Pengaturan bertipe dan layarnya (PRD 9.1)
+- [x] 0.10 Identitas dan tema: nama, logo, favicon, warna (PRD 9.1)
+- [x] 0.11 Sakelar modul di menu, route, Action, API, dan jadwal (PRD 9.1)
+- [x] 0.12 Field tambahan untuk PR, vendor, PO, dan kontrak (PRD 9.1)
+- [x] 0.13 Penomoran dokumen beserta uji akses bersamaan (PRD 4.5)
+- [x] 0.14 File privat: unggah, periksa MIME, unduh berotorisasi (PRD 4.8)
+- [x] 0.15 Notifikasi database dan email lewat antrean, template dengan placeholder (PRD 9.1)
+- [x] 0.16 CI: test, phpstan, pint, build, audit. Berkas workflow siap, tetapi belum pernah berjalan karena repo belum memiliki remote
 
 ## Fase 1 - Master data, vendor, portal dasar
 
