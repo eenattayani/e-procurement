@@ -1,11 +1,13 @@
 # Lisensi dependensi
 
-Diperiksa 30-12-2026 dari `composer.lock` (165 paket) dan `package-lock.json` (77 paket). Perbarui setiap kali dependensi berubah.
+Diperiksa 31-12-2026 dari `composer.lock` (173 paket) dan `package-lock.json` (77 paket). Perbarui setiap kali dependensi berubah.
 
 ## Dependensi langsung
 
 | Paket | Versi | Lisensi |
 |---|---|---|
+| bacon/bacon-qr-code | 3.1.1 | BSD-2-Clause |
+| barryvdh/laravel-dompdf | 3.1.2 | MIT |
 | filament/filament | 5.12.7 | MIT |
 | laravel/framework | 13.50.0 | MIT |
 | laravel/tinker | 3.2.0 | MIT |
@@ -26,7 +28,15 @@ Diperiksa 30-12-2026 dari `composer.lock` (165 paket) dan `package-lock.json` (7
 
 ## Dependensi turunan
 
-Seluruh paket Composer berlisensi MIT, BSD, atau Apache-2.0. Tiga paket menawarkan pilihan BSD-3-Clause atau GPL, dan yang dipakai adalah BSD-3-Clause.
+Paket Composer berlisensi MIT, BSD, atau Apache-2.0. Tiga paket menawarkan pilihan BSD-3-Clause atau GPL, dan yang dipakai adalah BSD-3-Clause.
+
+Pengecualian Composer adalah pustaka PDF berlisensi LGPL. Ketiganya dipasang lewat Composer tanpa modifikasi, sehingga dapat diganti pengguna dengan versi lain:
+
+| Paket | Versi | Lisensi |
+|---|---|---|
+| dompdf/dompdf | 3.1.6 | LGPL-2.1 |
+| dompdf/php-font-lib | 1.0.2 | LGPL-2.1-or-later |
+| dompdf/php-svg-lib | 1.0.2 | LGPL-3.0-or-later |
 
 Paket npm hanya dipakai saat build dan tidak ikut dalam aplikasi yang berjalan. Pengecualian lisensinya:
 
@@ -39,5 +49,4 @@ Paket npm hanya dipakai saat build dan tidak ikut dalam aplikasi yang berjalan. 
 
 | Paket | Lisensi | Fase |
 |---|---|---|
-| barryvdh/laravel-dompdf | MIT, membawa dompdf (LGPL-2.1), php-font-lib (LGPL-2.1+), php-svg-lib (LGPL-3.0+) | 3 |
 | laravel/sanctum, dedoc/scramble | MIT | 8 |
