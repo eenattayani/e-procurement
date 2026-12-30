@@ -8,6 +8,7 @@ use App\Domain\Master\Models\Category;
 use App\Domain\Planning\Actions\AllocatePlanBudgets;
 use App\Domain\Planning\Actions\CancelPlan;
 use App\Domain\Planning\Actions\DeletePlanItem;
+use App\Domain\Planning\Actions\ImportPlanItems;
 use App\Domain\Planning\Actions\RevisePlan;
 use App\Domain\Planning\Actions\SavePlanItem;
 use App\Domain\Planning\Actions\SaveProcurementPlan;
@@ -22,6 +23,7 @@ use App\Filament\Admin\Pages\PlanRealizationReport;
 use App\Filament\Admin\Resources\ProcurementPlans\Pages\CreateProcurementPlan;
 use App\Filament\Admin\Resources\ProcurementPlans\Pages\ListProcurementPlans;
 use App\Filament\Admin\Resources\ProcurementPlans\Pages\ViewProcurementPlan;
+use App\Filament\Admin\Resources\ProcurementPlans\RelationManagers\ImportsRelationManager;
 use App\Filament\Admin\Resources\ProcurementPlans\RelationManagers\PlanItemsRelationManager;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Exceptions\ModuleDisabledException;
@@ -254,4 +256,18 @@ it('hilang dari menu, URL, dan Action saat modulnya mati, sedangkan PR tetap ber
 
     app(SetModuleState::class)->execute(superAdmin(), Module::Planning, true);
     $this->get('/admin/plans')->assertOk();
+});
+
+it('menampilkan beberapa item dan riwayat impor sekaligus tanpa memuat relasi per baris', function () {
+    $office = new Workplace;
+    $plan = $office->draftPlan([['name' => 'Laptop'], ['name' => 'Monitor'], ['name' => 'Printer']]);
+    actingInAdmin($office->requester);
+
+    foreach ([1, 2] as $ignored) {
+        app(ImportPlanItems::class)->execute($office->requester, $plan, sheet([['X', 'Meja', 'Opex', 1, 1]]));
+    }
+
+    $params = ['ownerRecord' => $plan->fresh(), 'pageClass' => ViewProcurementPlan::class];
+    livewire(PlanItemsRelationManager::class, $params)->assertCanSeeTableRecords($plan->items()->get())->assertTableActionVisible('edit', $plan->items()->firstOrFail());
+    livewire(ImportsRelationManager::class, $params)->assertCanSeeTableRecords($plan->imports()->get());
 });

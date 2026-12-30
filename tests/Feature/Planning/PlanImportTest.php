@@ -24,14 +24,6 @@ beforeEach(function () {
     $this->category = Category::factory()->create(['code' => 'KOMP']);
 });
 
-/** @param list<list<string|int>> $rows */
-function sheet(array $rows, ?array $headers = null): UploadedFile
-{
-    $path = app(XlsxFile::class)->write($headers ?? array_values(PlanItemSheet::columns()), $rows);
-
-    return UploadedFile::fake()->createWithContent('rencana.xlsx', (string) file_get_contents($path));
-}
-
 it('memasukkan baris yang benar dan melaporkan baris gagal dengan nomor serta alasannya', function () {
     $batch = app(ImportPlanItems::class)->execute($this->office->requester, $this->plan, sheet([
         ['komp', 'Laptop', 'Opex', 15000000, 3],

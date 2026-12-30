@@ -19,6 +19,7 @@ use App\Domain\Planning\Actions\SavePlanItem;
 use App\Domain\Planning\Actions\SaveProcurementPlan;
 use App\Domain\Planning\Actions\SubmitPlan;
 use App\Domain\Planning\Models\ProcurementPlan;
+use App\Domain\Planning\PlanItemSheet;
 use App\Domain\Requisition\Actions\SaveRequisition;
 use App\Domain\Requisition\Actions\SubmitRequisition;
 use App\Domain\Requisition\Enums\RequisitionStatus;
@@ -35,6 +36,7 @@ use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorDocumentType;
 use App\Domain\Vendor\Models\VendorUser;
+use App\Support\Spreadsheets\XlsxFile;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -263,4 +265,12 @@ function delegate(User $from, User $to, array $overrides = []): ApprovalDelegati
     $today = ApprovalDelegation::today();
 
     return app(CreateApprovalDelegation::class)->execute($from, ['delegate_id' => $to->id, 'starts_at' => $today, 'ends_at' => $today, 'reason' => 'Cuti', ...$overrides]);
+}
+
+/** @param list<list<string|int>> $rows */
+function sheet(array $rows, ?array $headers = null): UploadedFile
+{
+    $path = app(XlsxFile::class)->write($headers ?? array_values(PlanItemSheet::columns()), $rows);
+
+    return UploadedFile::fake()->createWithContent('rencana.xlsx', (string) file_get_contents($path));
 }

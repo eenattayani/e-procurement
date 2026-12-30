@@ -12,8 +12,10 @@ use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Enums\ApprovalStepStatus;
 use App\Domain\Approval\Models\ApprovalRule;
 use App\Domain\Approval\Models\ApprovalStep;
+use App\Domain\Requisition\Actions\RequestMethodChange;
 use App\Domain\Requisition\Actions\SubmitRequisition;
 use App\Domain\Requisition\Enums\RequisitionStatus;
+use App\Domain\Vendor\Actions\ProposeVendorBlacklist;
 use App\Filament\Admin\Resources\ApprovalRules\Pages\CreateApprovalRule;
 use App\Filament\Admin\Resources\ApprovalRules\Pages\EditApprovalRule;
 use App\Support\Exceptions\BusinessRuleException;
@@ -21,6 +23,7 @@ use App\Support\Settings\UpdateSettings;
 use App\Support\Templates\TemplateCode;
 use App\Support\Templates\TemplatedNotification;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
@@ -199,4 +202,27 @@ describe('penyetuju tidak tersedia', function () {
 
 it('mengenali semua jenis dokumen di aturan bawaan', function () {
     expect(ApprovalRule::query()->distinct()->pluck('document_type')->sort()->values()->all())->toEqualCanonicalizing(ApprovalDocumentType::cases());
+});
+
+it('memuat kotak masuk berisi berbagai jenis dokumen dengan jumlah query tetap', function () {
+    $manager = $this->office->manager;
+    $count = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/admin/approvals')->assertOk();
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+    $change = fn () => app(RequestMethodChange::class)->execute($this->office->officer, $this->office->approved($this->budget, '50000000'), ['method' => 'direct', 'reason' => 'Penyedia tunggal']);
+    $change();
+    app(ProposeVendorBlacklist::class)->execute($this->office->officer, activeVendor(), ['reason' => 'x', 'starts_at' => now('Asia/Jakarta')->toDateString()]);
+    actingInAdmin($manager);
+    $few = $count();
+
+    foreach (range(1, 4) as $ignored) {
+        $change();
+    }
+
+    expect($count())->toBeLessThanOrEqual($few + 1);
 });

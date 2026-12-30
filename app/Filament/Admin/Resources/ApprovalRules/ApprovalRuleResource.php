@@ -74,7 +74,7 @@ class ApprovalRuleResource extends Resource
                         ->helperText(__('Nominal ini termasuk. Kosongkan bila tanpa batas.')),
                 ]),
             Section::make(__('Tingkat persetujuan'))->description(__('Diputuskan berurutan dari atas.'))->schema([
-                Repeater::make('steps')->hiddenLabel()->minItems(1)->maxItems(10)->defaultItems(1)->required()
+                Repeater::make('steps')->label(__('Tingkat persetujuan'))->hiddenLabel()->minItems(1)->maxItems(10)->defaultItems(1)->required()
                     ->addActionLabel(__('Tambah tingkat'))->columns(3)->reorderableWithButtons()
                     ->itemLabel(__('Tingkat'))->itemNumbers()
                     ->schema([

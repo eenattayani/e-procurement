@@ -66,7 +66,7 @@ class PlanItemsRelationManager extends RelationManager
     {
         return $table
             ->modelLabel(__('item'))
-            ->modifyQueryUsing(fn (Builder $query) => $query->scopes('withApprovedTotal')->with(['category', 'budget']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->scopes('withApprovedTotal')->with(['plan', 'category', 'budget']))
             ->defaultSort('planned_month')
             ->columns([
                 TextColumn::make('planned_month')->label(__('Bulan'))->sortable()->formatStateUsing(fn (int $state): string => ProcurementPlanItem::months()[$state]),

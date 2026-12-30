@@ -77,13 +77,13 @@ class PlanRealizationReport extends Page implements HasTable
         return $schema->components([
             EmbeddedTable::make(),
             Section::make(__('Per bulan'))->collapsible()->description(__('Mengikuti saringan tahun, divisi, dan kategori di atas. PR masuk ke bulan tanggal dibutuhkannya.'))->schema([
-                RepeatableEntry::make('monthly')->hiddenLabel()->state(fn (): array => $this->monthly())
+                RepeatableEntry::make('monthly')->label(__('Per bulan'))->hiddenLabel()->state(fn (): array => $this->monthly())
                     ->table([
                         TableColumn::make(__('Bulan')), TableColumn::make(__('Rencana')), TableColumn::make(__('PR sesuai rencana')),
                         TableColumn::make(__('PR di luar rencana')), TableColumn::make(__('Selisih')),
                     ])
                     ->schema([
-                        TextEntry::make('month'), TextEntry::make('planned'), TextEntry::make('approved'), TextEntry::make('unplanned'), TextEntry::make('difference'),
+                        TextEntry::make('month')->label(__('Bulan')), TextEntry::make('planned')->label(__('Rencana')), TextEntry::make('approved')->label(__('PR sesuai rencana')), TextEntry::make('unplanned')->label(__('PR di luar rencana')), TextEntry::make('difference')->label(__('Selisih')),
                     ]),
             ]),
         ]);

@@ -82,7 +82,7 @@ final class RequisitionForm
 
     private static function items(RequisitionChoices $choices): Repeater
     {
-        return Repeater::make('items')->hiddenLabel()->defaultItems(1)->maxItems(200)->columns(['default' => 1, 'md' => 6])
+        return Repeater::make('items')->label(__('Item'))->hiddenLabel()->defaultItems(1)->maxItems(200)->columns(['default' => 1, 'md' => 6])
             ->addActionLabel(__('Tambah item'))->collapsible()->cloneable()->reorderableWithButtons()
             ->itemLabel(fn (array $state): string => filled($state['description'] ?? null) ? (string) $state['description'] : __('Item baru'))
             ->schema([

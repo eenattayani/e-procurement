@@ -15,7 +15,7 @@ use App\Filament\Admin\Resources\Approvals\Pages\ViewApproval;
 use App\Filament\Shared\Display;
 use App\Support\Files\PrivateFile;
 use BackedEnum;
-use Filament\Actions\ViewAction;
+use Filament\Actions\Action;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -117,7 +117,11 @@ class ApprovalResource extends Resource
                 SelectFilter::make('document_type')->label(__('Jenis dokumen'))->options(ApprovalDocumentType::options()),
                 SelectFilter::make('status')->label(__('Status'))->options(ApprovalStatus::options()),
             ])
-            ->recordActions([ViewAction::make()->label(__('Periksa'))])
+            // Query di atas sudah membatasi baris, sehingga hak lihat tidak diperiksa ulang per baris. Halaman detail tetap memeriksanya.
+            ->recordUrl(fn (ApprovalRequest $record): string => self::getUrl('view', ['record' => $record]))
+            ->recordActions([
+                Action::make('open')->label(__('Periksa'))->icon(Heroicon::OutlinedEye)->color('gray')->url(fn (ApprovalRequest $record): string => self::getUrl('view', ['record' => $record])),
+            ])
             ->emptyStateHeading(__('Tidak ada persetujuan'))
             ->emptyStateDescription(__('Dokumen yang menunggu keputusan Anda akan muncul di sini.'));
     }
@@ -147,9 +151,9 @@ class ApprovalResource extends Resource
 
         if ($lines !== []) {
             $sections[] = Section::make(__('Isi dokumen'))->schema([
-                RepeatableEntry::make('lines')->hiddenLabel()->state($lines)
+                RepeatableEntry::make('lines')->label(__('Rincian'))->hiddenLabel()->state($lines)
                     ->table([TableColumn::make(__('Uraian')), TableColumn::make(__('Jumlah atau jadwal')), TableColumn::make(__('Nominal'))])
-                    ->schema([TextEntry::make('description'), TextEntry::make('quantity'), Display::moneyEntry('amount', __('Nominal'))]),
+                    ->schema([TextEntry::make('description')->label(__('Uraian')), TextEntry::make('quantity')->label(__('Jumlah atau jadwal')), Display::moneyEntry('amount', __('Nominal'))]),
             ]);
         }
 

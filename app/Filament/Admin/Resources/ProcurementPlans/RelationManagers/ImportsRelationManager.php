@@ -59,12 +59,12 @@ class ImportsRelationManager extends RelationManager
                     ->visible(fn (ImportBatch $record): bool => $record->failed > 0)
                     ->modalDescription(fn (ImportBatch $record): ?string => $record->failed > self::PREVIEW ? __('Menampilkan :max baris pertama. Unduh laporan untuk melihat semuanya.', ['max' => self::PREVIEW]) : null)
                     ->schema([
-                        RepeatableEntry::make('rows')->hiddenLabel()
+                        RepeatableEntry::make('rows')->label(__('Baris gagal'))->hiddenLabel()
                             ->state(fn (ImportBatch $record): array => $record->failures()->limit(self::PREVIEW)->get()->map(fn (ImportFailure $failure): array => [
                                 'row' => $failure->row_number, 'name' => $failure->payload['name'] ?? '', 'errors' => implode(' ', $failure->errors),
                             ])->all())
                             ->table([TableColumn::make(__('Baris')), TableColumn::make(__('Uraian')), TableColumn::make(__('Alasan'))])
-                            ->schema([TextEntry::make('row'), TextEntry::make('name')->placeholder('-'), TextEntry::make('errors')]),
+                            ->schema([TextEntry::make('row')->label(__('Baris')), TextEntry::make('name')->label(__('Uraian'))->placeholder('-'), TextEntry::make('errors')->label(__('Alasan'))]),
                     ]),
                 Action::make('download')->label(__('Unduh baris gagal'))->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
                     ->visible(fn (ImportBatch $record): bool => $record->failed > 0)

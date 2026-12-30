@@ -50,18 +50,18 @@ final class RequisitionInfolist
                 ...CustomFieldDisplay::entries($requisition),
             ]),
             Section::make(__('Item'))->schema([
-                RepeatableEntry::make('lines')->hiddenLabel()->state(fn (): Collection => $items)->placeholder(__('Belum ada item.'))
+                RepeatableEntry::make('lines')->label(__('Rincian'))->hiddenLabel()->state(fn (): Collection => $items)->placeholder(__('Belum ada item.'))
                     ->table([
                         TableColumn::make(__('Uraian')), TableColumn::make(__('Jumlah')), TableColumn::make(__('Harga satuan')), TableColumn::make(__('Total')),
                         TableColumn::make(__('Rencana')), TableColumn::make(__('Anggaran')),
                     ])
                     ->schema([
-                        TextEntry::make('description')->helperText(fn (PurchaseRequisitionItem $record): string => implode(' - ', array_filter([$record->category?->name, $record->specification]))),
-                        TextEntry::make('quantity')->state(fn (PurchaseRequisitionItem $record): string => Quantity::format($record->quantity).' '.$record->unit?->name),
+                        TextEntry::make('description')->label(__('Uraian'))->helperText(fn (PurchaseRequisitionItem $record): string => implode(' - ', array_filter([$record->category?->name, $record->specification]))),
+                        TextEntry::make('quantity')->label(__('Jumlah'))->state(fn (PurchaseRequisitionItem $record): string => Quantity::format($record->quantity).' '.$record->unit?->name),
                         Display::moneyEntry('estimated_price', __('Harga satuan')),
                         Display::moneyEntry('estimated_total', __('Total')),
-                        TextEntry::make('planItem.name')->placeholder(__('Di luar rencana')),
-                        TextEntry::make('budget.code')->placeholder(__('Belum dipilih'))
+                        TextEntry::make('planItem.name')->label(__('Rencana'))->placeholder(__('Di luar rencana')),
+                        TextEntry::make('budget.code')->label(__('Anggaran'))->placeholder(__('Belum dipilih'))
                             ->helperText(fn (PurchaseRequisitionItem $record): ?string => self::budgetInfo($record->budget)),
                     ]),
             ]),

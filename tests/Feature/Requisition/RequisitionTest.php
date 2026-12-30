@@ -13,15 +13,19 @@ use App\Domain\Requisition\Actions\AttachRequisitionFile;
 use App\Domain\Requisition\Actions\CancelRequisition;
 use App\Domain\Requisition\Actions\CopyRequisition;
 use App\Domain\Requisition\Actions\RemoveRequisitionFile;
+use App\Domain\Requisition\Actions\RequestMethodChange;
 use App\Domain\Requisition\Actions\SaveRequisition;
 use App\Domain\Requisition\Actions\SubmitRequisition;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
+use App\Filament\Admin\Resources\Budgets\Pages\ViewBudget;
+use App\Filament\Admin\Resources\Budgets\RelationManagers\EntriesRelationManager;
 use App\Filament\Admin\Resources\Requisitions\Pages\CreateRequisition;
 use App\Filament\Admin\Resources\Requisitions\Pages\EditRequisition;
 use App\Filament\Admin\Resources\Requisitions\Pages\ListRequisitions;
 use App\Filament\Admin\Resources\Requisitions\Pages\ViewRequisition;
 use App\Filament\Admin\Resources\Requisitions\RelationManagers\AttachmentsRelationManager;
+use App\Filament\Admin\Resources\Requisitions\RelationManagers\MethodChangesRelationManager;
 use App\Support\Audit\DocumentTimeline;
 use App\Support\CustomFields\SaveCustomFieldDefinition;
 use App\Support\Exceptions\BusinessRuleException;
@@ -369,4 +373,24 @@ it('menghapus lampiran hanya selama draft', function () {
     expect(fn () => app(RemoveRequisitionFile::class)->execute($this->office->requester, $requisition, $foreign))->toThrow(Exception::class);
     app(RemoveRequisitionFile::class)->execute($this->office->requester, $requisition, $file);
     expect($requisition->attachments()->count())->toBe(0);
+});
+
+it('menampilkan beberapa lampiran, usulan metode, dan mutasi anggaran sekaligus', function () {
+    $requisition = $this->office->requisition($this->budget, '50000000');
+    foreach ([1, 2, 3] as $ignored) {
+        app(AttachRequisitionFile::class)->execute($this->office->requester, $requisition, pdfUpload());
+    }
+    ($this->submit)($requisition);
+    decide($this->office->head, $requisition);
+    decide($this->office->manager, $requisition);
+    foreach ([1, 2] as $ignored) {
+        decide($this->office->manager, app(RequestMethodChange::class)->execute($this->office->officer, $requisition->refresh(), ['method' => 'direct', 'reason' => 'x']), ApprovalDecision::Reject);
+    }
+
+    actingInAdmin($this->office->finance);
+    livewire(EntriesRelationManager::class, ['ownerRecord' => $this->budget->fresh(), 'pageClass' => ViewBudget::class])->assertCanSeeTableRecords($this->budget->entries()->get());
+    actingInAdmin($this->office->officer);
+    $params = ['ownerRecord' => $requisition->fresh(), 'pageClass' => ViewRequisition::class];
+    livewire(AttachmentsRelationManager::class, $params)->assertCanSeeTableRecords($requisition->attachments()->get());
+    livewire(MethodChangesRelationManager::class, $params)->assertCanSeeTableRecords($requisition->methodChanges()->get());
 });

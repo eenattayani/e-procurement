@@ -44,7 +44,7 @@ class ViewProcurementPlan extends ViewRecord
                     app(AllocatePlanBudgets::class)->proposals($record),
                 )])
                 ->schema([
-                    Repeater::make('allocations')->hiddenLabel()->addable(false)->deletable(false)->reorderable(false)->columns(4)->schema([
+                    Repeater::make('allocations')->label(__('Alokasi'))->hiddenLabel()->addable(false)->deletable(false)->reorderable(false)->columns(4)->schema([
                         Hidden::make('category_id'),
                         Hidden::make('funding_source'),
                         TextInput::make('info')->label(__('Kategori dan sumber'))->disabled(),

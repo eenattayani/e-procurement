@@ -26,7 +26,7 @@ final class ApprovalSections
     public static function steps(Model&Approvable $document): Section
     {
         return Section::make(__('Persetujuan'))->schema([
-            RepeatableEntry::make('approval_steps')->hiddenLabel()
+            RepeatableEntry::make('approval_steps')->label(__('Tingkat persetujuan'))->hiddenLabel()
                 ->state(fn (): Collection => self::load($document))
                 ->placeholder(__('Belum pernah diajukan.'))
                 ->table([
@@ -34,12 +34,12 @@ final class ApprovalSections
                     TableColumn::make(__('Status')), TableColumn::make(__('Oleh')), TableColumn::make(__('Catatan')),
                 ])
                 ->schema([
-                    TextEntry::make('request.cycle'),
-                    TextEntry::make('sequence'),
-                    TextEntry::make('approver')->state(fn (ApprovalStep $record): string => $record->approverLabel()),
+                    TextEntry::make('request.cycle')->label(__('Putaran')),
+                    TextEntry::make('sequence')->label(__('Tingkat')),
+                    TextEntry::make('approver')->label(__('Penyetuju'))->state(fn (ApprovalStep $record): string => $record->approverLabel()),
                     Display::badgeEntry('status'),
-                    TextEntry::make('people')->state(fn (ApprovalStep $record): string => self::people($record))->placeholder('-'),
-                    TextEntry::make('note')->placeholder('-'),
+                    TextEntry::make('people')->label(__('Oleh'))->state(fn (ApprovalStep $record): string => self::people($record))->placeholder('-'),
+                    TextEntry::make('note')->label(__('Catatan'))->placeholder('-'),
                 ]),
         ]);
     }
