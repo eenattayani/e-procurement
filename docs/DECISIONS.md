@@ -139,6 +139,23 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-93 | Isi halaman verifikasi QR | Publik dan hanya memuat nomor, versi, vendor, tanggal disetujui, total, dan status. Item tidak ditampilkan | DEFAULT |
 | K-94 | Yang dapat diubah pada PDF PO | Kop dan warna dari identitas, judul dan teks penutup dari template. Tata letak tetap | DEFAULT |
 | K-95 | Akses Super Administrator ke RFQ dan PO | Tidak punya izin melihatnya. Bila diberi peran lain, tetap hanya melihat jumlah penawaran sebelum pembukaan | DEFAULT |
+| K-96 | Tempat jadwal tender | Batas pendaftaran, aanwijzing, pembukaan, dan rencana pengumuman ada di `tender_schedules`. Batas penawaran hanya disimpan di paket agar tidak ada dua nilai | DEFAULT |
+| K-97 | Siapa yang harus mendaftar | Semua peserta, termasuk undangan tender terbatas. Bertanya dan menawar baru boleh setelah terdaftar, dan pendaftaran ditutup pada batasnya | DEFAULT |
+| K-98 | Siapa yang melihat tender terbuka | Vendor aktif yang bidang usahanya cocok dengan minimal satu item. Kelayakan penuh diperiksa saat mendaftar | DEFAULT |
+| K-99 | Minimal undangan tender terbatas | Memakai pengaturan yang sama dengan RFQ | DEFAULT |
+| K-100 | Isi tiap sampul | Teknis: waktu kirim, penjelasan, berkas teknis. Harga: harga item, masa berlaku, berkas harga. Negosiasi pada dua sampul hanya memuat sampul harga | DEFAULT |
+| K-101 | Susunan panitia | Minimal dua orang dengan satu ketua. Anggota yang sudah menilai atau mengonfirmasi pembukaan tidak dapat dihapus. Evaluasi tidak dapat dikunci bila yang bebas konflik kurang dari dua, karena pembukaan berikutnya akan buntu | DEFAULT |
+| K-102 | Konfirmasi dari anggota yang kemudian berkonflik | Tidak dihitung. Pembukaan menunggu anggota lain | DEFAULT |
+| K-103 | Kapan hasil akhir dua sampul terkunci | Otomatis saat sampul harga dibuka, karena nilai teknis sudah terkunci | DEFAULT |
+| K-104 | Siapa yang menjalankan aanwijzing | Petugas atau panitia yang ditugaskan. Addendum dan perpanjangan hanya petugas | DEFAULT |
+| K-105 | Isi berita acara aanwijzing | Dibagikan ke semua peserta tanpa daftar hadir dan nama penanya. Daftar hadir hanya terlihat di panel internal. Koreksi memakai addendum | DEFAULT |
+| K-106 | Kapan peserta mengetahui pemenang | Saat diumumkan, bukan saat disetujui. Pengumuman hanya memuat nama pemenang (K-13) | DEFAULT |
+| K-107 | Hitungan masa sanggah | Berakhir pada akhir hari kerja ke-n setelah pengumuman menurut zona waktu perusahaan, melewati akhir pekan dan hari libur di master. Nol berarti tanpa masa sanggah. Default diatur di pengaturan dan dapat diganti per tender | DEFAULT |
+| K-108 | Siapa yang boleh menyanggah | Peserta yang mengirim penawaran dan bukan pemenang, satu kali untuk setiap pengumuman | DEFAULT |
+| K-109 | Akibat sanggahan diterima | Penetapan dicabut dan tender kembali ke evaluasi dengan nilai tetap terkunci. Petugas mengusulkan pemenang dengan alasan, atau menyatakan gagal lalu mengulang | DEFAULT |
+| K-110 | Kapan item tanpa pemenang kembali ke PR | Setelah tender selesai, karena sanggahan masih dapat mengubah hasil | DEFAULT |
+| K-111 | Kapan jaminan boleh dicatat | Jaminan penawaran setelah pembukaan, karena catatan lebih awal menunjukkan siapa yang menawar. Jaminan pelaksanaan untuk pemenang yang sudah disetujui | DEFAULT |
+| K-112 | Tender berjalan saat modul dimatikan | Hilang dari semua layar, unduhan, Action, dan jadwal, tetapi datanya utuh dan pulih saat diaktifkan. PO yang sudah dibuat tetap berjalan | DEFAULT |
 
 ## C. Risiko
 

@@ -253,11 +253,13 @@ Konvensi:
 
 | Tabel | Kolom penting | Constraint |
 |---|---|---|
-| `sourcing_packages` | number, type (rfq/tender), title, submission_deadline, evaluation_method, technical_weight, price_weight, technical_minimum, award_mode (package/item), status, close_reason, published_at, evaluation_locked_at, parent_package_id, lock_version. Fase 4 menambah access dan envelope_mode | UQ number; CK bobot berjumlah 100; IX (type, status), IX (status, submission_deadline) |
-| `tender_details` | package_id, registration_deadline, objection_days, objection_ends_at, failure_reason | UQ package_id |
-| `tender_schedules`, `tender_addenda`, `aanwijzing_records` | tahap, tanggal, isi, berkas | UQ (package_id, stage); UQ (package_id, number) |
+| `sourcing_packages` | number, type (rfq/tender), title, submission_deadline, evaluation_method, technical_weight, price_weight, technical_minimum, award_mode (package/item), status, close_reason, published_at, evaluation_locked_at, parent_package_id, lock_version. Tender: access (open/limited), envelope_mode (single/two), technical_locked_at | UQ number; CK bobot berjumlah 100; IX (type, status), IX (status, submission_deadline) |
+| `tender_details` | package_id, objection_days, announced_at, objection_ends_at, completed_at | UQ package_id |
+| `tender_schedules` | package_id, stage (registration/aanwijzing/opening/announcement), scheduled_at, place. Batas penawaran tetap di paket | UQ (package_id, stage) |
+| `tender_addenda` | package_id, number, title, content, published_by; berkas lewat `private_files` | UQ (package_id, number) |
+| `aanwijzing_records`, `aanwijzing_attendees` | held_at, place, summary, recorded_by; peserta hadir (hanya internal) | UQ package_id |
 | `sourcing_items`, `sourcing_item_sources` | package_id, uraian, kuantitas; pr_item_id, quantity, released_quantity (dikembalikan ke PR) | UQ (sourcing_item_id, pr_item_id); CK released <= quantity |
-| `sourcing_participants` | package_id, vendor_id, invited_at. Fase 4 menambah status dan registered_at | UQ (package_id, vendor_id) |
+| `sourcing_participants` | package_id, vendor_id, invited_at, status (invited/registered), registered_at, registered_by | UQ (package_id, vendor_id) |
 | `sourcing_questions` | package_id, participant_id, question, published_question, answer, published_at | Vendor lain melihat isi tanpa identitas penanya |
 | `deadline_extensions` | package_id, old_deadline, new_deadline, reason, extended_by | CK new_deadline > old_deadline |
 | `sourcing_rounds`, `sourcing_round_participants` | package_id, sequence, type (initial/negotiation), deadline, opened_at, opened_by; peserta yang diundang ke putaran | UQ (package_id, sequence) |
@@ -265,15 +267,15 @@ Konvensi:
 | `bid_envelopes` | bid_id, kind (single/technical/price), ciphertext, ciphertext_sha256, opened_at, delivery_days, valid_until, note | UQ (bid_id, kind); kolom terakhir diisi saat pembukaan |
 | `bid_item_prices` | envelope_id, sourcing_item_id, unit_price, quantity, discount, total | UQ (envelope_id, sourcing_item_id); hanya diisi saat pembukaan |
 | `bid_clarifications` | package_id, participant_id, question, answer | Setelah pembukaan, tidak mengubah harga |
-| `bid_openings` | round_id, envelope_kind, status, opened_at, minutes_file_id (Fase 4) | UQ (round_id, envelope_kind) |
-| `bid_opening_confirmations` | opening_id, user_id, confirmed_at, ip_address (Fase 4) | UQ (opening_id, user_id) |
-| `committee_members` | package_id, user_id, conflict_declared_at, has_conflict, conflict_note. Fase 4 menambah role | UQ (package_id, user_id) |
+| `bid_openings` | package_id, round_id, envelope_kind, status, opened_at; berita acara lewat `private_files` | UQ (round_id, envelope_kind) |
+| `bid_opening_confirmations` | opening_id, user_id, confirmed_at, ip_address | UQ (opening_id, user_id) |
+| `committee_members` | package_id, user_id, conflict_declared_at, has_conflict, conflict_note, role (chair/member) | UQ (package_id, user_id) |
 | `evaluation_criteria` | package_id, stage (administrative/technical), name, weight | Total bobot teknis 100 diperiksa saat publikasi |
 | `evaluation_scores` | criterion_id, participant_id, member_id, score, passed, note, locked_at | UQ (criterion_id, participant_id, member_id); CK score 0-100 |
 | `evaluation_results` | package_id, participant_id, sourcing_item_id, administrative_passed, technical_score, price, price_score, final_score, rank | UQ (package_id, participant_id, scope_key) |
 | `awards`, `award_items` | package_id, vendor_id, proposal (urutan usulan), total, reason_not_first, status; sourcing_item_id, quantity, unit_price, discount, total, rank | UQ (package_id, vendor_id, proposal); UQ (award_id, sourcing_item_id) |
-| `tender_objections` | package_id, participant_id, content, response, status, submitted_at | IX (package_id, status) |
-| `guarantees` | owner morph (peserta tender/kontrak), type (bid/performance), issuer, number, amount, valid_until, status | IX valid_until |
+| `tender_objections` | package_id, participant_id, content, response, status, submitted_at, responded_at | IX (package_id, status) |
+| `guarantees` | package_id, owner morph (peserta atau pemenang; kontrak di Fase 5), type (bid/performance), issuer, number, amount, valid_until, status | IX valid_until |
 
 ### 4.5 PO sampai kinerja vendor (Fase 3, 5, 6)
 
@@ -367,9 +369,9 @@ stateDiagram-v2
   opened --> evaluation
   evaluation --> award_approval : harga sudah dibuka dan dinilai
   award_approval --> evaluation : tolak atau revisi
-  award_approval --> awarded : disetujui dan diumumkan
-  awarded --> objection : masa sanggah aktif
-  awarded --> completed : masa sanggah dimatikan
+  award_approval --> awarded : disetujui
+  awarded --> objection : diumumkan, masa sanggah aktif
+  awarded --> completed : diumumkan tanpa masa sanggah
   objection --> completed : masa habis dan sanggahan terjawab
   objection --> evaluation : sanggahan diterima
   submission_closed --> failed
@@ -384,7 +386,9 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-PO atau kontrak baru dapat dibuat setelah tender `completed`.
+PO atau kontrak baru dapat dibuat setelah tender `completed`. Selama `awarded`, peserta masih melihat tahap evaluasi sampai pemenang diumumkan.
+
+Pada dua sampul, langkah di dalam `evaluation` adalah: nilai teknis lengkap, `technical_locked_at` terisi, dua panitia membuka sampul harga peserta yang lulus, lalu `evaluation_locked_at` dan peringkat terisi otomatis.
 
 ### 5.4 PO
 
@@ -590,14 +594,14 @@ sequenceDiagram
   O->>DB: dekripsi, isi bid_item_prices, buat berita acara
 ```
 
-1. **Isi:** harga dan jawaban disimpan sebagai satu `ciphertext` (enkripsi Laravel dengan `APP_KEY`). Isi berkas penawaran juga dienkripsi, dan nama aslinya ikut tersegel.
+1. **Isi:** harga dan jawaban disimpan sebagai satu `ciphertext` per sampul (enkripsi Laravel dengan `APP_KEY`). Isi berkas penawaran juga dienkripsi, dan nama aslinya ikut tersegel.
 2. **Satu pintu baca:** hanya `SealedBidReader` yang boleh mendekripsi. Syaratnya vendor pemilik, atau sampul dengan `opened_at` terisi. Uji arsitektur Pest melarang kelas lain memanggilnya langsung.
 3. **Acuan waktu:** pemeriksaan memakai waktu server terhadap `deadline`, bukan status. Jadwal yang mati tidak memperpanjang pengiriman maupun membuka segel.
 4. **Sisi internal sebelum pembukaan:** hanya jumlah penawaran masuk. Tidak ada nama pengirim, nominal, nama berkas, atau ukuran berkas.
 5. **Sidik jari:** hash dihitung dari ciphertext. Hash dari harga asli tidak disimpan karena nominal mudah ditebak.
 6. **Log dan notifikasi:** `ciphertext` dan payload penawaran dikecualikan dari audit, log galat, dan isi job. Notifikasi hanya memuat nomor paket dan waktu.
-7. **Dua sampul:** sampul harga baru dapat dibuka setelah evaluasi teknis dikunci, dan hanya untuk peserta yang lulus. Sampul peserta gugur tetap terenkripsi selamanya.
-8. **RFQ:** dibuka oleh satu Procurement Officer setelah batas waktu lewat `OpenBids`. Diagram di atas berlaku untuk tender, yang memerlukan dua panitia (Fase 4). Butir 7 juga dibuat di Fase 4.
+7. **Dua sampul:** sampul harga baru dapat dibuka setelah evaluasi teknis dikunci, dan hanya untuk peserta yang lulus. Sampul peserta gugur tetap terenkripsi selamanya. `SealedBidReader` memeriksa `technical_locked_at` sendiri, sehingga pemanggil yang keliru tetap ditolak. Berkas dimiliki sampulnya, bukan penawarannya.
+8. **RFQ:** dibuka oleh satu Procurement Officer setelah batas waktu lewat `OpenBids`. Diagram di atas berlaku untuk tender, yang memerlukan dua panitia bebas konflik lewat `ConfirmOpening`.
 9. **Pesaing:** vendor tidak pernah melihat identitas atau harga peserta lain, termasuk setelah pengumuman. Pengumuman hanya memuat pemenang (K-13).
 
 **Batas teknis:** pemegang akses server dan `APP_KEY` tetap dapat mendekripsi. Kehilangan `APP_KEY` membuat penawaran tersegel tidak dapat dibuka, sehingga kunci ini wajib dicadangkan terpisah dari database. Rotasi memakai `APP_PREVIOUS_KEYS`.
@@ -625,7 +629,7 @@ sequenceDiagram
 ## 10. Produk untuk banyak klien
 
 - **Pengaturan bertipe:** definisi (kunci, tipe, default, validasi, grup) ada di kode, dan hanya nilai yang berbeda disimpan di `settings`. Kunci tak dikenal ditolak. Nilai rahasia seperti kata sandi SMTP dienkripsi dan tidak ikut ekspor profil.
-- **Sakelar modul:** `Modules::isEnabled()` untuk Planning, E-Tendering, Kontrak, Kinerja Vendor, dan REST API. Mematikan modul yang masih memiliki dokumen berjalan memunculkan peringatan dan daftar dokumennya.
+- **Sakelar modul:** `Modules::isEnabled()` untuk Planning, E-Tendering, Kontrak, Kinerja Vendor, dan REST API. Mematikan E-Tendering menampilkan daftar tender yang masih berjalan. Peringatan serupa untuk modul lain dibuat bersama modulnya.
 - **Field tambahan:** nilai disimpan bertipe agar dapat diurutkan dan diekspor.
 - **Template:** hanya mengganti placeholder dari daftar yang diizinkan, dengan escape HTML. Blade tidak pernah dijalankan dari isi database.
 - **Extensions:** penyedia layanan klien didaftarkan lewat konfigurasi `.env`. Kode inti hanya menyediakan event dan interface.

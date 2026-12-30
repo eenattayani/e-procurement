@@ -23,4 +23,7 @@ Mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - Evaluasi administrasi, teknis, dan harga, klarifikasi, negosiasi, serta persetujuan pemenang per paket atau per item
 - Purchase Order dari pemenang dan pembelian langsung, dengan pajak, diskon, revisi berversi, pembatalan, dan konfirmasi vendor
 - PDF PO berkop dengan kode QR dan halaman verifikasinya
+- Tender terbuka dan terbatas dengan jadwal, pendaftaran, aanwijzing, addendum, dan berita acara PDF
+- Penawaran satu atau dua sampul, dibuka oleh dua anggota panitia. Sampul harga hanya terbuka untuk peserta yang lulus evaluasi teknis
+- Pengumuman pemenang, masa sanggah dalam hari kerja, tender gagal dan ulang, serta pencatatan jaminan
 - Data demo lewat seeder terpisah

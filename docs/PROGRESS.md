@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0 sampai 3 selesai. Berikutnya Fase 4.
+**Status terakhir (31-12-2026):** Fase 0 sampai 4 selesai. Berikutnya Fase 5.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -90,14 +90,20 @@ Bagian M06, M07, M09, dan M10 yang mengikuti fase lain:
 
 ## Fase 4 - E-Tendering
 
-- [ ] 4.1 Tender terbuka/terbatas, jadwal, dokumen, pendaftaran (M08)
-- [ ] 4.2 Aanwijzing, berita acara, addendum (M08)
-- [ ] 4.3 Panitia dan pembukaan oleh dua orang dengan berita acara (M08, PRD 4.6)
-- [ ] 4.4 Evaluasi dua sampul (M08, M09)
-- [ ] 4.5 Klarifikasi, negosiasi, penetapan, pengumuman (M08)
-- [ ] 4.6 Masa sanggah hari kerja, tender gagal dan ulang (M08)
-- [ ] 4.7 Jaminan penawaran dan pelaksanaan (M08)
-- [ ] 4.8 Uji kebocoran segel di UI, API, ekspor, log, notifikasi (PRD 4.6)
+- [x] 4.1 Tender terbuka/terbatas, jadwal, dokumen, pendaftaran (M08)
+- [x] 4.2 Aanwijzing, berita acara, addendum (M08)
+- [x] 4.3 Panitia dan pembukaan oleh dua orang dengan berita acara (M08, PRD 4.6)
+- [x] 4.4 Evaluasi dua sampul (M08, M09)
+- [x] 4.5 Klarifikasi, negosiasi, penetapan, pengumuman (M08)
+- [x] 4.6 Masa sanggah hari kerja, tender gagal dan ulang (M08)
+- [x] 4.7 Jaminan penawaran dan pelaksanaan (M08)
+- [x] 4.8 Uji kebocoran segel di UI, API, ekspor, log, notifikasi (PRD 4.6)
+- [x] 4.9 Data demo: tender di setiap tahap (PRD 7)
+
+Bagian M08 dan PRD 4.6 yang mengikuti fase lain:
+
+- Segel sudah diuji di layar, unduhan, isi database, audit, linimasa, dan notifikasi. API dan ekspor belum ada, sehingga ujinya dibuat bersama fiturnya (8.1 dan 6.5).
+- Jaminan pelaksanaan dicatat pada pemenang tender. Sambungan ke kontrak dibuat di Fase 5.
 
 ## Fase 5 - Kontrak, penerimaan, invoice
 
