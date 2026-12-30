@@ -38,6 +38,7 @@ class DemoSeeder extends Seeder
         $this->callWith(DemoVendorSeeder::class, [
             'officer' => $this->users['officer'], 'manager' => $this->users['manager'], 'finance' => $this->users['finance'], 'password' => $password,
         ]);
+        $this->callWith(DemoProcurementSeeder::class, ['users' => $this->users]);
     }
 
     private function guard(): string
@@ -80,6 +81,8 @@ class DemoSeeder extends Seeder
         $accounts = [
             ['requester', 'Rina Requester', RoleName::Requester, 'TI'],
             ['head', 'Hadi Kepala Divisi', RoleName::DivisionHead, 'TI'],
+            ['requester2', 'Raka Requester Operasional', RoleName::Requester, 'OPS'],
+            ['head2', 'Hesti Kepala Operasional', RoleName::DivisionHead, 'OPS'],
             ['officer', 'Oki Pengadaan', RoleName::ProcurementOfficer, 'PGD'],
             ['manager', 'Maya Manajer Pengadaan', RoleName::ProcurementManager, 'PGD'],
             ['committee1', 'Kiki Panitia', RoleName::TenderCommittee, 'OPS'],
@@ -102,6 +105,7 @@ class DemoSeeder extends Seeder
 
         $this->users['admin'] = $admin;
         $this->assignHead($admin, $divisions['TI'], $this->users['head']);
+        $this->assignHead($admin, $divisions['OPS'], $this->users['head2']);
     }
 
     private function assignHead(User $admin, Division $division, User $head): void
