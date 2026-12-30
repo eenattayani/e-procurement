@@ -124,7 +124,7 @@
         <tr><td>{{ __('Diskon') }}</td><td class="right">{{ $money($order['discount']) }}</td></tr>
         <tr><td>{{ __('Sebelum pajak') }}</td><td class="right">{{ $money($order['tax_base']) }}</td></tr>
         @foreach ($additions as $tax)
-            <tr><td>{{ $tax['name'] }} ({{ Quantity::format($tax['rate']) }}%)</td><td class="right">{{ $money($tax['amount']) }}</td></tr>
+            <tr><td>{{ $tax['name'] }} ({{ Quantity::format($tax['rate']) }}%{{ ($tax['base_factor'] ?? null) === null ? '' : __(' dari :factor DPP', ['factor' => $tax['base_factor']]) }})</td><td class="right">{{ $money($tax['amount']) }}</td></tr>
         @endforeach
         <tr class="grand"><td>{{ __('Total') }}</td><td class="right">{{ $money($order['total']) }}</td></tr>
         @foreach ($withholdings as $tax)

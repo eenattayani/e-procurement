@@ -209,7 +209,7 @@ enum TemplateCode: string
             self::OrderRevising => "Halo {{ nama }},\n\nPurchase Order {{ nomor }} untuk {{ vendor }} sedang direvisi.\n\nAlasan: {{ alasan }}\n\nTunggu versi baru sebelum melanjutkan pengiriman. Kami akan mengirimkannya setelah disetujui.",
             self::OrderCancelled => "Halo {{ nama }},\n\nPurchase Order {{ nomor }} untuk {{ vendor }} dibatalkan. Jangan melanjutkan pengiriman.\n\nAlasan: {{ alasan }}",
             self::OrderAcknowledged => "Halo {{ nama }},\n\n{{ vendor }} sudah mengonfirmasi Purchase Order {{ nomor }}.\n\nCatatan: {{ catatan }}",
-            self::OrderDocument => "Cantumkan nomor PO {{ nomor }} pada surat jalan dan invoice.\nBarang atau jasa yang tidak sesuai dapat ditolak saat diterima.\nPerubahan pesanan hanya sah melalui versi PO baru dari {{ nama_perusahaan }}.",
+            self::OrderDocument => "Cantumkan nomor {{ nomor }} pada surat jalan dan invoice.\nBarang atau jasa yang tidak sesuai dapat ditolak saat diterima.\nPerubahan pesanan hanya sah melalui versi PO baru dari {{ nama_perusahaan }}.",
         };
     }
 

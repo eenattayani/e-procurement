@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Administration\Enums\RoleName;
+use App\Domain\Master\Models\Tax;
 use App\Domain\Ordering\Actions\CancelPurchaseOrder;
 use App\Domain\Ordering\Actions\RevisePurchaseOrder;
 use App\Domain\Ordering\Models\PurchaseOrder;
@@ -77,6 +78,17 @@ it('memuat kop, isi PO, dan teks penutup dari template', function () {
     expect($html)->toContain('PT Pembeli Jaya', 'Jalan Kop 9', 'SURAT PESANAN', $order->number, 'Rp52.600.000', 'data:image/png;base64', $this->market->office->manager->name, "Rujuk {$order->number} &lt;b&gt;")
         ->not->toContain('class="draft"');
 });
+
+it('menjelaskan faktor DPP di samping tarif agar pajaknya dapat dihitung ulang', function (int $numerator, string $expected, string $amount) {
+    $tax = Tax::query()->create(['code' => 'PJK', 'name' => 'Pajak uji', 'kind' => 'addition', 'rate' => '12', 'base_numerator' => $numerator, 'base_denominator' => 12, 'valid_from' => '2020-01-01']);
+    $order = $this->market->approvedOrder($this->market->order($this->market->awarded(), overrides: ['tax_id' => $tax->id]));
+    $html = null;
+    view()->composer('pdf.purchase-order', function ($view) use (&$html): void {
+        $html ??= view()->file(resource_path('views/pdf/purchase-order.blade.php'), $view->getData())->render();
+    });
+    app(PurchaseOrderPdf::class)->version($order->versions()->sole());
+    expect($html)->toContain($expected, $amount);
+})->with([[11, 'Pajak uji (12% dari 11/12 DPP)', 'Rp5.786.000'], [12, 'Pajak uji (12%)', 'Rp6.312.000']]);
 
 it('mencabut hak lihat PO dari akun yang dinonaktifkan', function () {
     $order = $this->market->order($this->market->awarded());

@@ -15,7 +15,7 @@ use App\Domain\Vendor\Models\Vendor;
  * Isi PO sebagai data tetap untuk PDF, portal vendor, dan riwayat versi.
  *
  * @phpstan-type SnapshotLine array{description: string, specification: string|null, quantity: string, unit: string, unit_price: string, discount: string, line_total: string}
- * @phpstan-type SnapshotTax array{name: string, rate: string, kind: string, amount: string}
+ * @phpstan-type SnapshotTax array{name: string, rate: string, base_factor: string|null, kind: string, amount: string}
  * @phpstan-type Snapshot array{number: string, version: int, vendor: array<string, string|null>, items: list<SnapshotLine>, subtotal: string, discount: string, tax_base: string, tax_total: string, total: string, taxes: list<SnapshotTax>, payment_term: string|null, delivery_at: string|null, delivery_address: string|null, note: string|null, requisitions: list<string>, approvers: list<array{name: string, time: string}>}
  */
 class OrderSnapshot
@@ -35,7 +35,7 @@ class OrderSnapshot
                 'unit_price' => $item->unit_price, 'discount' => $item->discount, 'line_total' => $item->line_total,
             ])->values()->all(),
             ...$order->only(['subtotal', 'discount', 'tax_base', 'tax_total', 'total', 'delivery_address', 'note']),
-            'taxes' => $order->taxes()->orderBy('id')->get()->toBase()->map(fn (DocumentTax $tax): array => ['name' => $tax->name, 'rate' => $tax->rate, 'kind' => $tax->kind->value, 'amount' => $tax->tax_amount])->values()->all(),
+            'taxes' => $order->taxes()->orderBy('id')->get()->toBase()->map(fn (DocumentTax $tax): array => ['name' => $tax->name, 'rate' => $tax->rate, 'base_factor' => $tax->base_numerator === $tax->base_denominator ? null : "{$tax->base_numerator}/{$tax->base_denominator}", 'kind' => $tax->kind->value, 'amount' => $tax->tax_amount])->values()->all(),
             'payment_term' => $order->paymentTerm()->first()?->name,
             'delivery_at' => $order->delivery_at?->toDateString(),
             'requisitions' => $order->requisitions()->orderBy('id')->get()->toBase()->map(fn (PurchaseRequisition $requisition): string => (string) $requisition->number)->values()->all(),
