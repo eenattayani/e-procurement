@@ -42,9 +42,20 @@ php artisan migrate:fresh --seed          # menghapus seluruh isi database lokal
 php artisan db:seed --class=DemoSeeder
 ```
 
-Akun internal: `admin`, `requester`, `head`, `officer`, `manager`, `committee1`, `committee2`, `finance`, `warehouse`, `legal1`, `legal2`, `management`, `auditor`, semuanya `@demo.test`. Akun vendor: `vendor01@demo.test` sampai `vendor15@demo.test`. Kata sandinya sama dengan `DEMO_PASSWORD`.
+Akun internal: `admin`, `requester`, `head`, `requester2`, `head2`, `officer`, `manager`, `committee1`, `committee2`, `finance`, `warehouse`, `legal1`, `legal2`, `management`, `auditor`, semuanya `@demo.test`. Akun vendor: `vendor01@demo.test` sampai `vendor15@demo.test`. Kata sandinya sama dengan `DEMO_PASSWORD`.
 
-Pengingat dokumen vendor berjalan lewat `php artisan schedule:work`.
+`requester` dan `head` berada di divisi Teknologi Informasi, sedangkan `requester2` dan `head2` di divisi Operasional.
+
+## Jadwal
+
+`php artisan schedule:work` menjalankan semua jadwal di lokal. Perintahnya juga dapat dijalankan sendiri:
+
+| Perintah | Kegunaan |
+|---|---|
+| `vendors:remind-documents` | Mengingatkan dokumen vendor yang akan kedaluwarsa |
+| `vendors:update-blacklists` | Memulai dan mengakhiri blacklist sesuai tanggalnya |
+| `approvals:remind` | Mengingatkan persetujuan yang lewat batas waktu |
+| `budget:reconcile` | Membandingkan saldo anggaran dengan mutasinya. Selisih dilaporkan, tidak diperbaiki otomatis |
 
 ## Test
 

@@ -29,7 +29,7 @@ Diuji dengan menyelesaikan seluruh dependensi sekaligus lewat Composer (tanpa in
 | spatie/laravel-activitylog | 5.1.9 | MIT | **PHP 8.4+**. Di PHP 8.3 turun ke 4.12.3 yang skemanya berbeda |
 | laravel/sanctum | 4.5.0 | MIT | |
 | barryvdh/laravel-dompdf | 3.1.2 | MIT | Membawa `dompdf` (LGPL-2.1), `php-font-lib` (LGPL-2.1+), `php-svg-lib` (LGPL-3.0+) |
-| openspout/openspout | 4.33.2 | MIT | Sudah dibawa Filament |
+| openspout/openspout | 4.33.2 | MIT | Dependensi langsung sejak Fase 2, untuk impor dan ekspor Excel |
 | brick/money | 0.15.2 | MIT | Belum versi 1.0 |
 | bacon/bacon-qr-code | 3.1.1 | BSD-2-Clause | QR pada PDF |
 | dedoc/scramble | 0.13.55 | MIT | OpenAPI (Fase 8). Belum versi 1.0 |
@@ -236,16 +236,17 @@ Konvensi:
 |---|---|---|
 | `budgets` | fiscal_year, division_id, category_id, code, name, funding_source, allocated, reserved, committed, realized | UQ (fiscal_year, code); IX (fiscal_year, division_id); CK keempat saldo >= 0 |
 | `budget_entries` | budget_id, type, delta_allocated, delta_reserved, delta_committed, delta_realized, source morph, source_line_id, idempotency_key, reason, causer_id | UQ idempotency_key; IX (budget_id, id), IX source; hanya tambah |
-| `procurement_plans` | number, fiscal_year, division_id, revision, status | UQ (fiscal_year, division_id, revision) |
-| `procurement_plan_items` | plan_id, category_id, budget_id, name, estimated_amount, planned_month | CK planned_month 1-12 |
-| `import_batches`, `import_failures` | type, file_id, status, total, success, failed; row_number, payload, errors | IX batch_id |
+| `procurement_plans` | number, fiscal_year, division_id, revision, status, revision_reason, created_by, open_key | UQ (fiscal_year, division_id, revision); UQ open_key: satu revisi terbuka per divisi dan tahun |
+| `procurement_plan_items` | plan_id, lineage (tetap sama antar revisi), category_id, budget_id, name, funding_source, estimated_amount, planned_month | UQ (plan_id, lineage); CK planned_month 1-12, estimated_amount > 0 |
+| `import_batches`, `import_failures` | type, target morph, total, success, failed, created_by; row_number, payload, errors. Berkas lewat owner morph `private_files` | IX (batch_id, row_number) |
 | `approval_rules` | document_type, division_id, min_amount (eksklusif), max_amount (inklusif), is_active | IX (document_type, division_id, is_active); tumpang tindih rentang ditolak Action |
 | `approval_rule_steps` | rule_id, sequence, approver_type (division_head/role/user), role_id, user_id, sla_days | UQ (rule_id, sequence) |
-| `approval_requests` | approvable morph, purpose, cycle, amount, status, rule_snapshot, submitted_by, active_key (kolom generated) | UQ (approvable, purpose, cycle); UQ active_key |
-| `approval_steps` | request_id, sequence, approver_type, role_id, user_id, status, acted_by, on_behalf_of_id, acted_at, due_at, note | UQ (request_id, sequence); IX (status, due_at) |
+| `approval_requests` | document_type, approvable morph, cycle, subject, amount, division_id, status, rule_snapshot, excluded_user_ids, submitted_by, active_key (kolom generated) | UQ (approvable, cycle); UQ active_key |
+| `approval_steps` | request_id, sequence, approver_type, role_id, user_id, status, acted_by, on_behalf_of_id, acted_at, sla_days, due_at, reminded_at, note | UQ (request_id, sequence); IX (status, due_at) |
 | `approval_delegations` | delegator_id, delegate_id, starts_at, ends_at, document_type, reason, revoked_at | CK delegator <> delegate; IX (delegate_id, starts_at, ends_at) |
-| `purchase_requisitions` | number, division_id, requester_id, title, priority, needed_at, is_unplanned, unplanned_reason, estimated_total, method, method_override_reason, status | UQ number; IX (status, created_at), IX (division_id, status) |
-| `purchase_requisition_items` | pr_id, plan_item_id, budget_id, item_id, description, specification, unit_id, quantity, estimated_price, estimated_subtotal, estimated_tax, estimated_total (dasar anggaran, K-05), sourced_quantity, ordered_quantity | CK quantity > 0; CK ordered_quantity <= quantity |
+| `purchase_requisitions` | number, division_id, requester_id, title, priority, needed_at, is_unplanned, unplanned_reason, salinan pajak, estimated_subtotal, estimated_tax, estimated_total, is_over_budget, method, method_override_reason, copied_from_id, lock_version, status | UQ number; IX (status, created_at), IX (division_id, status) |
+| `purchase_requisition_items` | requisition_id, sequence, plan_item_id, budget_id, item_id, category_id, description, specification, unit_id, quantity, estimated_price, estimated_subtotal, estimated_tax, estimated_total (dasar anggaran, K-05), sourced_quantity, ordered_quantity | CK quantity > 0; CK ordered_quantity <= quantity |
+| `procurement_method_changes` | requisition_id, from_method, to_method, reason, status, requested_by, open_key | UQ open_key: satu usulan terbuka per PR |
 
 ### 4.4 Sourcing, tender, evaluasi (Fase 3 dan 4)
 
@@ -484,9 +485,13 @@ Satu mesin untuk semua dokumen, lewat kontrak berikut:
 interface Approvable
 {
     public function approvalDocumentType(): ApprovalDocumentType;
+    public function approvalSubject(): string;
     public function approvalAmount(): string;
     public function approvalDivisionId(): ?int;
-    public function approvalCreatorId(): ?int;
+    public function approvalCreatorIds(): array;
+    public function approvalDetails(): array;
+    public function approvalLines(): array;
+    public function lockForApproval(): static;
     public function onApproved(ApprovalRequest $request): void;
     public function onRejected(ApprovalRequest $request): void;
     public function onRevisionRequested(ApprovalRequest $request): void;
@@ -526,6 +531,8 @@ sequenceDiagram
 - **Delegasi:** `acted_by` menyimpan penerima delegasi, dan `on_behalf_of_id` menyimpan penyetuju asli. Delegasi tidak berantai.
 - **Revisi:** menutup request lama dan membuat `cycle` baru dari tingkat pertama.
 - **Klik ganda:** `active_key` mencegah dua request aktif, dan kunci baris mencegah dua keputusan pada satu tingkat.
+- **Dikecualikan:** `excluded_user_ids` menyimpan pembuat dan pengaju, sehingga larangan tetap berlaku walau dokumen berpindah tangan.
+- **Hak baca:** penyetuju dapat membaca dokumen dan lampirannya lewat halaman persetujuan walau tidak memiliki izin modulnya.
 - **Pengingat:** jadwal harian memeriksa `due_at`. Pengingat hanya mengirim notifikasi dan tidak mengubah keputusan.
 
 ## 7. Ledger anggaran

@@ -59,7 +59,7 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-13 | M08 meminta pengumuman, tetapi PRD 4.6 melarang vendor melihat identitas pesaing | Pengumuman hanya memuat nama pemenang. Nilai pemenang dan peserta lain tidak ditampilkan. Peserta melihat hasilnya sendiri | DEFAULT |
 | K-14 | "Yang terlihat hanya jumlah penawaran masuk" | Nama vendor yang sudah mengirim juga disembunyikan sampai pembukaan | DEFAULT |
 | K-15 | Masa sanggah memakai hari kerja, tetapi master hari libur tidak ada | Tambah master hari libur. Sabtu dan Minggu selalu libur | DEFAULT |
-| K-16 | Blacklist membutuhkan persetujuan (Fase 1), sedangkan mesin approval baru ada di Fase 2 | Usulan blacklist dibuat di Fase 1 dan belum dapat diberlakukan. Persetujuan Procurement Manager disambungkan di Fase 2 | DEFAULT |
+| K-16 | Blacklist membutuhkan persetujuan (Fase 1), sedangkan mesin approval baru ada di Fase 2 | Usulan dibuat di Fase 1. Sejak Fase 2 usulan berlaku setelah disetujui Procurement Manager | DEFAULT |
 | K-17 | PO dapat menggabungkan PR dari beberapa divisi, padahal matriks approval per divisi | Anggaran dibebankan per baris PR. PO lintas divisi memakai aturan umum | DEFAULT |
 | K-18 | Saat nomor diberikan tidak ditentukan | Saat dokumen pertama kali disimpan. Nomor draft yang dibatalkan tidak dipakai ulang | DEFAULT |
 | K-19 | Audit tidak boleh diubah "dari aplikasi" | Dijaga di model dan trigger MySQL. Server dengan binary log membutuhkan `log_bin_trust_function_creators=1` saat migrasi | DEFAULT |
@@ -94,6 +94,24 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-48 | Siapa yang boleh melihat dan mengubah master data | Semua peran internal melihat. Hanya Super Administrator yang mengubah. Dapat diatur lewat izin `master.manage` | DEFAULT |
 | K-49 | Tidak semua klien menerima pendaftaran terbuka | Pendaftaran mandiri dapat ditutup dari pengaturan | DEFAULT |
 | K-50 | 2FA wajib menghambat peragaan | Data demo mematikan kewajiban 2FA. Instalasi biasa tetap mewajibkannya | DEFAULT |
+| K-51 | Tahun anggaran sebuah PR tidak disebutkan | Tahun dari tanggal dibutuhkan. PR yang diajukan akhir tahun untuk tahun depan memakai anggaran tahun depan | DEFAULT |
+| K-52 | Satuan batas waktu persetujuan (PRD: 2 hari) tidak jelas | Hari kalender, dapat diatur per tingkat. Pengingat dikirim setiap hari setelah lewat batas | DEFAULT |
+| K-53 | Siapa yang boleh membuat delegasi | Hanya pemilik wewenang. Administrator tidak dapat mendelegasikan atas nama orang lain. Masa delegasi seseorang tidak boleh bertumpuk | DEFAULT |
+| K-54 | Pembuat dan pengaju dapat berbeda orang | Keduanya dikecualikan dari semua tingkat, dan dicatat saat pengajuan | DEFAULT |
+| K-55 | Setiap tingkat punya penyetuju, tetapi orangnya sama | Pengajuan ditolak bila tingkat-tingkatnya tidak dapat diisi orang yang berbeda. Perusahaan kecil dapat mengizinkannya lewat pengaturan | DEFAULT |
+| K-56 | Aksi revisi untuk blacklist dan penggantian metode | Tidak tersedia. Keduanya usulan singkat, sehingga cukup ditolak lalu diusulkan ulang | DEFAULT |
+| K-57 | Penyetuju rencana tahunan tidak ada di matriks PRD | Default kepala divisi, lewat mesin approval yang sama. Penolakan dan revisi mengembalikannya ke draft (K-08) | DEFAULT |
+| K-58 | Item rencana yang sudah dipakai PR dapat hilang saat rencana direvisi | Item tersebut wajib tetap ada di revisi, dan nilainya tetap ditelusuri antar revisi | DEFAULT |
+| K-59 | Bentuk alokasi dari rencana | Finance mengalokasikan satu pos per kategori dan sumber anggaran. Anggaran di luar rencana dapat dibuat langsung | DEFAULT |
+| K-60 | Pajak pada estimasi PR | Satu pajak per PR, dibulatkan sekali, lalu dibagi ke baris agar jumlahnya tepat. Nilai termasuk pajak menjadi dasar anggaran, approval, dan metode | DEFAULT |
+| K-61 | Kapan metode ditentukan dan boleh diganti | Ditentukan saat pengajuan. Diganti setelah PR disetujui, diusulkan tim pengadaan, dan disetujui Procurement Manager lain dari pengusul | DEFAULT |
+| K-62 | Batas dengan metode tender saat modul E-Tendering mati | Memakai RFQ | DEFAULT |
+| K-63 | Letak tingkat Finance pada mode peringatan anggaran | Ditambahkan di akhir, hanya bila PR melebihi sisa saat diajukan | DEFAULT |
+| K-64 | Anggaran cukup saat diajukan tetapi habis saat disetujui | Persetujuan terakhir dibatalkan dengan pesan, dan PR tetap menunggu. Pada mode peringatan, PR harus diminta revisi agar melewati Finance | DEFAULT |
+| K-65 | Siapa yang boleh membatalkan PR | Draft dan revisi: pemohon. PR disetujui: pemohon atau tim pengadaan, dengan alasan. PR yang sedang berjalan tidak dapat dibatalkan pemohon, tetapi dapat ditolak atau diminta revisi | DEFAULT |
+| K-66 | Realisasi pada laporan rencana | Dihitung dari PR yang disetujui, pada bulan tanggal dibutuhkan. Nilai PO dan invoice menyusul di Fase 3 dan 5 | DEFAULT |
+| K-67 | Pencabutan blacklist sebelum waktunya | Membutuhkan izin `vendors.lift_blacklist` (default Procurement Manager) dan alasan. Vendor menjadi `inactive` (K-27) | DEFAULT |
+| K-68 | Alasan blacklist di email vendor | Tidak disertakan. Vendor diminta menghubungi perusahaan | DEFAULT |
 
 ## C. Risiko
 

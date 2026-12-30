@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (30-12-2026):** Fase 0 dan Fase 1 selesai. Berikutnya Fase 2.
+**Status terakhir (31-12-2026):** Fase 0, 1, dan 2 selesai. Berikutnya Fase 3.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -41,7 +41,7 @@ Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, ser
 - [x] 1.6 Profil, legalitas, dan beberapa akun per vendor (M06)
 - [x] 1.7 Verifikasi per dokumen, revisi, aktivasi, AVL (M05)
 - [x] 1.8 Rekening bank dengan verifikasi ulang Finance (M05)
-- [x] 1.9 Nonaktif dan usulan blacklist. Persetujuannya disambungkan di 2.6, sehingga vendor belum dapat berstatus blacklist (M05, K-16)
+- [x] 1.9 Nonaktif dan usulan blacklist. Persetujuannya disambungkan di 2.6 (M05, K-16)
 - [x] 1.10 Pemeriksa kelayakan vendor untuk undangan dan PO, dipakai oleh 3.1 dan 3.8 (M05)
 - [x] 1.11 Pengingat dokumen 60, 30, dan 7 hari (M05)
 - [x] 1.12 Uji isolasi vendor A dan B lewat ID dan URL file (M06)
@@ -49,18 +49,21 @@ Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, ser
 
 ## Fase 2 - Planning, anggaran, approval, PR
 
-- [ ] 2.1 Ledger anggaran, rekonsiliasi, dan uji akses bersamaan (PRD 4.3)
-- [ ] 2.2 Alokasi anggaran lewat menu Finance (PRD 4.3, 9.1)
-- [ ] 2.3 Rencana tahunan, jadwal bulanan, revisi (M02)
-- [ ] 2.4 Impor Excel rencana dengan laporan baris gagal (M02)
-- [ ] 2.5 Mesin approval, matriks, salinan aturan (M04, PRD 4.2)
-- [ ] 2.6 Sambungkan persetujuan blacklist vendor (M05)
-- [ ] 2.7 Delegasi, kotak masuk, pengingat, riwayat (M04)
-- [ ] 2.8 PR: item, lampiran, di luar rencana, salin PR, linimasa (M03)
-- [ ] 2.9 Pengajuan, revisi, pembatalan PR, dan reserved (M03, PRD 4.3)
-- [ ] 2.10 Penentuan dan penggantian metode pengadaan (PRD 3)
-- [ ] 2.11 Rencana vs realisasi (M02)
-- [ ] 2.12 Uji pembuat tidak dapat menyetujui lewat UI, URL, dan delegasi (M04)
+- [x] 2.1 Ledger anggaran, rekonsiliasi, dan uji akses bersamaan (PRD 4.3)
+- [x] 2.2 Alokasi anggaran lewat menu Finance (PRD 4.3, 9.1)
+- [x] 2.3 Rencana tahunan, jadwal bulanan, revisi (M02)
+- [x] 2.4 Impor Excel rencana dengan laporan baris gagal (M02)
+- [x] 2.5 Mesin approval, matriks, salinan aturan (M04, PRD 4.2)
+- [x] 2.6 Sambungkan persetujuan blacklist vendor (M05)
+- [x] 2.7 Delegasi, kotak masuk, pengingat, riwayat (M04)
+- [x] 2.8 PR: item, lampiran, di luar rencana, salin PR, linimasa (M03)
+- [x] 2.9 Pengajuan, revisi, pembatalan PR, dan reserved (M03, PRD 4.3)
+- [x] 2.10 Penentuan dan penggantian metode pengadaan (PRD 3)
+- [x] 2.11 Rencana vs realisasi (M02)
+- [x] 2.12 Uji pembuat tidak dapat menyetujui lewat UI, URL, dan delegasi (M04)
+- [x] 2.13 Data demo: rencana, anggaran, PR dalam semua status yang tersedia, antrean untuk setiap penyetuju (PRD 7)
+
+Bagian M03 dan M04 yang mengikuti fase lain: penggabungan item beberapa PR ke satu paket (3.1), larangan menyetujui dokumen sendiri lewat API (8.1, 8.3), serta status PR `in_sourcing`, `partially_ordered`, dan `ordered` (3.1, 3.9).
 
 ## Fase 3 - RFQ, evaluasi, PO
 
