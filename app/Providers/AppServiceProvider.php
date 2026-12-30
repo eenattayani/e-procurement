@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Providers;
+
+use App\Domain\Administration\Listeners\RecordAuthentication;
+use App\Domain\Administration\Models\Division;
+use App\Domain\Administration\Models\LoginLog;
+use App\Domain\Administration\Models\Role;
+use App\Domain\Administration\Models\User;
+use App\Domain\Administration\Policies\AuditPolicy;
+use App\Domain\Administration\Policies\ConfigurationPolicy;
+use App\Domain\Administration\Policies\DivisionPolicy;
+use App\Domain\Administration\Policies\RolePolicy;
+use App\Domain\Administration\Policies\UserPolicy;
+use App\Domain\Vendor\Models\Vendor;
+use App\Domain\Vendor\Models\VendorUser;
+use App\Domain\Vendor\Policies\VendorPolicy;
+use App\Support\Audit\AuditContext;
+use App\Support\Audit\AuditEntry;
+use App\Support\CustomFields\CustomFieldDefinition;
+use App\Support\Files\PrivateFile;
+use App\Support\Files\PrivateFilePolicy;
+use App\Support\Modules\Module;
+use App\Support\Modules\Modules;
+use App\Support\Modules\ModuleState;
+use App\Support\Numbering\DocumentNumberFormat;
+use App\Support\Settings\MailSettings;
+use App\Support\Settings\Setting;
+use App\Support\Settings\Settings;
+use App\Support\Settings\SettingsRegistry;
+use App\Support\Templates\DocumentTemplate;
+use Filament\Resources\Resource;
+use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+use Spatie\Activitylog\Support\CauserResolver;
+use Spatie\Permission\Models\Permission;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(SettingsRegistry::class);
+
+        // Scoped agar worker antrean membaca nilai terbaru di setiap job.
+        $this->app->scoped(Settings::class);
+        $this->app->scoped(Modules::class);
+        $this->app->scoped(AuditContext::class);
+
+        foreach (config('extensions.providers', []) as $provider) {
+            $this->app->register($provider);
+        }
+    }
+
+    public function boot(): void
+    {
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'role' => Role::class,
+            'permission' => Permission::class,
+            'division' => Division::class,
+            'vendor' => Vendor::class,
+            'vendor_user' => VendorUser::class,
+            'setting' => Setting::class,
+            'module_state' => ModuleState::class,
+            'custom_field_definition' => CustomFieldDefinition::class,
+            'document_number_format' => DocumentNumberFormat::class,
+            'document_template' => DocumentTemplate::class,
+            'private_file' => PrivateFile::class,
+        ]);
+
+        $this->registerPolicies();
+
+        Password::defaults(fn (): Password => Password::min(12)->letters()->mixedCase()->numbers());
+
+        Event::subscribe(RecordAuthentication::class);
+
+        $this->app->afterResolving(CauserResolver::class, function (CauserResolver $resolver): void {
+            $resolver->resolveUsing(function (mixed $subject): ?Model {
+                if ($subject instanceof Model) {
+                    return $subject;
+                }
+
+                $context = app(AuditContext::class);
+                $user = $context->hasActor() ? $context->actor() : auth()->user();
+
+                return $user instanceof Model ? $user : null;
+            });
+        });
+
+        $this->app->resolving('mail.manager', fn () => $this->app->make(MailSettings::class)->apply());
+        Queue::before(function (): void {
+            $this->app->make(MailSettings::class)->apply();
+        });
+
+        Resource::titleCaseModelLabel(false);
+        FilamentTimezone::set(fn (): string => app(Settings::class)->timezone());
+
+        ScheduledEvent::macro('whenModuleEnabled', function (Module $module): ScheduledEvent {
+            /** @var ScheduledEvent $this */
+            return $this->when(fn (): bool => app(Modules::class)->isEnabled($module));
+        });
+    }
+
+    private function registerPolicies(): void
+    {
+        $policies = [
+            User::class => UserPolicy::class,
+            Role::class => RolePolicy::class,
+            Division::class => DivisionPolicy::class,
+            Vendor::class => VendorPolicy::class,
+            PrivateFile::class => PrivateFilePolicy::class,
+            AuditEntry::class => AuditPolicy::class,
+            LoginLog::class => AuditPolicy::class,
+            Setting::class => ConfigurationPolicy::class,
+            ModuleState::class => ConfigurationPolicy::class,
+            CustomFieldDefinition::class => ConfigurationPolicy::class,
+            DocumentNumberFormat::class => ConfigurationPolicy::class,
+            DocumentTemplate::class => ConfigurationPolicy::class,
+        ];
+
+        foreach ($policies as $model => $policy) {
+            Gate::policy($model, $policy);
+        }
+    }
+}
