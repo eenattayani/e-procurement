@@ -10,8 +10,10 @@ use App\Domain\Evaluation\Actions\ProposeAward;
 use App\Domain\Evaluation\Enums\AwardStatus;
 use App\Domain\Evaluation\EvaluationProgress;
 use App\Domain\Evaluation\Models\Award;
+use App\Domain\Evaluation\Models\AwardItem;
 use App\Domain\Evaluation\Models\EvaluationResult;
 use App\Domain\Ordering\Models\PurchaseOrder;
+use App\Domain\Ordering\OrderQuantities;
 use App\Domain\Sourcing\Actions\ExtendDeadline;
 use App\Domain\Sourcing\Actions\FailPackage;
 use App\Domain\Sourcing\Actions\OpenBids;
@@ -136,7 +138,7 @@ class ViewPackage extends ViewRecord
             ->action(fn (SourcingPackage $record, array $data) => $this->perform($record, fn () => app(FailPackage::class)->execute(auth()->user(), $record, $outcome, $data['reason']), $message));
     }
 
-    /** @return list<Action> Satu tombol per pemenang */
+    /** @return list<Action> Satu tombol per pemenang yang jumlahnya belum habis dipesan */
     private function orderActions(): array
     {
         /** @var SourcingPackage $package */
@@ -146,8 +148,10 @@ class ViewPackage extends ViewRecord
             return [];
         }
 
-        return array_values($package->awards()->where('status', AwardStatus::Approved)->with('vendor')->get()->toBase()->map(fn (Award $award): Action => Action::make("order{$award->id}")
-            ->label(__('Buat PO :vendor', ['vendor' => $award->vendor?->name]))->url(PurchaseOrderResource::getUrl('create', ['award' => $award->id])))->all());
+        return array_values($package->awards()->where('status', AwardStatus::Approved)->with(['vendor', 'items'])->get()->toBase()
+            ->filter(fn (Award $award): bool => $award->items->contains(fn (AwardItem $item): bool => Quantity::compare(app(OrderQuantities::class)->awardedTotal($item), '0') > 0))
+            ->map(fn (Award $award): Action => Action::make("order{$award->id}")
+                ->label(__('Buat PO :vendor', ['vendor' => $award->vendor?->name]))->url(PurchaseOrderResource::getUrl('create', ['award' => $award->id])))->all());
     }
 
     private function canOpen(SourcingPackage $package): bool

@@ -14,6 +14,7 @@ use App\Filament\Admin\Resources\PurchaseOrders\Pages\ListPurchaseOrders;
 use App\Filament\Admin\Resources\PurchaseOrders\Pages\ViewPurchaseOrder;
 use App\Filament\Admin\Resources\Requisitions\Pages\ViewRequisition;
 use App\Filament\Admin\Resources\Requisitions\RelationManagers\DirectQuotesRelationManager;
+use App\Filament\Admin\Resources\Sourcing\Pages\ViewPackage;
 use Tests\Market;
 
 use function Pest\Livewire\livewire;
@@ -69,6 +70,16 @@ it('mencatat penawaran dan membuat PO pembelian langsung dari halaman PR', funct
     livewire(ViewPurchaseOrder::class, ['record' => $order->id])->assertSee(['Pembelian langsung', 'Penawaran yang dicatat', 'berkas.pdf']);
     actingInAdmin($this->market->office->requester);
     livewire(ViewRequisition::class, ['record' => $requisition->id])->assertSee($order->number)->assertDontSee('purchase-orders/')->assertActionHidden('order');
+});
+
+it('menyembunyikan tombol buat PO setelah semua jumlah dipesan', function () {
+    $award = $this->market->awarded();
+    actingInAdmin($this->market->office->officer);
+    $page = fn () => livewire(ViewPackage::class, ['record' => $award->package_id]);
+    $this->market->order($award, ['6', '4']);
+    $page()->assertActionVisible("order{$award->id}");
+    $this->market->order($award, ['4', '0']);
+    $page()->assertActionDoesNotExist("order{$award->id}");
 });
 
 it('menolak sumber PO yang tidak sah', function () {

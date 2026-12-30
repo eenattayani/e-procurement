@@ -120,7 +120,7 @@ final class OrderInfolist
                 : Callout::make(__('Belum dapat diajukan'))->info()->description(implode(' ', $problems));
 
             if ($order->version > 1) {
-                $notices[] = Callout::make(__('Sedang direvisi'))->warning()->description(__('Alasan: :reason. Vendor masih melihat versi terakhir yang dikirim, dengan tanda sedang direvisi.', ['reason' => $order->revision_reason]));
+                $notices[] = Callout::make(__('Sedang direvisi'))->warning()->description(__('Vendor yang sudah menerima PO ini masih melihat versi terakhir yang dikirim. Alasan revisi: :reason', ['reason' => $order->revision_reason]));
             }
         }
 
