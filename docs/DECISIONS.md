@@ -82,6 +82,18 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-36 | Penyedia Git belum ditentukan | CI memakai GitHub Actions | DEFAULT |
 | K-37 | Pengaturan aturan bisnis (batas metode, toleransi, bobot, pengingat) | Didaftarkan bersama modul pemakainya, agar tidak ada pengaturan yang belum berfungsi | DEFAULT |
 | K-38 | Template PDF | Mesin template sudah ada. Template PDF ditambahkan bersama dokumennya mulai Fase 3 | DEFAULT |
+| K-39 | Vendor dapat dibuat petugas, tetapi pemeriksanya tidak diatur | Pengunggah tidak boleh memverifikasi berkas atau rekening yang diunggahnya, dan pengaju tidak boleh mengaktifkan vendor yang diajukannya | DEFAULT |
+| K-40 | Faktor DPP 11/12 tidak dapat ditulis tepat sebagai desimal | Disimpan sebagai pembilang dan penyebut, bukan satu angka `base_factor`. Pembulatan hanya sekali di akhir | DEFAULT |
+| K-41 | Syarat aktivasi vendor tidak disebutkan | Semua dokumen wajib terverifikasi dan berlaku, serta satu rekening terverifikasi Finance | DEFAULT |
+| K-42 | Vendor aktif dapat mengubah identitas hukum yang sudah diperiksa | Nama, NPWP, NIB, dan bidang usaha hanya dapat diubah petugas setelah vendor pernah disetujui. Semua data terkunci selama verifikasi | DEFAULT |
+| K-43 | PRD hanya menyebut dokumen wajib yang kedaluwarsa | Dokumen wajib yang tidak ada juga membuat vendor tidak layak. Akibatnya, menambah jenis dokumen wajib membuat vendor lama tidak layak sampai melengkapinya | DEFAULT |
+| K-44 | Siapa yang boleh melihat nomor rekening lengkap | Finance, Auditor, dan vendor itu sendiri. Pengguna lain melihat empat angka terakhir | DEFAULT |
+| K-45 | Penerima pengingat dokumen | Akun pemilik dari vendor aktif. Ambang yang terlewat karena server mati dikirim pada kesempatan berikutnya, sekali saja | DEFAULT |
+| K-46 | Jenis dokumen wajib awal | NPWP, NIB, dan akta. Diisi hanya bila tabelnya masih kosong, sehingga perubahan klien tidak tertimpa | DEFAULT |
+| K-47 | Email akun portal | Tidak dapat diubah setelah dibuat. Tautan reset kata sandi membuktikan kepemilikan email akun yang dibuatkan orang lain | DEFAULT |
+| K-48 | Siapa yang boleh melihat dan mengubah master data | Semua peran internal melihat. Hanya Super Administrator yang mengubah. Dapat diatur lewat izin `master.manage` | DEFAULT |
+| K-49 | Tidak semua klien menerima pendaftaran terbuka | Pendaftaran mandiri dapat ditutup dari pengaturan | DEFAULT |
+| K-50 | 2FA wajib menghambat peragaan | Data demo mematikan kewajiban 2FA. Instalasi biasa tetap mewajibkannya | DEFAULT |
 
 ## C. Risiko
 

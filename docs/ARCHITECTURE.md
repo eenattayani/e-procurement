@@ -218,15 +218,15 @@ Konvensi:
 | `categories` | parent_id, code, name, type (goods/service) | UQ code |
 | `units` | code, name, decimal_places | UQ code |
 | `items` | code, name, category_id, unit_id, type, specification, reference_price | UQ code; IX category_id |
-| `taxes` | code, name, rate, base_factor, kind (addition/withholding), valid_from, valid_until | UQ (code, valid_from); CK rate >= 0 |
+| `taxes` | code, name, rate, base_numerator, base_denominator (K-40), kind (addition/withholding), valid_from, valid_until | UQ (code, valid_from); CK rate >= 0 |
 | `payment_terms` | code, name, due_days | UQ code |
 | `holidays` | date, name | UQ date (K-15) |
 | `vendor_document_types` | code, name, is_required, has_expiry | UQ code |
 | `vendors` | number, name, npwp, nib, address, status, is_avl, avl_since | UQ number, npwp, nib; IX status, name |
 | `vendor_contacts` | vendor_id, name, position, email, phone | FK |
-| `vendor_bank_accounts` | vendor_id, bank_name, account_number (terenkripsi), account_holder, status (pending/verified/rejected/replaced), verified_by, verified_at | FK; rekening lama tetap berlaku sampai yang baru diverifikasi |
+| `vendor_bank_accounts` | vendor_id, bank_name, account_number (terenkripsi), account_holder, status (pending/verified/rejected/replaced), verified_by, verified_at, open_key | FK; UQ open_key: maksimal satu menunggu dan satu terverifikasi per vendor; rekening lama tetap berlaku sampai yang baru diverifikasi |
 | `category_vendor` | vendor_id, category_id | PK gabungan |
-| `vendor_documents` | vendor_id, type_id, number, issued_at, expires_at, file_id, status, verified_by, note | IX (vendor_id, type_id), IX expires_at |
+| `vendor_documents` | vendor_id, type_id, number, issued_at, expires_at, status, verified_by, note, open_key | IX (vendor_id, type_id, status), IX expires_at; UQ open_key: maksimal satu menunggu dan satu terverifikasi per jenis. Berkas dirujuk lewat owner morph `private_files` |
 | `vendor_blacklists` | vendor_id, reason, starts_at, ends_at, status, proposed_by, approved_by, lifted_at | IX (vendor_id, status) |
 | `vendor_reminders` | subject morph, days_before, sent_at | UQ (subject, days_before), pengingat tidak ganda |
 
@@ -281,7 +281,7 @@ Konvensi:
 | `purchase_order_versions` | po_id, version, snapshot (JSON), reason | UQ (po_id, version) |
 | `purchase_order_items` | po_id, item_id, description, unit_id, quantity, unit_price, discount, line_total, received_quantity, invoiced_quantity | CK quantity > 0 |
 | `purchase_order_item_allocations` | po_item_id, pr_item_id, budget_id, quantity, committed_amount, released_reserve_amount | UQ (po_item_id, pr_item_id) |
-| `document_taxes` | document morph (PO/invoice), tax_id, code, name, rate, base_factor, kind, base_amount, tax_amount | UQ (document, tax_id); salinan tarif |
+| `document_taxes` | document morph (PO/invoice), tax_id, code, name, rate, base_numerator, base_denominator, kind, base_amount, tax_amount | UQ (document, tax_id); salinan tarif |
 | `contracts` | number, vendor_id, award_id, title, value, current_value, starts_at, ends_at, status | UQ number; IX (status, ends_at); CK ends_at >= starts_at |
 | `contract_terms` | contract_id, sequence, name, percentage, amount, status | UQ (contract_id, sequence); total 100% diperiksa Action |
 | `contract_amendments`, `contract_obligations` | contract_id, number, value_change, new_end_date, status; uraian, due_at | UQ (contract_id, number) |
@@ -595,7 +595,8 @@ sequenceDiagram
 | Aspek | Rancangan |
 |---|---|
 | Otorisasi | Policy untuk setiap model bisnis, dipanggil di Action dan UI. Super Administrator tidak mendapat `Gate::before` |
-| Data vendor | Global scope pada panel vendor ditambah Policy kepemilikan. ID tidak sah menghasilkan 404 |
+| Data vendor | Query portal dibatasi ke vendor yang masuk, ditambah Policy kepemilikan. URL profil tidak memuat ID. ID berkas milik vendor lain menghasilkan 404 |
+| Kelayakan vendor | `VendorEligibility` menjadi satu-satunya sumber jawaban layak diundang atau menerima PO, dan membaca status terbaru dari database |
 | 2FA | TOTP bawaan Filament di kedua panel. Kewajiban per peran diatur dari pengaturan |
 | Berkas | Route `/files/{uuid}` memeriksa Policy pemilik berkas. MIME diperiksa dari isi, nama disimpan acak |
 | Pemisahan wewenang | Kelas `SegregationOfDuties` dipanggil Action approval, penerimaan, dan invoice |

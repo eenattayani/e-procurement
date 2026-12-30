@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (30-12-2026):** Fase 0 selesai. Berikutnya Fase 1.
+**Status terakhir (30-12-2026):** Fase 0 dan Fase 1 selesai. Berikutnya Fase 2.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -33,18 +33,19 @@ Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, ser
 
 ## Fase 1 - Master data, vendor, portal dasar
 
-- [ ] 1.1 Master kategori, satuan, barang/jasa (M16)
-- [ ] 1.2 Master pajak dengan masa berlaku, syarat bayar, hari libur (M16, PRD 4.4)
-- [ ] 1.3 Jenis dokumen vendor wajib (M16)
-- [ ] 1.4 Data vendor, kontak, bidang usaha, field tambahan (M05)
-- [ ] 1.5 Registrasi vendor dan verifikasi email (M06)
-- [ ] 1.6 Profil, legalitas, dan beberapa akun per vendor (M06)
-- [ ] 1.7 Verifikasi per dokumen, revisi, aktivasi, AVL (M05)
-- [ ] 1.8 Rekening bank dengan verifikasi ulang Finance (M05)
-- [ ] 1.9 Nonaktif dan usulan blacklist. Persetujuannya disambungkan di 2.6 (M05, K-16)
-- [ ] 1.10 Pemeriksa kelayakan vendor untuk undangan dan PO (M05)
-- [ ] 1.11 Pengingat dokumen 60, 30, dan 7 hari (M05)
-- [ ] 1.12 Uji isolasi vendor A dan B lewat ID dan URL file (M06)
+- [x] 1.1 Master kategori, satuan, barang/jasa (M16)
+- [x] 1.2 Master pajak dengan masa berlaku, syarat bayar, hari libur (M16, PRD 4.4)
+- [x] 1.3 Jenis dokumen vendor wajib (M16)
+- [x] 1.4 Data vendor, kontak, bidang usaha, field tambahan (M05)
+- [x] 1.5 Registrasi vendor dan verifikasi email (M06)
+- [x] 1.6 Profil, legalitas, dan beberapa akun per vendor (M06)
+- [x] 1.7 Verifikasi per dokumen, revisi, aktivasi, AVL (M05)
+- [x] 1.8 Rekening bank dengan verifikasi ulang Finance (M05)
+- [x] 1.9 Nonaktif dan usulan blacklist. Persetujuannya disambungkan di 2.6, sehingga vendor belum dapat berstatus blacklist (M05, K-16)
+- [x] 1.10 Pemeriksa kelayakan vendor untuk undangan dan PO, dipakai oleh 3.1 dan 3.8 (M05)
+- [x] 1.11 Pengingat dokumen 60, 30, dan 7 hari (M05)
+- [x] 1.12 Uji isolasi vendor A dan B lewat ID dan URL file (M06)
+- [x] 1.13 Data demo: 5 divisi, 13 akun internal, 60 barang/jasa, 15 vendor lewat Action (PRD 7)
 
 ## Fase 2 - Planning, anggaran, approval, PR
 
@@ -101,6 +102,7 @@ Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, ser
 
 ## Fase 6 - Kinerja, dashboard, laporan, demo
 
+- [ ] 6.0 Riwayat transaksi di halaman detail vendor (M05)
 - [ ] 6.1 Kriteria, usulan nilai otomatis, grade, tren (M14)
 - [ ] 6.2 Query metrik bersama untuk dashboard dan laporan (M01, M15)
 - [ ] 6.3 Dashboard per peran dengan filter dan tautan sumber (M01)

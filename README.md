@@ -33,6 +33,19 @@ Panel internal ada di `/admin` dan portal vendor di `/vendor`. Super Administrat
 
 Selama `MAIL_MAILER=log`, email ditulis ke `storage/logs/laravel.log`.
 
+## Data demo
+
+Isi `DEMO_PASSWORD` di `.env` (minimal 12 karakter dengan huruf besar, huruf kecil, dan angka), lalu jalankan pada database lokal yang baru:
+
+```bash
+php artisan migrate:fresh --seed          # menghapus seluruh isi database lokal
+php artisan db:seed --class=DemoSeeder
+```
+
+Akun internal: `admin`, `requester`, `head`, `officer`, `manager`, `committee1`, `committee2`, `finance`, `warehouse`, `legal1`, `legal2`, `management`, `auditor`, semuanya `@demo.test`. Akun vendor: `vendor01@demo.test` sampai `vendor15@demo.test`. Kata sandinya sama dengan `DEMO_PASSWORD`.
+
+Pengingat dokumen vendor berjalan lewat `php artisan schedule:work`.
+
 ## Test
 
 Test memakai database MySQL terpisah, `eprocurement_test`.
