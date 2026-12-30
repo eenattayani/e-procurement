@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Support\Settings;
+
+use App\Domain\Administration\Models\Role;
+use DateTimeZone;
+use Illuminate\Validation\Rule;
+use InvalidArgumentException;
+
+/** Daftar semua pengaturan yang dikenal. Kunci di luar daftar ditolak. */
+class SettingsRegistry
+{
+    /** @var array<string, SettingDefinition> */
+    private array $definitions = [];
+
+    public function __construct()
+    {
+        $this->register(
+            new SettingDefinition('identity.product_name', SettingType::String, SettingGroup::Identity, __('Nama produk'), 'E-Procurement', ['required', 'string', 'max:60']),
+            new SettingDefinition('identity.company_name', SettingType::String, SettingGroup::Identity, __('Nama perusahaan'), 'Perusahaan Anda', ['required', 'string', 'max:150']),
+            new SettingDefinition('identity.address', SettingType::Text, SettingGroup::Identity, __('Alamat'), null, ['nullable', 'string', 'max:500']),
+            new SettingDefinition('identity.letterhead', SettingType::Text, SettingGroup::Identity, __('Teks kop dokumen'), null, ['nullable', 'string', 'max:500'], __('Misalnya telepon, email, dan situs web perusahaan.')),
+            new SettingDefinition('identity.logo', SettingType::Image, SettingGroup::Identity, __('Logo'), help: __('PNG atau JPG.')),
+            new SettingDefinition('identity.favicon', SettingType::Image, SettingGroup::Identity, __('Favicon'), help: __('PNG persegi.')),
+            new SettingDefinition('identity.primary_color', SettingType::Color, SettingGroup::Identity, __('Warna utama'), '#1d4ed8', ['required', 'regex:/^#[0-9a-fA-F]{6}$/']),
+            new SettingDefinition('identity.timezone', SettingType::Select, SettingGroup::Identity, __('Zona waktu'), 'Asia/Jakarta', ['required', 'timezone:all'], options: fn (): array => array_combine(DateTimeZone::listIdentifiers(), DateTimeZone::listIdentifiers())),
+
+            new SettingDefinition(
+                'security.mfa_required_roles', SettingType::MultiSelect, SettingGroup::Security, __('Peran yang wajib memakai 2FA'),
+                ['super_admin', 'division_head', 'procurement_manager', 'finance', 'legal', 'management'],
+                ['array'],
+                __('Pengguna dengan peran ini harus mengaktifkan 2FA sebelum dapat memakai aplikasi.'),
+                fn (): array => Role::query()->orderBy('label')->pluck('label', 'name')->all(),
+            ),
+            new SettingDefinition('security.vendor_mfa_required', SettingType::Boolean, SettingGroup::Security, __('Wajibkan 2FA untuk vendor'), false, ['boolean']),
+            new SettingDefinition('security.login_max_attempts', SettingType::Integer, SettingGroup::Security, __('Batas percobaan login'), 5, ['required', 'integer', 'between:3,20']),
+            new SettingDefinition('security.login_lockout_minutes', SettingType::Integer, SettingGroup::Security, __('Lama penguncian (menit)'), 15, ['required', 'integer', 'between:1,1440']),
+
+            new SettingDefinition('files.max_upload_mb', SettingType::Integer, SettingGroup::Files, __('Ukuran maksimal unggahan (MB)'), 10, ['required', 'integer', 'between:1,20'], __('Batas server saat ini 20 MB.')),
+
+            new SettingDefinition('mail.host', SettingType::String, SettingGroup::Mail, __('Server SMTP'), null, ['nullable', 'string', 'max:255'], __('Kosongkan untuk memakai konfigurasi server (.env).')),
+            new SettingDefinition('mail.port', SettingType::Integer, SettingGroup::Mail, __('Port'), 587, ['required', 'integer', 'between:1,65535']),
+            new SettingDefinition('mail.scheme', SettingType::Select, SettingGroup::Mail, __('Keamanan koneksi'), 'smtp', ['required', Rule::in(['smtp', 'smtps'])], options: fn (): array => ['smtp' => 'STARTTLS', 'smtps' => 'SSL/TLS']),
+            new SettingDefinition('mail.username', SettingType::String, SettingGroup::Mail, __('Nama pengguna'), null, ['nullable', 'string', 'max:255']),
+            new SettingDefinition('mail.password', SettingType::Secret, SettingGroup::Mail, __('Kata sandi'), null, ['nullable', 'string', 'max:255'], __('Kosongkan bila tidak diubah.')),
+            new SettingDefinition('mail.from_address', SettingType::String, SettingGroup::Mail, __('Alamat pengirim'), null, ['nullable', 'email']),
+        );
+    }
+
+    /** Modul dan Extensions klien dapat menambah definisi sendiri. */
+    public function register(SettingDefinition ...$definitions): void
+    {
+        foreach ($definitions as $definition) {
+            $this->definitions[$definition->key] = $definition;
+        }
+    }
+
+    public function get(string $key): SettingDefinition
+    {
+        return $this->definitions[$key] ?? throw new InvalidArgumentException("Pengaturan tidak dikenal: {$key}");
+    }
+
+    /** @return array<string, SettingDefinition> */
+    public function all(): array
+    {
+        return $this->definitions;
+    }
+
+    /** @return array<string, SettingDefinition> */
+    public function inGroup(SettingGroup $group): array
+    {
+        return array_filter($this->definitions, fn (SettingDefinition $definition): bool => $definition->group === $group);
+    }
+}
