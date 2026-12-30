@@ -1,0 +1,42 @@
+<?php
+
+use App\Support\Actions\Action;
+use App\Support\Policies\InternalPolicy;
+
+arch('tidak ada fungsi debug')->expect(['dd', 'dump', 'ray', 'var_dump', 'eval'])->not->toBeUsed();
+arch('enum domain')->expect('App\Domain')->enums()->toBeStringBackedEnums();
+arch('action mewarisi dasar yang sama')->expect('App\Domain\Administration\Actions')->toExtend(Action::class);
+arch('kode inti tidak bergantung pada kode klien')->expect('App\Extensions')->not->toBeUsedIn(['App\Domain', 'App\Support', 'App\Filament', 'App\Http']);
+arch('domain tidak bergantung pada layar')->expect('App\Filament')->not->toBeUsedIn(['App\Domain', 'App\Support']);
+arch('policy internal menolak secara bawaan')->expect('App\Domain\Administration\Policies')->toExtend(InternalPolicy::class);
+
+function sourceFiles(string $directory): array
+{
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2).'/'.$directory, FilesystemIterator::SKIP_DOTS));
+
+    return array_filter(array_map(strval(...), iterator_to_array($files, false)), fn (string $file): bool => str_ends_with($file, '.php'));
+}
+
+it('tidak memakai float untuk uang, kuantitas, atau kolom database', function () {
+    $violations = [];
+
+    foreach ([...sourceFiles('app'), ...sourceFiles('database')] as $file) {
+        foreach (token_get_all((string) file_get_contents($file)) as $token) {
+            $isFloat = is_array($token) && ($token[0] === T_DOUBLE_CAST
+                || ($token[0] === T_STRING && in_array(strtolower($token[1]), ['float', 'floatval', 'double', 'doubleval'], true)));
+
+            if ($isFloat) {
+                $violations[] = "{$file}:{$token[2]}";
+            }
+        }
+    }
+
+    expect($violations)->toBe([]);
+});
+
+it('tidak menulis langsung ke database dari layar', function () {
+    foreach (sourceFiles('app/Filament') as $file) {
+        expect(preg_match('/(->|::)(save|create|update|forceFill|insert|updateOrCreate|syncRoles|syncPermissions)\(/', (string) file_get_contents($file)))
+            ->toBe(0, "Penulisan langsung di {$file}. Gunakan Action.");
+    }
+});
