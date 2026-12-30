@@ -3,6 +3,7 @@
 namespace App\Domain\Sourcing\Models;
 
 use App\Domain\Evaluation\Models\EvaluationResult;
+use App\Domain\Sourcing\Enums\ParticipantStatus;
 use App\Domain\Vendor\Models\BelongsToVendor;
 use App\Domain\Vendor\Models\Vendor;
 use App\Support\Audit\Auditable;
@@ -15,7 +16,10 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $package_id
  * @property int $vendor_id
+ * @property ParticipantStatus $status
  * @property Carbon|null $invited_at
+ * @property Carbon|null $registered_at
+ * @property int|null $registered_by
  */
 class SourcingParticipant extends Model implements BelongsToVendor
 {
@@ -23,11 +27,11 @@ class SourcingParticipant extends Model implements BelongsToVendor
 
     protected $fillable = ['vendor_id'];
 
-    protected $attributes = ['invited_at' => null];
+    protected $attributes = ['status' => 'invited', 'invited_at' => null, 'registered_at' => null, 'registered_by' => null];
 
     protected function casts(): array
     {
-        return ['invited_at' => 'datetime'];
+        return ['status' => ParticipantStatus::class, 'invited_at' => 'datetime', 'registered_at' => 'datetime'];
     }
 
     /** @return BelongsTo<SourcingPackage, $this> */
@@ -61,6 +65,6 @@ class SourcingParticipant extends Model implements BelongsToVendor
 
     protected function auditedAttributes(): array
     {
-        return ['package_id', 'vendor_id'];
+        return ['package_id', 'vendor_id', 'status'];
     }
 }

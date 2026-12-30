@@ -28,11 +28,11 @@ class PackageChildPolicy extends InternalPolicy
 
     public function view(Authenticatable $actor, ?Model $record = null): bool
     {
-        if ($actor instanceof VendorUser) {
-            return $actor->is_active && $record instanceof BelongsToVendor && $record->ownerVendorId() === $actor->vendor_id;
-        }
-
         $package = $record?->getRelationValue('package');
+
+        if ($actor instanceof VendorUser && ! ($actor->is_active && $record instanceof BelongsToVendor && $record->ownerVendorId() === $actor->vendor_id)) {
+            return false;
+        }
 
         return $package instanceof Model && Gate::forUser($actor)->allows('view', $package);
     }

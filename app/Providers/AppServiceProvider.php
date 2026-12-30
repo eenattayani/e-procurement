@@ -55,15 +55,25 @@ use App\Domain\Requisition\Policies\PurchaseRequisitionPolicy;
 use App\Domain\Requisition\Policies\RequisitionChildPolicy;
 use App\Domain\Sourcing\Models\Bid;
 use App\Domain\Sourcing\Models\BidClarification;
+use App\Domain\Sourcing\Models\BidEnvelope;
 use App\Domain\Sourcing\Models\DeadlineExtension;
 use App\Domain\Sourcing\Models\SourcingItem;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Sourcing\Models\SourcingParticipant;
 use App\Domain\Sourcing\Models\SourcingQuestion;
 use App\Domain\Sourcing\Models\SourcingRound;
+use App\Domain\Sourcing\Policies\BidEnvelopePolicy;
 use App\Domain\Sourcing\Policies\BidPolicy;
 use App\Domain\Sourcing\Policies\PackageChildPolicy;
 use App\Domain\Sourcing\Policies\SourcingPackagePolicy;
+use App\Domain\Tendering\Models\AanwijzingRecord;
+use App\Domain\Tendering\Models\BidOpening;
+use App\Domain\Tendering\Models\Guarantee;
+use App\Domain\Tendering\Models\TenderAddendum;
+use App\Domain\Tendering\Models\TenderDetail;
+use App\Domain\Tendering\Models\TenderObjection;
+use App\Domain\Tendering\Models\TenderSchedule;
+use App\Domain\Tendering\Policies\TenderDocumentPolicy;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorBankAccount;
 use App\Domain\Vendor\Models\VendorBlacklist;
@@ -163,6 +173,15 @@ class AppServiceProvider extends ServiceProvider
             'sourcing_participant' => SourcingParticipant::class,
             'sourcing_question' => SourcingQuestion::class,
             'bid' => Bid::class,
+            'bid_envelope' => BidEnvelope::class,
+            'bid_opening' => BidOpening::class,
+            'tender_detail' => TenderDetail::class,
+            'tender_schedule' => TenderSchedule::class,
+            'tender_addendum' => TenderAddendum::class,
+            'aanwijzing_record' => AanwijzingRecord::class,
+            'tender_objection' => TenderObjection::class,
+            'guarantee' => Guarantee::class,
+            'award' => Award::class,
             'bid_clarification' => BidClarification::class,
             'committee_member' => CommitteeMember::class,
             'evaluation_criterion' => EvaluationCriterion::class,
@@ -238,6 +257,14 @@ class AppServiceProvider extends ServiceProvider
             ProcurementMethodChange::class => RequisitionChildPolicy::class,
             SourcingPackage::class => SourcingPackagePolicy::class,
             Bid::class => BidPolicy::class,
+            BidEnvelope::class => BidEnvelopePolicy::class,
+            BidOpening::class => PackageChildPolicy::class,
+            TenderDetail::class => PackageChildPolicy::class,
+            TenderSchedule::class => PackageChildPolicy::class,
+            TenderObjection::class => PackageChildPolicy::class,
+            Guarantee::class => PackageChildPolicy::class,
+            TenderAddendum::class => TenderDocumentPolicy::class,
+            AanwijzingRecord::class => TenderDocumentPolicy::class,
             SourcingItem::class => PackageChildPolicy::class,
             SourcingParticipant::class => PackageChildPolicy::class,
             SourcingQuestion::class => PackageChildPolicy::class,

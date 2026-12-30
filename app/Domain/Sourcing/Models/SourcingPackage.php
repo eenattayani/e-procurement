@@ -22,9 +22,22 @@ use App\Domain\Evaluation\Models\EvaluationResult;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Sourcing\Enums\SourcingStatus;
 use App\Domain\Sourcing\Enums\SourcingType;
+use App\Domain\Tendering\Enums\EnvelopeMode;
+use App\Domain\Tendering\Enums\ScheduleStage;
+use App\Domain\Tendering\Enums\TenderAccess;
+use App\Domain\Tendering\Models\AanwijzingRecord;
+use App\Domain\Tendering\Models\BidOpening;
+use App\Domain\Tendering\Models\Guarantee;
+use App\Domain\Tendering\Models\TenderAddendum;
+use App\Domain\Tendering\Models\TenderDetail;
+use App\Domain\Tendering\Models\TenderObjection;
+use App\Domain\Tendering\Models\TenderSchedule;
+use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\VendorUser;
 use App\Support\Audit\Auditable;
 use App\Support\Files\PrivateFile;
+use App\Support\Modules\Module;
+use App\Support\Modules\Modules;
 use App\Support\Money\Money;
 use App\Support\Money\Quantity;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,6 +48,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 
 /**
@@ -43,6 +57,8 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string|null $number
  * @property SourcingType $type
+ * @property TenderAccess $access
+ * @property EnvelopeMode $envelope_mode
  * @property string $title
  * @property string|null $description
  * @property Carbon|null $submission_deadline
@@ -54,6 +70,7 @@ use Illuminate\Support\Carbon;
  * @property SourcingStatus $status
  * @property string|null $close_reason
  * @property Carbon|null $published_at
+ * @property Carbon|null $technical_locked_at Khusus dua sampul
  * @property Carbon|null $evaluation_locked_at
  * @property int|null $parent_package_id
  * @property int $created_by
@@ -66,14 +83,14 @@ class SourcingPackage extends Model implements Approvable
     protected $fillable = ['title', 'description', 'submission_deadline', 'evaluation_method', 'technical_weight', 'price_weight', 'technical_minimum', 'award_mode'];
 
     protected $attributes = [
-        'number' => null, 'type' => 'rfq', 'description' => null, 'submission_deadline' => null, 'close_reason' => null,
-        'published_at' => null, 'evaluation_locked_at' => null, 'parent_package_id' => null, 'lock_version' => 0,
+        'number' => null, 'type' => 'rfq', 'access' => 'limited', 'envelope_mode' => 'single', 'description' => null, 'submission_deadline' => null, 'close_reason' => null,
+        'published_at' => null, 'technical_locked_at' => null, 'evaluation_locked_at' => null, 'parent_package_id' => null, 'lock_version' => 0,
     ];
 
     protected function casts(): array
     {
         return [
-            'type' => SourcingType::class, 'submission_deadline' => 'datetime', 'evaluation_method' => EvaluationMethod::class,
+            'type' => SourcingType::class, 'access' => TenderAccess::class, 'envelope_mode' => EnvelopeMode::class, 'technical_locked_at' => 'datetime', 'submission_deadline' => 'datetime', 'evaluation_method' => EvaluationMethod::class,
             'technical_weight' => 'decimal:4', 'price_weight' => 'decimal:4', 'technical_minimum' => 'decimal:4', 'award_mode' => AwardMode::class,
             'status' => SourcingStatus::class, 'published_at' => 'datetime', 'evaluation_locked_at' => 'datetime', 'lock_version' => 'integer',
         ];
@@ -175,6 +192,69 @@ class SourcingPackage extends Model implements Approvable
         return PurchaseRequisition::query()->whereHas('items', fn (Builder $items) => $items->whereIn('id', $this->sources()->select('pr_item_id')));
     }
 
+    /** @return HasOne<TenderDetail, $this> */
+    public function tender(): HasOne
+    {
+        return $this->hasOne(TenderDetail::class, 'package_id');
+    }
+
+    /** @return HasMany<TenderSchedule, $this> */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(TenderSchedule::class, 'package_id')->orderBy('scheduled_at');
+    }
+
+    /** @return HasMany<TenderAddendum, $this> */
+    public function addenda(): HasMany
+    {
+        return $this->hasMany(TenderAddendum::class, 'package_id')->orderBy('number');
+    }
+
+    /** @return HasOne<AanwijzingRecord, $this> */
+    public function aanwijzing(): HasOne
+    {
+        return $this->hasOne(AanwijzingRecord::class, 'package_id');
+    }
+
+    /** @return HasMany<BidOpening, $this> */
+    public function openings(): HasMany
+    {
+        return $this->hasMany(BidOpening::class, 'package_id')->orderBy('id');
+    }
+
+    /** @return HasMany<TenderObjection, $this> */
+    public function objections(): HasMany
+    {
+        return $this->hasMany(TenderObjection::class, 'package_id')->orderBy('id');
+    }
+
+    /** @return HasMany<Guarantee, $this> */
+    public function guarantees(): HasMany
+    {
+        return $this->hasMany(Guarantee::class, 'package_id');
+    }
+
+    public function isTender(): bool
+    {
+        return $this->type === SourcingType::Tender;
+    }
+
+    public function isTwoEnvelope(): bool
+    {
+        return $this->envelope_mode === EnvelopeMode::Two;
+    }
+
+    /** Nilai dan anggota panitia tidak dapat diubah lagi. */
+    public function isScoringLocked(): bool
+    {
+        return $this->technical_locked_at !== null || $this->evaluation_locked_at !== null;
+    }
+
+    public function scheduledAt(ScheduleStage $stage): ?Carbon
+    {
+        return $this->schedules()->where('stage', $stage)->first()?->scheduled_at;
+    }
+
     /**
      * Petugas dengan izin lihat, atau evaluator yang ditugaskan.
      *
@@ -188,13 +268,22 @@ class SourcingPackage extends Model implements Approvable
     }
 
     /**
-     * Paket yang mengundang vendor akun ini. Draft tidak pernah terlihat.
+     * Paket yang mengundang vendor akun ini, dan tender terbuka di bidang usahanya. Draft tidak pernah terlihat.
      *
      * @param  Builder<self>  $query
      */
     public function scopeForVendor(Builder $query, VendorUser $account): void
     {
-        $query->whereNotNull('published_at')->whereHas('participants', fn (Builder $participants) => $participants->where('vendor_id', $account->vendor_id));
+        $served = fn (QueryBuilder $categories) => $categories->select('category_id')->from('category_vendor')->where('vendor_id', $account->vendor_id);
+
+        $query->whereNotNull('published_at')
+            ->unless(app(Modules::class)->isEnabled(Module::Tendering), fn (Builder $packages) => $packages->where('type', SourcingType::Rfq))
+            ->where(fn (Builder $visible) => $visible
+                ->whereHas('participants', fn (Builder $participants) => $participants->where('vendor_id', $account->vendor_id))
+                ->orWhere(fn (Builder $open) => $open->where('access', TenderAccess::Open)
+                    ->whereExists(fn (QueryBuilder $vendor) => $vendor->from('vendors')->where(['id' => $account->vendor_id, 'status' => VendorStatus::Active]))
+                    // Vendor yang terdaftar di kategori induk juga melayani kategori turunannya.
+                    ->whereHas('items.category', fn (Builder $category) => $category->where(fn (Builder $accepted) => $accepted->whereIn('id', $served)->orWhereIn('parent_id', $served)))));
     }
 
     /** Batas waktu server menjadi acuan, bukan status yang diperbarui jadwal (PRD 4.6). */
@@ -207,8 +296,10 @@ class SourcingPackage extends Model implements Approvable
     public function vendorStatus(): SourcingStatus
     {
         return match ($this->status) {
-            SourcingStatus::Published => $this->acceptsBids() ? SourcingStatus::Published : SourcingStatus::Closed,
+            SourcingStatus::Published => $this->acceptsBids() ? SourcingStatus::Published : $this->type->closedStatus(),
             SourcingStatus::AwardApproval => SourcingStatus::Evaluation,
+            // Pemenang tender baru diketahui peserta setelah diumumkan.
+            SourcingStatus::Awarded => $this->isTender() ? SourcingStatus::Evaluation : SourcingStatus::Awarded,
             default => $this->status,
         };
     }
@@ -292,6 +383,6 @@ class SourcingPackage extends Model implements Approvable
 
     protected function auditedAttributes(): array
     {
-        return [...$this->fillable, 'number', 'type', 'status', 'parent_package_id'];
+        return [...$this->fillable, 'number', 'type', 'access', 'envelope_mode', 'status', 'parent_package_id'];
     }
 }

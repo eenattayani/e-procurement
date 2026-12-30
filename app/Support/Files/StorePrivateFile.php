@@ -56,6 +56,29 @@ class StorePrivateFile extends Action
         });
     }
 
+    /** Menyimpan PDF yang dibuat sistem, misalnya berita acara. */
+    public function generated(Model $actor, string $contents, string $name, string $collection, Model $owner): PrivateFile
+    {
+        return $this->transact($actor, function () use ($actor, $contents, $name, $collection, $owner): PrivateFile {
+            $uuid = (string) Str::uuid();
+            $path = $collection.'/'.now()->format('Y/m')."/{$uuid}.".FileType::Pdf->value;
+
+            if (! Storage::disk('private')->put($path, $contents)) {
+                throw new RuntimeException('Berkas gagal disimpan.');
+            }
+
+            DB::afterRollBack(fn () => Storage::disk('private')->delete($path));
+            $record = new PrivateFile([
+                'uuid' => $uuid, 'disk' => 'private', 'path' => $path, 'original_name' => $name, 'mime' => FileType::Pdf->mime(), 'size' => strlen($contents), 'sha256' => hash('sha256', $contents), 'collection' => $collection,
+            ]);
+            $record->owner()->associate($owner);
+            $record->uploader()->associate($actor);
+            $record->save();
+
+            return $record;
+        });
+    }
+
     /**
      * Pemeriksaan yang sama tanpa menyimpan, untuk berkas yang harus dienkripsi lebih dulu.
      *

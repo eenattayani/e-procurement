@@ -31,11 +31,11 @@ class BidPolicy extends InternalPolicy
         }
 
         if ($actor instanceof VendorUser) {
-            return $actor->is_active && $record->ownerVendorId() === $actor->vendor_id;
+            return $actor->is_active && $record->ownerVendorId() === $actor->vendor_id && Gate::forUser($actor)->allows('view', $record->round()->firstOrFail()->package()->firstOrFail());
         }
 
         $package = $record->round()->firstOrFail()->package()->firstOrFail();
 
-        return $record->envelope()->whereNotNull('opened_at')->exists() && Gate::forUser($actor)->allows('view', $package);
+        return $record->envelopes()->whereNotNull('opened_at')->exists() && Gate::forUser($actor)->allows('view', $package);
     }
 }

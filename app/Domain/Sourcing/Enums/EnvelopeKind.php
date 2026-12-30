@@ -2,16 +2,25 @@
 
 namespace App\Domain\Sourcing\Enums;
 
-/** RFQ memakai satu sampul. Dua sampul ditambahkan bersama modul E-Tendering. */
+/** Satu sampul memuat semuanya. Pada dua sampul, sampul teknis tidak memuat harga. */
 enum EnvelopeKind: string
 {
     case Single = 'single';
+    case Technical = 'technical';
+    case Price = 'price';
 
     public function label(): string
     {
         return match ($this) {
             self::Single => __('Satu sampul'),
+            self::Technical => __('Sampul teknis'),
+            self::Price => __('Sampul harga'),
         };
+    }
+
+    public function hasPrices(): bool
+    {
+        return $this !== self::Technical;
     }
 
     /** @return array<string, string> */

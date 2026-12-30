@@ -3,10 +3,13 @@
 namespace App\Domain\Sourcing\Models;
 
 use App\Domain\Sourcing\Enums\EnvelopeKind;
+use App\Domain\Vendor\Models\BelongsToVendor;
+use App\Support\Files\PrivateFile;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,7 +25,7 @@ use Illuminate\Support\Carbon;
  * @property CarbonImmutable|null $valid_until
  * @property string|null $note
  */
-class BidEnvelope extends Model
+class BidEnvelope extends Model implements BelongsToVendor
 {
     protected $guarded = ['*'];
 
@@ -45,5 +48,16 @@ class BidEnvelope extends Model
     public function prices(): HasMany
     {
         return $this->hasMany(BidItemPrice::class, 'envelope_id');
+    }
+
+    /** @return MorphMany<PrivateFile, $this> Milik sampulnya, sehingga berkas harga tidak ikut terbuka bersama berkas teknis */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(PrivateFile::class, 'owner');
+    }
+
+    public function ownerVendorId(): int
+    {
+        return $this->bid()->firstOrFail()->ownerVendorId();
     }
 }

@@ -9,6 +9,7 @@ enum AwardStatus: string implements Badgeable
     case Proposed = 'proposed';
     case Approved = 'approved';
     case Rejected = 'rejected';
+    case Revoked = 'revoked';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum AwardStatus: string implements Badgeable
             self::Proposed => __('Diusulkan'),
             self::Approved => __('Disetujui'),
             self::Rejected => __('Tidak disetujui'),
+            self::Revoked => __('Dicabut karena sanggahan'),
         };
     }
 
@@ -24,7 +26,7 @@ enum AwardStatus: string implements Badgeable
         return match ($this) {
             self::Proposed => 'warning',
             self::Approved => 'success',
-            self::Rejected => 'danger',
+            self::Rejected, self::Revoked => 'danger',
         };
     }
 

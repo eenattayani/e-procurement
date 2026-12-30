@@ -35,6 +35,17 @@ enum TemplateCode: string
     case ClarificationRequested = 'clarification_requested';
     case ClarificationAnswered = 'clarification_answered';
     case NegotiationInvited = 'negotiation_invited';
+    case TenderInvited = 'tender_invited';
+    case TenderPublished = 'tender_published';
+    case TenderAanwijzing = 'tender_aanwijzing';
+    case TenderAddendum = 'tender_addendum';
+    case TenderOpeningRequested = 'tender_opening_requested';
+    case TenderAnnounced = 'tender_announced';
+    case TenderObjectionSubmitted = 'tender_objection_submitted';
+    case TenderObjectionAnswered = 'tender_objection_answered';
+    case TenderReevaluated = 'tender_reevaluated';
+    case AanwijzingMinutes = 'aanwijzing_minutes';
+    case OpeningMinutes = 'opening_minutes';
     case OrderSent = 'order_sent';
     case OrderRevising = 'order_revising';
     case OrderCancelled = 'order_cancelled';
@@ -64,17 +75,28 @@ enum TemplateCode: string
             self::ApprovalDecided => __('Hasil persetujuan'),
             self::ApprovalDelegated => __('Delegasi persetujuan diterima'),
             self::RfqInvited => __('Undangan RFQ'),
-            self::EvaluatorAssigned => __('Penugasan evaluator RFQ'),
-            self::RfqExtended => __('Batas waktu RFQ diperpanjang'),
-            self::RfqClosed => __('RFQ siap dibuka'),
-            self::RfqEnded => __('RFQ dihentikan'),
+            self::EvaluatorAssigned => __('Penugasan evaluator'),
+            self::RfqExtended => __('Batas waktu penawaran diperpanjang'),
+            self::RfqClosed => __('Penawaran siap dibuka'),
+            self::RfqEnded => __('RFQ atau tender dihentikan'),
             self::RfqResult => __('Hasil RFQ'),
-            self::RfqQuestionAsked => __('Pertanyaan peserta RFQ'),
-            self::RfqQuestionAnswered => __('Jawaban pertanyaan RFQ'),
+            self::RfqQuestionAsked => __('Pertanyaan peserta'),
+            self::RfqQuestionAnswered => __('Jawaban pertanyaan peserta'),
             self::BidReceived => __('Tanda terima penawaran'),
             self::ClarificationRequested => __('Permintaan klarifikasi penawaran'),
             self::ClarificationAnswered => __('Klarifikasi dijawab'),
             self::NegotiationInvited => __('Undangan negosiasi harga'),
+            self::TenderInvited => __('Undangan tender terbatas'),
+            self::TenderPublished => __('Pengumuman tender terbuka'),
+            self::TenderAanwijzing => __('Berita acara aanwijzing'),
+            self::TenderAddendum => __('Addendum dokumen tender'),
+            self::TenderOpeningRequested => __('Konfirmasi pembukaan diminta'),
+            self::TenderAnnounced => __('Pengumuman pemenang tender'),
+            self::TenderObjectionSubmitted => __('Sanggahan tender masuk'),
+            self::TenderObjectionAnswered => __('Jawaban sanggahan'),
+            self::TenderReevaluated => __('Hasil tender ditinjau ulang'),
+            self::AanwijzingMinutes => __('PDF berita acara aanwijzing'),
+            self::OpeningMinutes => __('PDF berita acara pembukaan'),
             self::OrderSent => __('PO dikirim ke vendor'),
             self::OrderRevising => __('PO sedang direvisi'),
             self::OrderCancelled => __('PO dibatalkan'),
@@ -121,6 +143,17 @@ enum TemplateCode: string
             self::ClarificationRequested => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
             self::ClarificationAnswered => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
             self::NegotiationInvited => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderInvited => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderPublished => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderAanwijzing => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderAddendum => ['vendor' => __('Nama vendor'), 'addendum' => __('Nomor addendum'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderOpeningRequested => ['tahap' => __('Sampul yang dibuka'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderAnnounced => ['vendor' => __('Nama vendor'), 'pemenang' => __('Nama pemenang'), 'hasil' => __('Hasil untuk vendor ini'), 'sanggah' => __('Akhir masa sanggah'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderObjectionSubmitted => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderObjectionAnswered => ['vendor' => __('Nama vendor'), 'hasil' => __('Hasil untuk vendor ini'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::TenderReevaluated => ['vendor' => __('Nama vendor'), 'paket' => __('Nomor paket'), 'judul' => __('Judul paket'), 'batas' => __('Batas waktu')],
+            self::AanwijzingMinutes => ['nomor' => __('Nomor tender'), 'judul' => __('Judul tender')],
+            self::OpeningMinutes => ['nomor' => __('Nomor tender'), 'judul' => __('Judul tender')],
             self::OrderSent => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'versi' => __('Versi PO'), 'total' => __('Total termasuk pajak'), 'kirim' => __('Jadwal kirim')],
             self::OrderRevising => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'alasan' => __('Alasan revisi')],
             self::OrderCancelled => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'alasan' => __('Alasan pembatalan')],
@@ -163,6 +196,17 @@ enum TemplateCode: string
             self::ClarificationRequested => 'Klarifikasi diperlukan untuk {{ paket }}',
             self::ClarificationAnswered => '{{ vendor }} menjawab klarifikasi {{ paket }}',
             self::NegotiationInvited => 'Negosiasi harga {{ paket }}',
+            self::TenderInvited => 'Undangan tender {{ paket }}',
+            self::TenderPublished => 'Tender terbuka {{ paket }}',
+            self::TenderAanwijzing => 'Berita acara aanwijzing {{ paket }}',
+            self::TenderAddendum => 'Addendum {{ addendum }} {{ paket }}',
+            self::TenderOpeningRequested => 'Pembukaan {{ paket }} menunggu konfirmasi Anda',
+            self::TenderAnnounced => 'Pengumuman pemenang {{ paket }}',
+            self::TenderObjectionSubmitted => 'Sanggahan untuk {{ paket }}',
+            self::TenderObjectionAnswered => 'Jawaban sanggahan {{ paket }}: {{ hasil }}',
+            self::TenderReevaluated => 'Hasil {{ paket }} ditinjau ulang',
+            self::AanwijzingMinutes => 'BERITA ACARA AANWIJZING',
+            self::OpeningMinutes => 'BERITA ACARA PEMBUKAAN PENAWARAN',
             self::OrderSent => 'Purchase Order {{ nomor }}',
             self::OrderRevising => '{{ nomor }} sedang direvisi',
             self::OrderCancelled => '{{ nomor }} dibatalkan',
@@ -196,7 +240,7 @@ enum TemplateCode: string
             self::RfqInvited => "Halo {{ nama }},\n\n{{ vendor }} diundang mengirim penawaran untuk {{ judul }} ({{ paket }}).\n\nBatas waktu: {{ batas }}\n\nSetiap akun vendor dapat melihat rincian, mengajukan pertanyaan, dan mengirim penawaran di portal. Penawaran tersegel sampai batas waktu.",
             self::EvaluatorAssigned => "Halo {{ nama }},\n\nAnda menjadi evaluator untuk {{ judul }} ({{ paket }}). Nyatakan ada atau tidaknya konflik kepentingan sebelum menilai.\n\nPenilaian dimulai setelah penawaran dibuka, paling cepat {{ batas }}.",
             self::RfqExtended => "Halo {{ nama }},\n\nBatas waktu penawaran {{ judul }} ({{ paket }}) menjadi {{ batas }}.\n\nAlasan: {{ alasan }}\n\nPenawaran yang sudah dikirim tetap berlaku dan masih dapat diganti sebelum batas waktu baru.",
-            self::RfqClosed => "Halo {{ nama }},\n\nBatas waktu {{ judul }} ({{ paket }}) sudah lewat. Penawaran yang masuk: {{ jumlah }}.\n\nBuka penawaran untuk memulai evaluasi, atau nyatakan RFQ gagal bila penawarannya tidak cukup.",
+            self::RfqClosed => "Halo {{ nama }},\n\nBatas waktu {{ judul }} ({{ paket }}) sudah lewat. Penawaran yang masuk: {{ jumlah }}.\n\nBuka penawaran untuk memulai evaluasi, atau nyatakan paket ini gagal bila penawarannya tidak cukup.",
             self::RfqEnded => "Halo {{ nama }},\n\nPengadaan {{ judul }} ({{ paket }}) dihentikan dengan status {{ hasil }}. Tidak ada tindak lanjut yang diperlukan dari {{ vendor }}. Bila pengadaan diulang, undangan baru akan dikirim.",
             self::RfqResult => "Halo {{ nama }},\n\nHasil penawaran {{ vendor }} untuk {{ judul }} ({{ paket }}): {{ hasil }}.\n\nTerima kasih atas partisipasi Anda.",
             self::RfqQuestionAsked => "Halo {{ nama }},\n\nAda pertanyaan peserta untuk {{ judul }} ({{ paket }}). Jawaban Anda akan terlihat oleh semua peserta tanpa nama penanya.",
@@ -205,6 +249,17 @@ enum TemplateCode: string
             self::ClarificationRequested => "Halo {{ nama }},\n\nTim pengadaan meminta klarifikasi atas penawaran {{ vendor }} untuk {{ judul }} ({{ paket }}). Jawab lewat portal vendor. Klarifikasi tidak mengubah harga.",
             self::ClarificationAnswered => "Halo {{ nama }},\n\n{{ vendor }} sudah menjawab klarifikasi untuk {{ judul }} ({{ paket }}).",
             self::NegotiationInvited => "Halo {{ nama }},\n\n{{ vendor }} diundang mengirim harga akhir untuk {{ judul }} ({{ paket }}).\n\nBatas waktu: {{ batas }}\n\nHarga baru tidak boleh lebih tinggi dari penawaran sebelumnya. Bila tidak dikirim, penawaran terakhir tetap berlaku.",
+            self::TenderInvited => "Halo {{ nama }},\n\n{{ vendor }} diundang mengikuti tender {{ judul }} ({{ paket }}).\n\nBatas penawaran: {{ batas }}\n\nDaftar lebih dulu di portal vendor sebelum batas pendaftaran, lalu baca jadwal dan dokumennya.",
+            self::TenderPublished => "Halo {{ nama }},\n\nTender {{ judul }} ({{ paket }}) dibuka untuk vendor di bidang usaha {{ vendor }}.\n\nBatas penawaran: {{ batas }}\n\nUntuk mengikutinya, daftar di portal vendor sebelum batas pendaftaran.",
+            self::TenderAanwijzing => "Halo {{ nama }},\n\nBerita acara aanwijzing {{ judul }} ({{ paket }}) sudah tersedia di portal vendor. Isinya berlaku bagi semua peserta, termasuk yang tidak hadir.",
+            self::TenderAddendum => "Halo {{ nama }},\n\nAddendum nomor {{ addendum }} untuk {{ judul }} ({{ paket }}) sudah diterbitkan. Baca di portal vendor dan sesuaikan penawaran {{ vendor }} bila perlu.\n\nBatas penawaran: {{ batas }}",
+            self::TenderOpeningRequested => "Halo {{ nama }},\n\n{{ tahap }} tender {{ judul }} ({{ paket }}) siap dibuka. Pembukaan memerlukan konfirmasi dua anggota panitia yang berbeda.",
+            self::TenderAnnounced => "Halo {{ nama }},\n\nPemenang tender {{ judul }} ({{ paket }}): {{ pemenang }}.\n\nHasil untuk {{ vendor }}: {{ hasil }}\nMasa sanggah: {{ sanggah }}\n\nNilai Anda dapat dilihat di portal vendor.",
+            self::TenderObjectionSubmitted => "Halo {{ nama }},\n\n{{ vendor }} mengajukan sanggahan atas hasil {{ judul }} ({{ paket }}). Tender tidak dapat diselesaikan sebelum sanggahan ini dijawab.",
+            self::TenderObjectionAnswered => "Halo {{ nama }},\n\nSanggahan {{ vendor }} atas {{ judul }} ({{ paket }}) sudah dijawab dengan hasil: {{ hasil }}. Baca penjelasannya di portal vendor.",
+            self::TenderReevaluated => "Halo {{ nama }},\n\nPengumuman pemenang {{ judul }} ({{ paket }}) dicabut karena ada sanggahan yang diterima. Panitia meninjau ulang hasilnya, dan pengumuman baru akan dikirim ke {{ vendor }}.",
+            self::AanwijzingMinutes => 'Berita acara ini menjadi bagian dari dokumen tender {{ nomor }} dan berlaku bagi semua peserta.',
+            self::OpeningMinutes => 'Berita acara ini dibuat otomatis setelah dua anggota panitia mengonfirmasi pembukaan tender {{ nomor }}.',
             self::OrderSent => "Halo {{ nama }},\n\n{{ nama_perusahaan }} mengirim Purchase Order {{ nomor }} versi {{ versi }} kepada {{ vendor }}.\n\nTotal: {{ total }}\nJadwal kirim: {{ kirim }}\n\nDokumennya terlampir. Konfirmasi penerimaan PO lewat portal vendor.",
             self::OrderRevising => "Halo {{ nama }},\n\nPurchase Order {{ nomor }} untuk {{ vendor }} sedang direvisi.\n\nAlasan: {{ alasan }}\n\nTunggu versi baru sebelum melanjutkan pengiriman. Kami akan mengirimkannya setelah disetujui.",
             self::OrderCancelled => "Halo {{ nama }},\n\nPurchase Order {{ nomor }} untuk {{ vendor }} dibatalkan. Jangan melanjutkan pengiriman.\n\nAlasan: {{ alasan }}",
@@ -216,7 +271,7 @@ enum TemplateCode: string
     /** Template PDF mengatur judul dan teks penutup dokumen. Isi tabelnya selalu berasal dari data. */
     public function channel(): string
     {
-        return $this === self::OrderDocument ? 'pdf' : 'email';
+        return in_array($this, [self::OrderDocument, self::AanwijzingMinutes, self::OpeningMinutes], true) ? 'pdf' : 'email';
     }
 
     /** Pesan yang memuat tautan rahasia hanya dikirim lewat email. */
