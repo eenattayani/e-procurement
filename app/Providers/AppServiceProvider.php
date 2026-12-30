@@ -12,6 +12,16 @@ use App\Domain\Administration\Policies\ConfigurationPolicy;
 use App\Domain\Administration\Policies\DivisionPolicy;
 use App\Domain\Administration\Policies\RolePolicy;
 use App\Domain\Administration\Policies\UserPolicy;
+use App\Domain\Approval\Models\ApprovalDelegation;
+use App\Domain\Approval\Models\ApprovalRequest;
+use App\Domain\Approval\Models\ApprovalRule;
+use App\Domain\Approval\Policies\ApprovalDelegationPolicy;
+use App\Domain\Approval\Policies\ApprovalRequestPolicy;
+use App\Domain\Approval\Policies\ApprovalRulePolicy;
+use App\Domain\Budget\Models\Budget;
+use App\Domain\Budget\Models\BudgetEntry;
+use App\Domain\Budget\Policies\BudgetEntryPolicy;
+use App\Domain\Budget\Policies\BudgetPolicy;
 use App\Domain\Master\Models\Category;
 use App\Domain\Master\Models\Holiday;
 use App\Domain\Master\Models\Item;
@@ -20,6 +30,16 @@ use App\Domain\Master\Models\Tax;
 use App\Domain\Master\Models\Unit;
 use App\Domain\Master\Policies\HolidayPolicy;
 use App\Domain\Master\Policies\MasterDataPolicy;
+use App\Domain\Planning\Models\ImportBatch;
+use App\Domain\Planning\Models\ProcurementPlan;
+use App\Domain\Planning\Models\ProcurementPlanItem;
+use App\Domain\Planning\Policies\PlanChildPolicy;
+use App\Domain\Planning\Policies\ProcurementPlanPolicy;
+use App\Domain\Requisition\Models\ProcurementMethodChange;
+use App\Domain\Requisition\Models\PurchaseRequisition;
+use App\Domain\Requisition\Models\PurchaseRequisitionItem;
+use App\Domain\Requisition\Policies\PurchaseRequisitionPolicy;
+use App\Domain\Requisition\Policies\RequisitionChildPolicy;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorBankAccount;
 use App\Domain\Vendor\Models\VendorBlacklist;
@@ -104,6 +124,16 @@ class AppServiceProvider extends ServiceProvider
             'document_number_format' => DocumentNumberFormat::class,
             'document_template' => DocumentTemplate::class,
             'private_file' => PrivateFile::class,
+            'approval_rule' => ApprovalRule::class,
+            'approval_request' => ApprovalRequest::class,
+            'approval_delegation' => ApprovalDelegation::class,
+            'budget' => Budget::class,
+            'procurement_plan' => ProcurementPlan::class,
+            'procurement_plan_item' => ProcurementPlanItem::class,
+            'import_batch' => ImportBatch::class,
+            'purchase_requisition' => PurchaseRequisition::class,
+            'purchase_requisition_item' => PurchaseRequisitionItem::class,
+            'procurement_method_change' => ProcurementMethodChange::class,
         ]);
 
         $this->registerPolicies();
@@ -159,6 +189,17 @@ class AppServiceProvider extends ServiceProvider
             PaymentTerm::class => MasterDataPolicy::class,
             Holiday::class => HolidayPolicy::class,
             PrivateFile::class => PrivateFilePolicy::class,
+            ApprovalRule::class => ApprovalRulePolicy::class,
+            ApprovalRequest::class => ApprovalRequestPolicy::class,
+            ApprovalDelegation::class => ApprovalDelegationPolicy::class,
+            Budget::class => BudgetPolicy::class,
+            BudgetEntry::class => BudgetEntryPolicy::class,
+            ProcurementPlan::class => ProcurementPlanPolicy::class,
+            ProcurementPlanItem::class => PlanChildPolicy::class,
+            ImportBatch::class => PlanChildPolicy::class,
+            PurchaseRequisition::class => PurchaseRequisitionPolicy::class,
+            PurchaseRequisitionItem::class => RequisitionChildPolicy::class,
+            ProcurementMethodChange::class => RequisitionChildPolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,

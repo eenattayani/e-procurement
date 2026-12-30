@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Schedule;
 // Jadwal milik modul opsional wajib memakai ->whenModuleEnabled(Module::...).
 Schedule::command('auth:clear-resets users')->daily();
 Schedule::command('auth:clear-resets vendor_users')->daily();
-// 00.30 UTC adalah 07.30 WIB.
+// Jam ditulis dalam UTC. 00.30 UTC adalah 07.30 WIB, dan 17.05 UTC adalah 00.05 WIB.
 Schedule::command('vendors:remind-documents')->dailyAt('00:30')->withoutOverlapping();
+Schedule::command('vendors:update-blacklists')->dailyAt('17:05')->withoutOverlapping();
+Schedule::command('approvals:remind')->dailyAt('00:30')->withoutOverlapping();
+Schedule::command('budget:reconcile')->dailyAt('18:00')->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();
