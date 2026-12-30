@@ -57,6 +57,22 @@ final readonly class Money
         return self::of(bcround($this->amount, 0, RoundingMode::HalfAwayFromZero));
     }
 
+    /**
+     * Pajak atas DPP dengan faktor pecahan, dibulatkan sekali langsung ke rupiah.
+     *
+     * @param  string  $rate  Persentase
+     */
+    public function taxed(string $rate, int $numerator = 1, int $denominator = 1): self
+    {
+        if (preg_match('/^\d+(\.\d+)?$/', $rate) !== 1 || ! is_numeric($rate) || $numerator < 1 || $denominator < 1) {
+            throw new InvalidArgumentException("Tarif pajak tidak valid: {$rate} x {$numerator}/{$denominator}");
+        }
+
+        $product = bcmul(bcmul($this->amount, $rate, 12), (string) $numerator, 12);
+
+        return self::of(bcround(bcdiv($product, bcmul((string) $denominator, '100'), 12), 0, RoundingMode::HalfAwayFromZero));
+    }
+
     public function compare(self $other): int
     {
         return bccomp($this->amount, $other->amount, self::SCALE);
