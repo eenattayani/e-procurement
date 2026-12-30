@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Filament\Admin\Resources\Requisitions\Pages;
+
+use App\Domain\Approval\Enums\ApprovalStatus;
+use App\Domain\Approval\Models\ApprovalRequest;
+use App\Domain\Requisition\Actions\CancelRequisition;
+use App\Domain\Requisition\Actions\CopyRequisition;
+use App\Domain\Requisition\Actions\RequestMethodChange;
+use App\Domain\Requisition\Actions\SubmitRequisition;
+use App\Domain\Requisition\Enums\RequisitionStatus;
+use App\Domain\Requisition\Models\PurchaseRequisition;
+use App\Domain\Requisition\ProcurementMethodSelector;
+use App\Filament\Admin\Approvals\DecidesApprovals;
+use App\Filament\Admin\Resources\Requisitions\RequisitionResource;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Gate;
+
+class ViewRequisition extends ViewRecord
+{
+    use DecidesApprovals;
+
+    protected static string $resource = RequisitionResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            ...$this->decisionActions(),
+            Action::make('submit')->label(__('Ajukan'))->authorize('update')->requiresConfirmation()
+                ->modalDescription(__('PR tidak dapat diubah setelah diajukan, kecuali penyetuju meminta revisi.'))
+                ->action(fn (PurchaseRequisition $record) => $this->perform($record, fn () => app(SubmitRequisition::class)->execute(auth()->user(), $record), __('PR diajukan'))),
+            EditAction::make(),
+            Action::make('changeMethod')->label(__('Ganti metode'))->color('gray')->authorize('changeMethod')
+                ->modalDescription(__('Metode baru berlaku setelah disetujui.'))
+                ->schema([
+                    Select::make('method')->label(__('Metode baru'))->required()->options(fn (PurchaseRequisition $record): array => app(ProcurementMethodSelector::class)->options(except: $record->method)),
+                    Textarea::make('reason')->label(__('Alasan'))->required()->maxLength(1000),
+                ])
+                ->action(fn (PurchaseRequisition $record, array $data) => $this->perform($record, fn () => app(RequestMethodChange::class)->execute(auth()->user(), $record, $data), __('Usulan metode dikirim'))),
+            Action::make('copy')->label(__('Salin PR'))->color('gray')->requiresConfirmation()
+                ->visible(fn (): bool => Gate::allows('create', PurchaseRequisition::class))
+                ->modalDescription(__('Isi PR disalin menjadi draft baru milik Anda. Lampiran dan tanggal dibutuhkan tidak ikut.'))
+                ->action(function (PurchaseRequisition $record): void {
+                    $copy = self::runInModal(fn () => app(CopyRequisition::class)->execute(auth()->user(), $record));
+                    Notification::make()->success()->title(__('PR disalin'))->send();
+                    $this->redirect(RequisitionResource::getUrl('edit', ['record' => $copy]));
+                }),
+            Action::make('cancel')->label(__('Batalkan'))->color('danger')->authorize('cancel')
+                ->modalDescription(fn (PurchaseRequisition $record): string => $record->status === RequisitionStatus::Approved ? __('Anggaran yang dicadangkan untuk PR ini akan dilepas.') : __('PR yang dibatalkan tidak dapat diaktifkan kembali.'))
+                ->schema([Textarea::make('reason')->label(__('Alasan'))->required()->maxLength(500)])
+                ->action(fn (PurchaseRequisition $record, array $data) => $this->perform($record, fn () => app(CancelRequisition::class)->execute(auth()->user(), $record, $data['reason']), __('PR dibatalkan'))),
+        ];
+    }
+
+    protected function decidableRequest(): ?ApprovalRequest
+    {
+        /** @var PurchaseRequisition $requisition */
+        $requisition = $this->getRecord();
+
+        return $requisition->approvalRequests()->where('status', ApprovalStatus::Pending)->first();
+    }
+
+    /** @param Closure(): mixed $callback */
+    private function perform(PurchaseRequisition $requisition, Closure $callback, string $message): void
+    {
+        self::runInModal($callback);
+        Notification::make()->success()->title($message)->send();
+        $this->redirect(RequisitionResource::getUrl('view', ['record' => $requisition]));
+    }
+}
