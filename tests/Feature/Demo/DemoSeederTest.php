@@ -1,0 +1,51 @@
+<?php
+
+use App\Domain\Administration\Models\Division;
+use App\Domain\Administration\Models\User;
+use App\Domain\Master\Models\Item;
+use App\Domain\Vendor\Enums\VendorStatus;
+use App\Domain\Vendor\Models\Vendor;
+use App\Domain\Vendor\Models\VendorUser;
+use App\Domain\Vendor\VendorEligibility;
+use App\Domain\Vendor\VendorReadiness;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    Storage::fake('private');
+    config(['demo.password' => 'KataSandi12345']);
+});
+
+it('membuat data peragaan yang konsisten lewat Action', function () {
+    $this->seed(DemoSeeder::class);
+    $vendor = fn (int $number): Vendor => VendorUser::query()->where('email', sprintf('vendor%02d@demo.test', $number))->sole()->vendor;
+
+    expect(Date::hasTestNow())->toBeFalse()
+        ->and(Division::query()->count())->toBe(5)->and(User::query()->count())->toBe(13)
+        ->and(Item::query()->count())->toBe(60)->and(Vendor::query()->count())->toBe(15)
+        ->and(User::query()->get()->every(fn (User $user) => $user->hasAnyRole($user->getRoleNames()->all()) && Hash::check('KataSandi12345', $user->password)))->toBeTrue()
+        ->and(Vendor::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
+            VendorStatus::Registered, VendorStatus::Verification, VendorStatus::Revision, VendorStatus::Active, VendorStatus::Inactive,
+        ]);
+
+    // Vendor dengan dokumen kedaluwarsa tetap aktif tetapi tidak layak diundang.
+    expect(app(VendorEligibility::class)->isEligible($vendor(1)))->toBeTrue()
+        ->and(app(VendorEligibility::class)->reasons($vendor(7)))->toBe(['Dokumen wajib Sertifikat Badan Usaha sudah kedaluwarsa.'])
+        ->and(app(VendorReadiness::class)->missingForActivation($vendor(12)))->toBe([])
+        ->and(app(VendorReadiness::class)->missingForSubmission($vendor(14)))->toBe([]);
+
+    // Dijalankan dua kali pada database yang sama harus ditolak.
+    expect(fn () => $this->seed(DemoSeeder::class))->toThrow(RuntimeException::class, 'sudah berisi');
+});
+
+it('menolak berjalan di production tanpa mode demo', function () {
+    $this->app['env'] = 'production';
+    expect(fn () => app(DemoSeeder::class)->run())->toThrow(RuntimeException::class, 'DEMO_MODE');
+});
+
+it('menolak berjalan tanpa kata sandi yang kuat', function (?string $password) {
+    config(['demo.password' => $password]);
+    expect(fn () => app(DemoSeeder::class)->run())->toThrow(RuntimeException::class, 'DEMO_PASSWORD');
+})->with([null, 'demo']);
