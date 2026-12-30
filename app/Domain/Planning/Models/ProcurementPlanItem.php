@@ -69,6 +69,18 @@ class ProcurementPlanItem extends Model
         return Money::of((string) $this->getAttribute('approved_total'));
     }
 
+    /** @param Builder<self> $query */
+    public function scopeWithOrderedTotal(Builder $query): void
+    {
+        $query->selectSub(app(RequisitionUsage::class)->orderedTotal(), 'ordered_total');
+    }
+
+    /** Hanya untuk baris yang dibaca lewat scope withOrderedTotal. */
+    public function orderedTotal(): Money
+    {
+        return Money::of((string) $this->getAttribute('ordered_total'));
+    }
+
     public function remaining(): Money
     {
         return Money::of($this->estimated_amount)->subtract($this->approvedTotal());

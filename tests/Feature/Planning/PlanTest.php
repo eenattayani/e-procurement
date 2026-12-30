@@ -5,6 +5,7 @@ use App\Domain\Approval\Actions\DecideApproval;
 use App\Domain\Approval\Enums\ApprovalDecision;
 use App\Domain\Budget\Models\Budget;
 use App\Domain\Master\Models\Category;
+use App\Domain\Ordering\Actions\CancelPurchaseOrder;
 use App\Domain\Planning\Actions\AllocatePlanBudgets;
 use App\Domain\Planning\Actions\CancelPlan;
 use App\Domain\Planning\Actions\DeletePlanItem;
@@ -31,6 +32,7 @@ use App\Support\Modules\Module;
 use App\Support\Modules\SetModuleState;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
+use Tests\Market;
 
 use function Pest\Livewire\livewire;
 
@@ -184,6 +186,25 @@ describe('rencana dan realisasi', function () {
 
         $row = $report->monthly($this->office->requester, $plan->fiscal_year)[$month - 1];
         expect([$row['planned']->amount, $row['approved']->amount, $row['unplanned']->amount, $row['difference']->amount])->toBe(['5000000.00', '2000000.00', '500000.00', '2500000.00']);
+    });
+
+    it('menghitung PO yang sudah disetujui saja', function () {
+        $market = new Market;
+        $office = $market->office;
+        $plan = allocatedPlan($office, [['estimated_amount' => '9000000', 'planned_month' => (int) now()->addDays(30)->format('n')]]);
+        $item = $plan->items()->sole();
+        $budget = Budget::query()->findOrFail($item->budget_id);
+        $requisition = $office->approvedLines($budget, [$office->line($budget, '2000000', ['quantity' => '4', 'plan_item_id' => $item->id, 'category_id' => $item->category_id])]);
+        $market->quote($requisition);
+        $order = $market->directOrder($requisition, [['3', '1500000']]);
+        $total = fn () => app(PlanRealization::class)->items($office->requester)->withApprovedTotal()->withOrderedTotal()->findOrFail($item->id)->orderedTotal()->amount;
+        expect($total())->toBe('0.00');
+
+        $market->approvedOrder($order);
+        $months = collect(app(PlanRealization::class)->monthly($office->requester, $requisition->needed_at->year));
+        expect($total())->toBe('4500000.00')->and($months->pluck('ordered.amount')->reject(fn (string $amount) => $amount === '0.00')->values()->all())->toBe(['4500000.00']);
+        app(CancelPurchaseOrder::class)->execute($office->officer, $order->refresh(), 'Batal');
+        expect($total())->toBe('0.00');
     });
 
     it('hanya menampilkan divisi sendiri, dan semua divisi untuk Finance', function () {

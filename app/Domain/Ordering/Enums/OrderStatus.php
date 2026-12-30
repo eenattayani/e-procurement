@@ -62,6 +62,12 @@ enum OrderStatus: string implements Badgeable
         };
     }
 
+    /** @return list<self> PO yang sudah disetujui dan membebani anggaran */
+    public static function committing(): array
+    {
+        return [self::Approved, self::Sent, self::Acknowledged, self::PartiallyReceived, self::Received, self::Closed];
+    }
+
     /** @return list<self> */
     public function allowedTransitions(): array
     {

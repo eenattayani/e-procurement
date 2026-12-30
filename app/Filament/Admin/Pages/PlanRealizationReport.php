@@ -69,7 +69,7 @@ class PlanRealizationReport extends Page implements HasTable
 
     public function getSubheading(): string
     {
-        return __('Realisasi dihitung dari PR yang sudah disetujui. Nilai PR sudah termasuk pajak.');
+        return __('Selisih dihitung dari PR yang sudah disetujui. Nilai PR dan PO sudah termasuk pajak.');
     }
 
     public function content(Schema $schema): Schema
@@ -80,10 +80,10 @@ class PlanRealizationReport extends Page implements HasTable
                 RepeatableEntry::make('monthly')->label(__('Per bulan'))->hiddenLabel()->state(fn (): array => $this->monthly())
                     ->table([
                         TableColumn::make(__('Bulan')), TableColumn::make(__('Rencana')), TableColumn::make(__('PR sesuai rencana')),
-                        TableColumn::make(__('PR di luar rencana')), TableColumn::make(__('Selisih')),
+                        TableColumn::make(__('PR di luar rencana')), TableColumn::make(__('PO disetujui')), TableColumn::make(__('Selisih')),
                     ])
                     ->schema([
-                        TextEntry::make('month')->label(__('Bulan')), TextEntry::make('planned')->label(__('Rencana')), TextEntry::make('approved')->label(__('PR sesuai rencana')), TextEntry::make('unplanned')->label(__('PR di luar rencana')), TextEntry::make('difference')->label(__('Selisih')),
+                        TextEntry::make('month')->label(__('Bulan')), TextEntry::make('planned')->label(__('Rencana')), TextEntry::make('approved')->label(__('PR sesuai rencana')), TextEntry::make('unplanned')->label(__('PR di luar rencana')), TextEntry::make('ordered')->label(__('PO disetujui')), TextEntry::make('difference')->label(__('Selisih')),
                     ]),
             ]),
         ]);
@@ -93,7 +93,7 @@ class PlanRealizationReport extends Page implements HasTable
     {
         return $table
             ->heading(__('Per item'))
-            ->query(fn (): Builder => app(PlanRealization::class)->items(auth()->user())->withApprovedTotal()->with(['plan.division', 'category']))
+            ->query(fn (): Builder => app(PlanRealization::class)->items(auth()->user())->withApprovedTotal()->withOrderedTotal()->with(['plan.division', 'category']))
             ->defaultSort('planned_month')
             ->columns([
                 TextColumn::make('planned_month')->label(__('Bulan'))->sortable()->formatStateUsing(fn (int $state): string => ProcurementPlanItem::months()[$state]),
@@ -103,6 +103,8 @@ class PlanRealizationReport extends Page implements HasTable
                 Display::moneyColumn('estimated_amount', __('Rencana'))->sortable(),
                 TextColumn::make('approved_total')->label(__('PR disetujui'))->alignEnd()->sortable()
                     ->state(fn (ProcurementPlanItem $record): string => $record->approvedTotal()->format()),
+                TextColumn::make('ordered_total')->label(__('PO disetujui'))->alignEnd()->sortable()
+                    ->state(fn (ProcurementPlanItem $record): string => $record->orderedTotal()->format()),
                 TextColumn::make('remaining')->label(__('Selisih'))->alignEnd()
                     ->state(fn (ProcurementPlanItem $record): string => $record->remaining()->format())
                     ->color(fn (ProcurementPlanItem $record): ?string => $record->remaining()->isNegative() ? 'danger' : null),
@@ -126,7 +128,7 @@ class PlanRealizationReport extends Page implements HasTable
         $filter = fn (string $name): ?int => ($this->getTableFilterState($name)['value'] ?? null) === null ? null : (int) $this->getTableFilterState($name)['value'];
 
         return array_map(
-            fn (array $row): array => ['month' => $row['month'], 'planned' => $row['planned']->format(), 'approved' => $row['approved']->format(), 'unplanned' => $row['unplanned']->format(), 'difference' => $row['difference']->format()],
+            fn (array $row): array => ['month' => $row['month'], 'planned' => $row['planned']->format(), 'approved' => $row['approved']->format(), 'unplanned' => $row['unplanned']->format(), 'ordered' => $row['ordered']->format(), 'difference' => $row['difference']->format()],
             app(PlanRealization::class)->monthly(auth()->user(), $filter('fiscal_year') ?? self::currentYear(), $filter('division_id') ?: null, $filter('category_id') ?: null),
         );
     }
