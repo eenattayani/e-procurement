@@ -18,7 +18,7 @@ trait RunsActions
      * @param  Closure(): T  $callback
      * @return T
      */
-    protected function runAction(Closure $callback, string $statePath = 'data'): mixed
+    protected static function runAction(Closure $callback, string $statePath = 'data'): mixed
     {
         try {
             return $callback();
@@ -32,5 +32,16 @@ trait RunsActions
                 fn (array $messages, string $key): array => ["{$statePath}.{$key}" => $messages],
             ));
         }
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    protected static function runInModal(Closure $callback): mixed
+    {
+        return static::runAction($callback, 'mountedActions.0.data');
     }
 }

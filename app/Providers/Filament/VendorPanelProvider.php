@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Vendor\Auth\Register;
+use App\Filament\Vendor\Widgets\CompanyStatusWidget;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -16,10 +18,11 @@ class VendorPanelProvider extends PanelProvider
         return $this->configure($panel->id('vendor')->path('vendor'))
             ->authGuard('vendor')
             ->authPasswordBroker('vendor_users')
+            ->registration(Register::class)
             ->emailVerification()
             ->discoverResources(in: app_path('Filament/Vendor/Resources'), for: 'App\\Filament\\Vendor\\Resources')
             ->discoverPages(in: app_path('Filament/Vendor/Pages'), for: 'App\\Filament\\Vendor\\Pages')
             ->pages([Dashboard::class])
-            ->widgets([AccountWidget::class]);
+            ->widgets([CompanyStatusWidget::class, AccountWidget::class]);
     }
 }

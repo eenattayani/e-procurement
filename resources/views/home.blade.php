@@ -22,6 +22,9 @@
         <div class="mt-8 grid gap-3">
             <a href="{{ filament()->getPanel('admin')->getLoginUrl() }}" class="rounded-lg bg-[var(--primary)] px-4 py-3 text-center font-medium text-white">{{ __('Masuk sebagai karyawan') }}</a>
             <a href="{{ filament()->getPanel('vendor')->getLoginUrl() }}" class="rounded-lg border border-gray-300 px-4 py-3 text-center font-medium">{{ __('Masuk sebagai vendor') }}</a>
+            @if ($settings->boolean('vendor.registration_open'))
+                <a href="{{ filament()->getPanel('vendor')->getRegistrationUrl() }}" class="px-4 py-1 text-center text-sm text-gray-600 underline">{{ __('Daftar sebagai vendor baru') }}</a>
+            @endif
         </div>
     </main>
 </body>

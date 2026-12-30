@@ -4,10 +4,12 @@ namespace App\Filament\Auth;
 
 use App\Domain\Administration\Listeners\RecordAuthentication;
 use App\Domain\Administration\LoginThrottle;
+use App\Support\Settings\Settings;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
 use Filament\Support\Components\Attributes\Exposed;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Validation\ValidationException;
 
 class Login extends BaseLogin
@@ -28,6 +30,13 @@ class Login extends BaseLogin
         }
 
         return parent::authenticate();
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        return Filament::getCurrentPanel()?->getId() === 'vendor' && ! app(Settings::class)->boolean('vendor.registration_open') && blank($this->userUndertakingMultiFactorAuthentication)
+            ? null
+            : parent::getSubheading();
     }
 
     /**
