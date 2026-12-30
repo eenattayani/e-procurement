@@ -10,6 +10,7 @@ use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Sourcing\Enums\SourcingStatus;
+use App\Domain\Sourcing\Enums\SourcingType;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\Vendor;
@@ -52,11 +53,16 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
     $this->artisan('budget:reconcile')->assertSuccessful();
 
     // RFQ dan PO tersedia pada setiap tahap yang memiliki layar.
-    expect(SourcingPackage::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
+    expect(SourcingPackage::query()->where('type', SourcingType::Rfq)->distinct()->pluck('status')->all())->toEqualCanonicalizing([
         SourcingStatus::Draft, SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation, SourcingStatus::AwardApproval, SourcingStatus::Awarded, SourcingStatus::Cancelled,
     ])->and(PurchaseOrder::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
         OrderStatus::Draft, OrderStatus::PendingApproval, OrderStatus::Approved, OrderStatus::Sent, OrderStatus::Acknowledged,
     ]);
+
+    expect(SourcingPackage::query()->where('type', SourcingType::Tender)->distinct()->pluck('status')->all())->toEqualCanonicalizing([
+        SourcingStatus::Draft, SourcingStatus::Published, SourcingStatus::SubmissionClosed, SourcingStatus::Opened, SourcingStatus::Evaluation, SourcingStatus::AwardApproval,
+        SourcingStatus::Objection, SourcingStatus::Completed, SourcingStatus::Failed,
+    ])->and(SourcingPackage::query()->where('type', SourcingType::Tender)->get()->contains(fn (SourcingPackage $package): bool => $package->acceptsBids()))->toBeTrue();
 
     // Setiap penyetuju punya antrean: kepala divisi, Procurement Manager, dan Management.
     foreach (['head', 'head2', 'manager', 'management'] as $approver) {
