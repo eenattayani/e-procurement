@@ -6,6 +6,7 @@ use App\Domain\Administration\Models\User;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorUser;
 use App\Filament\Concerns\RunsActions;
+use Closure;
 use Filament\Facades\Filament;
 use Filament\Resources\RelationManagers\RelationManager;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +45,22 @@ abstract class VendorRelationManager extends RelationManager
     protected function isPortal(): bool
     {
         return $this->actor() instanceof VendorUser;
+    }
+
+    /**
+     * Menjalankan Action lalu meminta halaman memuat ulang status dan linimasa vendor.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $callback
+     * @return TResult
+     */
+    protected function change(Closure $callback): mixed
+    {
+        $result = self::runInModal($callback);
+        $this->dispatch('vendor-changed');
+
+        return $result;
     }
 
     protected function canChange(): bool

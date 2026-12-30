@@ -45,14 +45,14 @@ class ContactsRelationManager extends VendorRelationManager
             ])
             ->headerActions([
                 CreateAction::make()->createAnother(false)->visible(fn (): bool => $this->canChange())
-                    ->using(fn (array $data): Model => self::runInModal(fn (): Model => app(SaveVendorContact::class)->execute($this->actor(), $this->vendor(), $data))),
+                    ->using(fn (array $data): Model => $this->change(fn (): Model => app(SaveVendorContact::class)->execute($this->actor(), $this->vendor(), $data))),
             ])
             ->recordActions([
                 EditAction::make()->visible(fn (): bool => $this->canChange())
-                    ->using(fn (VendorContact $record, array $data): Model => self::runInModal(fn (): Model => app(SaveVendorContact::class)->execute($this->actor(), $this->vendor(), $data, $record))),
+                    ->using(fn (VendorContact $record, array $data): Model => $this->change(fn (): Model => app(SaveVendorContact::class)->execute($this->actor(), $this->vendor(), $data, $record))),
                 DeleteAction::make()->visible(fn (): bool => $this->canChange())
                     ->using(function (VendorContact $record): bool {
-                        self::runInModal(fn () => app(DeleteVendorContact::class)->execute($this->actor(), $record));
+                        $this->change(fn () => app(DeleteVendorContact::class)->execute($this->actor(), $record));
 
                         return true;
                     }),

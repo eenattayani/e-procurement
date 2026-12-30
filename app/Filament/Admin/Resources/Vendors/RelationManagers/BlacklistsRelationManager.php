@@ -41,7 +41,7 @@ class BlacklistsRelationManager extends VendorRelationManager
                 Action::make('cancel')->label(__('Batalkan usulan'))->color('danger')->requiresConfirmation()
                     ->visible(fn (VendorBlacklist $record): bool => $record->status === BlacklistStatus::Proposed && Gate::allows('update', $record))
                     ->action(function (VendorBlacklist $record): void {
-                        self::runInModal(fn () => app(CancelVendorBlacklist::class)->execute($this->staff(), $record));
+                        $this->change(fn () => app(CancelVendorBlacklist::class)->execute($this->staff(), $record));
                         Notification::make()->success()->title(__('Usulan dibatalkan'))->send();
                     }),
             ])

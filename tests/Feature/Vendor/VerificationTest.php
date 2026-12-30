@@ -318,3 +318,14 @@ describe('AVL, nonaktif, dan usulan blacklist', function () {
 it('menolak persetujuan revisi dari peran tanpa izin', function () {
     app(RequestVendorRevision::class)->execute(internalUser(RoleName::Finance), submittedVendor(), 'x');
 })->throws(AuthorizationException::class);
+
+it('memperbarui kotak status di halaman detail setelah rekening diverifikasi', function () {
+    $vendor = submittedVendor();
+    actingInAdmin(internalUser(RoleName::Finance));
+    $page = livewire(ViewVendor::class, ['record' => $vendor->id])->assertSee('Rekening bank belum diverifikasi Finance');
+
+    livewire(BankAccountsRelationManager::class, ['ownerRecord' => $vendor, 'pageClass' => ViewVendor::class])
+        ->callTableAction('approve', $vendor->bankAccounts()->firstOrFail()->id)->assertDispatched('vendor-changed');
+
+    $page->dispatch('vendor-changed')->assertDontSee('Rekening bank belum diverifikasi Finance');
+});

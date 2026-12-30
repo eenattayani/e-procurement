@@ -5,6 +5,7 @@ namespace App\Filament\Vendor\Resources\Company\Pages;
 use App\Domain\Vendor\Actions\SubmitVendorForVerification;
 use App\Domain\Vendor\Models\Vendor;
 use App\Filament\Concerns\RunsActions;
+use App\Filament\Shared\Vendors\RefreshesVendor;
 use App\Filament\Vendor\Resources\Company\CompanyResource;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -14,6 +15,7 @@ use Illuminate\Contracts\Support\Htmlable;
 
 class ViewCompany extends ViewRecord
 {
+    use RefreshesVendor;
     use RunsActions;
 
     protected static string $resource = CompanyResource::class;

@@ -5,7 +5,6 @@ namespace App\Filament\Shared\Vendors\RelationManagers;
 use App\Domain\Vendor\Actions\ReviewVendorDocument;
 use App\Domain\Vendor\Actions\SubmitVendorDocument;
 use App\Domain\Vendor\Enums\ReviewStatus;
-use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\VendorDocument;
 use App\Domain\Vendor\Models\VendorDocumentType;
 use App\Filament\Shared\Vendors\VendorForm;
@@ -65,14 +64,14 @@ class DocumentsRelationManager extends VendorRelationManager
                     ->requiresConfirmation()
                     ->modalDescription(__('Pastikan nomor, nama perusahaan, dan masa berlaku sesuai dengan berkas.'))
                     ->action(function (VendorDocument $record): void {
-                        self::runInModal(fn () => app(ReviewVendorDocument::class)->execute($this->staff(), $record, true));
+                        $this->change(fn () => app(ReviewVendorDocument::class)->execute($this->staff(), $record, true));
                         Notification::make()->success()->title(__('Dokumen diverifikasi'))->send();
                     }),
                 Action::make('reject')->label(__('Tolak'))->icon(Heroicon::OutlinedXMark)->color('danger')
                     ->visible(fn (VendorDocument $record): bool => $this->canReview($record))
                     ->schema([Textarea::make('note')->label(__('Catatan untuk vendor'))->required()->maxLength(1000)])
                     ->action(function (VendorDocument $record, array $data): void {
-                        self::runInModal(fn () => app(ReviewVendorDocument::class)->execute($this->staff(), $record, false, $data['note']));
+                        $this->change(fn () => app(ReviewVendorDocument::class)->execute($this->staff(), $record, false, $data['note']));
                         Notification::make()->success()->title(__('Dokumen ditolak'))->send();
                     }),
             ])
@@ -96,7 +95,7 @@ class DocumentsRelationManager extends VendorRelationManager
                 VendorForm::upload(__('Berkas')),
             ])
             ->action(function (array $data): void {
-                self::runInModal(fn () => app(SubmitVendorDocument::class)->execute($this->actor(), $this->vendor(), $data));
+                $this->change(fn () => app(SubmitVendorDocument::class)->execute($this->actor(), $this->vendor(), $data));
                 Notification::make()->success()->title(__('Dokumen diunggah'))->send();
             });
     }
@@ -104,7 +103,7 @@ class DocumentsRelationManager extends VendorRelationManager
     private function canReview(VendorDocument $document): bool
     {
         return $document->status === ReviewStatus::Pending
-            && in_array($this->vendor()->status, [VendorStatus::Verification, VendorStatus::Active, VendorStatus::Inactive], true)
+            && $this->vendor()->status->acceptsReview()
             && Gate::forUser($this->actor())->allows('review', $document);
     }
 }

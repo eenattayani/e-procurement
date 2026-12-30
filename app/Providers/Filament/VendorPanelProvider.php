@@ -22,6 +22,7 @@ class VendorPanelProvider extends PanelProvider
             ->emailVerification()
             ->discoverResources(in: app_path('Filament/Vendor/Resources'), for: 'App\\Filament\\Vendor\\Resources')
             ->discoverPages(in: app_path('Filament/Vendor/Pages'), for: 'App\\Filament\\Vendor\\Pages')
+            ->globalSearch(false)
             ->pages([Dashboard::class])
             ->widgets([CompanyStatusWidget::class, AccountWidget::class]);
     }

@@ -47,6 +47,12 @@ enum VendorStatus: string
         return ! in_array($this, [self::Verification, self::Blacklisted], true);
     }
 
+    /** Dokumen dan rekening dapat diputuskan. Berkas vendor yang belum mengajukan belum diperiksa. */
+    public function acceptsReview(): bool
+    {
+        return in_array($this, [self::Verification, self::Active, self::Inactive], true);
+    }
+
     /** @return list<self> */
     public function allowedTransitions(): array
     {

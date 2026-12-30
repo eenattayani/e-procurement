@@ -13,6 +13,7 @@ use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorDocument;
 use App\Filament\Admin\Resources\Vendors\VendorResource;
 use App\Filament\Concerns\RunsActions;
+use App\Filament\Shared\Vendors\RefreshesVendor;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ViewVendor extends ViewRecord
 {
+    use RefreshesVendor;
     use RunsActions;
 
     protected static string $resource = VendorResource::class;

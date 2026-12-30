@@ -26,7 +26,7 @@ class ReviewVendorBankAccount extends VendorAction
             $vendor = $this->lock(Vendor::query()->findOrFail($account->vendor_id));
             $account = VendorBankAccount::query()->lockForUpdate()->findOrFail($account->id);
 
-            if (! in_array($vendor->status, [VendorStatus::Verification, VendorStatus::Active, VendorStatus::Inactive], true)) {
+            if (! $vendor->status->acceptsReview()) {
                 throw new BusinessRuleException(__('Rekening baru dapat diperiksa setelah pendaftaran diajukan.'));
             }
 

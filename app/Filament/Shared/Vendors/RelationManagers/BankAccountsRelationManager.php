@@ -5,7 +5,6 @@ namespace App\Filament\Shared\Vendors\RelationManagers;
 use App\Domain\Vendor\Actions\ReviewVendorBankAccount;
 use App\Domain\Vendor\Actions\SubmitVendorBankAccount;
 use App\Domain\Vendor\Enums\ReviewStatus;
-use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\VendorBankAccount;
 use App\Filament\Shared\Vendors\VendorForm;
 use Filament\Actions\Action;
@@ -57,7 +56,7 @@ class BankAccountsRelationManager extends VendorRelationManager
                         VendorForm::upload(__('Bukti rekening'))->hint(__('Halaman depan buku tabungan atau surat bank')),
                     ])
                     ->action(function (array $data): void {
-                        self::runInModal(fn () => app(SubmitVendorBankAccount::class)->execute($this->actor(), $this->vendor(), $data));
+                        $this->change(fn () => app(SubmitVendorBankAccount::class)->execute($this->actor(), $this->vendor(), $data));
                         Notification::make()->success()->title(__('Rekening diajukan'))->send();
                     }),
             ])
@@ -72,14 +71,14 @@ class BankAccountsRelationManager extends VendorRelationManager
                         'number' => $record->bank_name.' '.$record->account_number, 'holder' => $record->account_holder,
                     ]))
                     ->action(function (VendorBankAccount $record): void {
-                        self::runInModal(fn () => app(ReviewVendorBankAccount::class)->execute($this->staff(), $record, true));
+                        $this->change(fn () => app(ReviewVendorBankAccount::class)->execute($this->staff(), $record, true));
                         Notification::make()->success()->title(__('Rekening diverifikasi'))->send();
                     }),
                 Action::make('reject')->label(__('Tolak'))->icon(Heroicon::OutlinedXMark)->color('danger')
                     ->visible(fn (VendorBankAccount $record): bool => $this->canReview($record))
                     ->schema([Textarea::make('note')->label(__('Catatan untuk vendor'))->required()->maxLength(1000)])
                     ->action(function (VendorBankAccount $record, array $data): void {
-                        self::runInModal(fn () => app(ReviewVendorBankAccount::class)->execute($this->staff(), $record, false, $data['note']));
+                        $this->change(fn () => app(ReviewVendorBankAccount::class)->execute($this->staff(), $record, false, $data['note']));
                         Notification::make()->success()->title(__('Rekening ditolak'))->send();
                     }),
             ])
@@ -94,7 +93,7 @@ class BankAccountsRelationManager extends VendorRelationManager
     private function canReview(VendorBankAccount $account): bool
     {
         return $account->status === ReviewStatus::Pending
-            && in_array($this->vendor()->status, [VendorStatus::Verification, VendorStatus::Active, VendorStatus::Inactive], true)
+            && $this->vendor()->status->acceptsReview()
             && Gate::forUser($this->actor())->allows('review', $account);
     }
 }

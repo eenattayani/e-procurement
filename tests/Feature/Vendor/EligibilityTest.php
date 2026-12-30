@@ -92,6 +92,16 @@ describe('kelayakan', function () {
         livewire(ListVendors::class)->assertCanSeeTableRecords([$eligible, $other])
             ->filterTable('eligible', true)->assertCanSeeTableRecords([$eligible])->assertCanNotSeeTableRecords([$other]);
     });
+
+    it('menghitung dokumen yang perlu diperiksa hanya bila vendor sudah mengajukan', function () {
+        $submitted = submittedVendor();
+        $draft = completeVendorOwner()->vendor;
+        actingInAdmin(internalUser(RoleName::ProcurementOfficer));
+
+        livewire(ListVendors::class)
+            ->assertTableColumnStateSet('pending_documents_count', $submitted->documents()->count(), $submitted)
+            ->assertTableColumnStateSet('pending_documents_count', 0, $draft);
+    });
 });
 
 describe('pengingat dokumen', function () {

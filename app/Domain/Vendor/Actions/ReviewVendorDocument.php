@@ -60,7 +60,7 @@ class ReviewVendorDocument extends VendorAction
 
     private function ensureReviewable(Vendor $vendor): void
     {
-        if (! in_array($vendor->status, [VendorStatus::Verification, VendorStatus::Active, VendorStatus::Inactive], true)) {
+        if (! $vendor->status->acceptsReview()) {
             throw new BusinessRuleException(__('Dokumen baru dapat diperiksa setelah pendaftaran diajukan.'));
         }
     }

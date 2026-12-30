@@ -52,11 +52,11 @@ class AccountsRelationManager extends VendorRelationManager
             ])
             ->headerActions([
                 CreateAction::make()->createAnother(false)
-                    ->using(fn (array $data): Model => self::runInModal(fn (): Model => app(SaveVendorUser::class)->execute($this->actor(), $this->vendor(), $data))),
+                    ->using(fn (array $data): Model => $this->change(fn (): Model => app(SaveVendorUser::class)->execute($this->actor(), $this->vendor(), $data))),
             ])
             ->recordActions([
                 EditAction::make()
-                    ->using(fn (VendorUser $record, array $data): Model => self::runInModal(fn (): Model => app(SaveVendorUser::class)->execute($this->actor(), $this->vendor(), $data, $record))),
+                    ->using(fn (VendorUser $record, array $data): Model => $this->change(fn (): Model => app(SaveVendorUser::class)->execute($this->actor(), $this->vendor(), $data, $record))),
             ])
             ->emptyStateHeading(__('Belum ada akun portal'));
     }

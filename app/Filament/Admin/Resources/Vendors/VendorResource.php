@@ -25,7 +25,6 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -76,13 +75,15 @@ class VendorResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('number')->label(__('Nomor'))->searchable()->sortable(),
-                TextColumn::make('name')->label(__('Nama'))->searchable()->sortable()->wrap(),
+                TextColumn::make('name')->label(__('Nama'))->searchable()->sortable()->wrap()->extraCellAttributes(['style' => 'min-width: 14rem']),
                 TextColumn::make('categories.name')->label(__('Bidang usaha'))->badge()->color('gray')->limitList(2)->placeholder('-'),
                 TextColumn::make('city')->label(__('Kota'))->placeholder('-'),
                 TextColumn::make('status')->label(__('Status'))->badge()
                     ->formatStateUsing(fn (VendorStatus $state): string => $state->label())->color(fn (VendorStatus $state): string => $state->color()),
-                IconColumn::make('is_avl')->label('AVL')->boolean(),
-                TextColumn::make('pending_documents_count')->label(__('Dokumen perlu diperiksa'))->alignCenter(),
+                TextColumn::make('is_avl')->label('AVL')->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? __('Ya') : __('Tidak'))->color(fn (bool $state): string => $state ? 'success' : 'gray'),
+                TextColumn::make('pending_documents_count')->label(__('Dokumen perlu diperiksa'))->alignCenter()
+                    ->state(fn (Vendor $record): int => $record->status->acceptsReview() ? (int) $record->getAttribute('pending_documents_count') : 0),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('Status'))->multiple()
