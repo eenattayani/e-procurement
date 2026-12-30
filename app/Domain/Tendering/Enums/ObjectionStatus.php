@@ -13,7 +13,7 @@ enum ObjectionStatus: string implements Badgeable
     public function label(): string
     {
         return match ($this) {
-            self::Submitted => __('Menunggu jawaban'),
+            self::Submitted => __('Menunggu'),
             self::Accepted => __('Diterima'),
             self::Rejected => __('Ditolak'),
         };

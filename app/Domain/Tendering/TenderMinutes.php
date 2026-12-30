@@ -21,6 +21,7 @@ use App\Support\Pdf\Letterhead;
 use App\Support\Templates\TemplateCode;
 use App\Support\Templates\TemplateRenderer;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /** Membuat PDF berita acara dan menyimpannya sekali. Berkasnya tidak dibuat ulang agar isinya tidak berubah. */
 class TenderMinutes
@@ -62,7 +63,7 @@ class TenderMinutes
         $absent = $round->type === RoundType::Initial && $opening->envelope_kind !== EnvelopeKind::Price
             ? $package->participants()->with('vendor')->where('status', ParticipantStatus::Registered)->whereNotIn('id', $bids->pluck('participant_id'))->get()->map(fn ($participant): string => (string) $participant->vendor?->name)->implode("\n") : '';
 
-        return $this->store($actor, $package, $opening, TemplateCode::OpeningMinutes, 'berita-acara-pembukaan-'.$opening->envelope_kind->value.($round->sequence > 1 ? "-{$round->sequence}" : ''), [
+        return $this->store($actor, $package, $opening, TemplateCode::OpeningMinutes, 'berita-acara-pembukaan-'.Str::slug($opening->envelope_kind->label()).($round->sequence > 1 ? "-{$round->sequence}" : ''), [
             __('Tender') => "{$package->number} - {$package->title}", __('Putaran') => $round->label(), __('Sampul') => $opening->envelope_kind->label(),
             __('Batas penawaran') => $this->notifier->time($round->deadline), __('Waktu pembukaan') => $this->notifier->time($opening->opened_at ?? now()),
         ], [

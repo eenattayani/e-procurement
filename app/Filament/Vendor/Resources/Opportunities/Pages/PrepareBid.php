@@ -76,7 +76,7 @@ class PrepareBid extends Page
 
     public function getSubheading(): string
     {
-        return __('Batas waktu :time (:timezone). Isinya tersegel sampai batas waktu lewat.', [
+        return __('Batas waktu :time (:timezone). Isinya tersegel sampai penawaran dibuka.', [
             'time' => $this->round()->deadline->timezone(app(Settings::class)->timezone())->format('d/m/Y H:i'), 'timezone' => app(Settings::class)->timezone(),
         ]);
     }

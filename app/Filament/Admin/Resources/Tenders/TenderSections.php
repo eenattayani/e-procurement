@@ -57,7 +57,7 @@ final class TenderSections
                 TextEntry::make('aanwijzing_place')->label(__('Tempat'))->state($aanwijzing->place),
                 TextEntry::make('aanwijzing_recorder')->label(__('Dicatat oleh'))->state($aanwijzing->recorder?->name),
                 TextEntry::make('aanwijzing_minutes')->label(__('Berita acara'))->state(self::link($aanwijzing->minutes))->html()->placeholder('-'),
-                TextEntry::make('aanwijzing_summary')->label(__('Penjelasan'))->state($aanwijzing->summary)->columnSpanFull()->extraAttributes(['class' => 'whitespace-pre-line']),
+                TextEntry::make('aanwijzing_summary')->label(__('Penjelasan'))->state(nl2br(e($aanwijzing->summary)))->html()->columnSpanFull(),
                 TextEntry::make('aanwijzing_attendees')->label(__('Peserta hadir'))->helperText(__('Tidak dimuat di berita acara untuk peserta.'))->placeholder(__('Tidak ada'))->listWithLineBreaks()->columnSpanFull()
                     ->state($aanwijzing->attendees->map(fn (SourcingParticipant $participant): string => (string) $participant->vendor?->name)->all()),
             ]),

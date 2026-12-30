@@ -12,7 +12,7 @@ enum OpeningStatus: string implements Badgeable
     public function label(): string
     {
         return match ($this) {
-            self::Pending => __('Menunggu konfirmasi kedua'),
+            self::Pending => __('Menunggu'),
             self::Completed => __('Dibuka'),
         };
     }

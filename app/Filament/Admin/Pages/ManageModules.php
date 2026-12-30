@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Domain\Tendering\RunningTenders;
 use App\Filament\Admin\NavigationGroup;
 use App\Support\Modules\Module;
 use App\Support\Modules\Modules;
@@ -62,7 +63,7 @@ class ManageModules extends Page
             ->visible(fn (): bool => Gate::allows('update', ModuleState::class))
             ->requiresConfirmation()
             ->modalHeading(fn (array $arguments): string => Module::from($arguments['module'])->label())
-            ->modalDescription(__('Menu, halaman, API, dan proses terjadwal modul ini ikut berubah. Datanya tetap tersimpan.'))
+            ->modalDescription(fn (array $arguments): string => trim(__('Menu, halaman, API, dan proses terjadwal modul ini ikut berubah. Datanya tetap tersimpan.').' '.$this->runningWarning(Module::from($arguments['module']))))
             ->action(function (array $arguments): void {
                 $module = Module::from($arguments['module']);
                 $enable = ! app(Modules::class)->isEnabled($module);
@@ -72,5 +73,12 @@ class ManageModules extends Page
                 Notification::make()->success()
                     ->title($enable ? __('Modul diaktifkan') : __('Modul dimatikan'))->send();
             });
+    }
+
+    private function runningWarning(Module $module): string
+    {
+        $running = $module === Module::Tendering && app(Modules::class)->isEnabled($module) ? app(RunningTenders::class)->numbers() : [];
+
+        return $running === [] ? '' : __(':count tender masih berjalan dan akan terhenti: :numbers.', ['count' => count($running), 'numbers' => implode(', ', $running)]);
     }
 }

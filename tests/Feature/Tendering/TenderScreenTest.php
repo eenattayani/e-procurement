@@ -11,6 +11,7 @@ use App\Domain\Sourcing\SealedBidReader;
 use App\Domain\Tendering\Enums\ScheduleStage;
 use App\Domain\Tendering\Models\Guarantee;
 use App\Domain\Tendering\Models\TenderObjection;
+use App\Filament\Admin\Pages\ManageModules;
 use App\Filament\Admin\Resources\Requisitions\Pages\ViewRequisition;
 use App\Filament\Admin\Resources\Sourcing\Pages\ListPackages;
 use App\Filament\Admin\Resources\Sourcing\Pages\ViewPackage;
@@ -91,7 +92,7 @@ it('menjalankan aanwijzing, addendum, pembukaan, dan evaluasi dua sampul dari la
         app(DeclareConflict::class)->execute($member, $package, ['has_conflict' => false, 'note' => null]);
         ($this->view)($package)->assertSee($notice)->callAction('confirmOpening')->assertHasNoActionErrors();
     }
-    ($this->view)($package)->assertSee(['berita-acara-pembukaan-technical.pdf', 'Tersegel', 'Catatan teknis 1'])->assertDontSee(['225.000.000', '4.500.000', 'harga-1.pdf'])->callAction('startEvaluation')->assertHasNoActionErrors();
+    ($this->view)($package)->assertSee(['berita-acara-pembukaan-sampul-teknis.pdf', 'Tersegel', 'Catatan teknis 1'])->assertDontSee(['225.000.000', '4.500.000', 'harga-1.pdf'])->callAction('startEvaluation')->assertHasNoActionErrors();
     livewire(EvaluateTender::class, ['record' => $package->id])->assertOk()->assertSee('Catatan teknis 1')->assertDontSee(['225.000.000', '4.500.000', 'harga-1.pdf']);
 
     $scores = [['80', '80'], ['80', '80'], ['60', '60']];
@@ -188,6 +189,8 @@ it('menolak peran tanpa akses dan vendor lain', function () {
 
 it('menyembunyikan menu, URL, dan peluang tender saat modul dimatikan', function () {
     $package = $this->market->tender();
+    actingInAdmin(superAdmin());
+    livewire(ManageModules::class)->mountAction('toggle', ['module' => 'tendering'])->assertMountedActionModalSee([$package->number, 'akan terhenti']);
     app(SetModuleState::class)->execute(superAdmin(), Module::Tendering, false);
     actingInAdmin($this->officer);
     expect(TenderResource::canAccess())->toBeFalse();
