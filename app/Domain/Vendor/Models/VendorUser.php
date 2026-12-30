@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
  * @property string|null $app_authentication_secret
  * @property array<string>|null $app_authentication_recovery_codes
  */
-class VendorUser extends Authenticatable implements FilamentUser, MustVerifyEmail, RequiresMfa
+class VendorUser extends Authenticatable implements BelongsToVendor, FilamentUser, MustVerifyEmail, RequiresMfa
 {
     /** @use HasFactory<VendorUserFactory> */
     use Auditable, HasFactory, InteractsWithMfa, Notifiable;
@@ -69,6 +69,11 @@ class VendorUser extends Authenticatable implements FilamentUser, MustVerifyEmai
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function ownerVendorId(): int
+    {
+        return $this->vendor_id;
     }
 
     public function canAccessPanel(Panel $panel): bool

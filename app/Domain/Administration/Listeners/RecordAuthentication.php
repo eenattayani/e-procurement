@@ -12,6 +12,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Str;
 
@@ -50,6 +51,19 @@ class RecordAuthentication
         if ($event->user instanceof User || $event->user instanceof VendorUser) {
             Audit::record('password.reset', $event->user);
         }
+
+        // Tautan reset hanya dikirim ke email tersebut, sehingga pemakaiannya membuktikan kepemilikan.
+        if ($event->user instanceof VendorUser && ! $event->user->hasVerifiedEmail()) {
+            $event->user->markEmailAsVerified();
+            Audit::record('email.verified', $event->user);
+        }
+    }
+
+    public function verified(Verified $event): void
+    {
+        if ($event->user instanceof VendorUser) {
+            Audit::record('email.verified', $event->user);
+        }
     }
 
     public function locked(string $guard, string $email): void
@@ -65,6 +79,7 @@ class RecordAuthentication
             Failed::class => 'failed',
             Logout::class => 'logout',
             PasswordReset::class => 'passwordReset',
+            Verified::class => 'verified',
         ];
     }
 

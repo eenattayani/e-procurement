@@ -12,9 +12,27 @@ use App\Domain\Administration\Policies\ConfigurationPolicy;
 use App\Domain\Administration\Policies\DivisionPolicy;
 use App\Domain\Administration\Policies\RolePolicy;
 use App\Domain\Administration\Policies\UserPolicy;
+use App\Domain\Master\Models\Category;
+use App\Domain\Master\Models\Holiday;
+use App\Domain\Master\Models\Item;
+use App\Domain\Master\Models\PaymentTerm;
+use App\Domain\Master\Models\Tax;
+use App\Domain\Master\Models\Unit;
+use App\Domain\Master\Policies\HolidayPolicy;
+use App\Domain\Master\Policies\MasterDataPolicy;
 use App\Domain\Vendor\Models\Vendor;
+use App\Domain\Vendor\Models\VendorBankAccount;
+use App\Domain\Vendor\Models\VendorBlacklist;
+use App\Domain\Vendor\Models\VendorContact;
+use App\Domain\Vendor\Models\VendorDocument;
+use App\Domain\Vendor\Models\VendorDocumentType;
 use App\Domain\Vendor\Models\VendorUser;
+use App\Domain\Vendor\Policies\VendorBankAccountPolicy;
+use App\Domain\Vendor\Policies\VendorBlacklistPolicy;
+use App\Domain\Vendor\Policies\VendorContactPolicy;
+use App\Domain\Vendor\Policies\VendorDocumentPolicy;
 use App\Domain\Vendor\Policies\VendorPolicy;
+use App\Domain\Vendor\Policies\VendorUserPolicy;
 use App\Support\Audit\AuditContext;
 use App\Support\Audit\AuditEntry;
 use App\Support\CustomFields\CustomFieldDefinition;
@@ -69,6 +87,17 @@ class AppServiceProvider extends ServiceProvider
             'division' => Division::class,
             'vendor' => Vendor::class,
             'vendor_user' => VendorUser::class,
+            'vendor_contact' => VendorContact::class,
+            'vendor_document' => VendorDocument::class,
+            'vendor_document_type' => VendorDocumentType::class,
+            'vendor_bank_account' => VendorBankAccount::class,
+            'vendor_blacklist' => VendorBlacklist::class,
+            'category' => Category::class,
+            'unit' => Unit::class,
+            'item' => Item::class,
+            'tax' => Tax::class,
+            'payment_term' => PaymentTerm::class,
+            'holiday' => Holiday::class,
             'setting' => Setting::class,
             'module_state' => ModuleState::class,
             'custom_field_definition' => CustomFieldDefinition::class,
@@ -117,6 +146,18 @@ class AppServiceProvider extends ServiceProvider
             Role::class => RolePolicy::class,
             Division::class => DivisionPolicy::class,
             Vendor::class => VendorPolicy::class,
+            VendorUser::class => VendorUserPolicy::class,
+            VendorContact::class => VendorContactPolicy::class,
+            VendorDocument::class => VendorDocumentPolicy::class,
+            VendorBankAccount::class => VendorBankAccountPolicy::class,
+            VendorBlacklist::class => VendorBlacklistPolicy::class,
+            VendorDocumentType::class => MasterDataPolicy::class,
+            Category::class => MasterDataPolicy::class,
+            Unit::class => MasterDataPolicy::class,
+            Item::class => MasterDataPolicy::class,
+            Tax::class => MasterDataPolicy::class,
+            PaymentTerm::class => MasterDataPolicy::class,
+            Holiday::class => HolidayPolicy::class,
             PrivateFile::class => PrivateFilePolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,

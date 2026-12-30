@@ -3,41 +3,33 @@
 namespace App\Domain\Vendor\Policies;
 
 use App\Domain\Administration\Enums\Permission;
-use App\Domain\Vendor\Enums\VendorUserRole;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorUser;
-use App\Support\Policies\InternalPolicy;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class VendorPolicy extends InternalPolicy
+class VendorPolicy extends VendorOwnedPolicy
 {
-    protected function viewPermission(): Permission
+    /** Akun vendor membuka profilnya sendiri, bukan daftar vendor. */
+    public function viewAny(Authenticatable $actor): bool
     {
-        return Permission::VendorsView;
+        return ! $actor instanceof VendorUser && parent::viewAny($actor);
     }
 
-    protected function managePermission(): Permission
+    /** Vendor baru dari luar hanya lewat registrasi. */
+    public function create(Authenticatable $actor): bool
     {
-        return Permission::VendorsManage;
+        return ! $actor instanceof VendorUser && parent::create($actor);
     }
 
-    public function view(Authenticatable $actor, ?Model $record = null): bool
+    /** Memeriksa pengajuan, mengaktifkan, dan mengatur AVL. */
+    public function verify(Authenticatable $actor, Vendor $vendor): bool
     {
-        return $actor instanceof VendorUser
-            ? $this->owns($actor, $record)
-            : parent::view($actor, $record);
+        return $this->allows($actor, Permission::VendorsVerify);
     }
 
-    public function update(Authenticatable $actor, ?Model $record = null): bool
+    /** Menonaktifkan dan mengusulkan blacklist. */
+    public function restrict(Authenticatable $actor, Vendor $vendor): bool
     {
-        return $actor instanceof VendorUser
-            ? $this->owns($actor, $record) && $actor->role === VendorUserRole::Owner
-            : parent::update($actor, $record);
-    }
-
-    private function owns(VendorUser $actor, ?Model $record): bool
-    {
-        return $actor->is_active && $record instanceof Vendor && $actor->vendor_id === $record->id;
+        return $this->canManage($actor);
     }
 }

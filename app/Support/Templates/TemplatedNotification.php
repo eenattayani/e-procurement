@@ -2,6 +2,7 @@
 
 namespace App\Support\Templates;
 
+use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -48,10 +49,15 @@ class TemplatedNotification extends Notification implements ShouldBeEncrypted, S
     {
         $content = $this->render($notifiable);
 
-        return FilamentNotification::make()
+        $notification = FilamentNotification::make()
             ->title(e($content['subject']))
-            ->body(nl2br(e($content['body'])))
-            ->getDatabaseMessage();
+            ->body(nl2br(e($content['body'])));
+
+        if ($this->actionUrl !== null) {
+            $notification->actions([Action::make('open')->label($this->actionLabel)->url($this->actionUrl)]);
+        }
+
+        return $notification->getDatabaseMessage();
     }
 
     /** @return array{subject: string, body: string} */

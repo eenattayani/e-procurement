@@ -23,6 +23,30 @@ enum VendorStatus: string
         };
     }
 
+    public function color(): string
+    {
+        return match ($this) {
+            self::Registered => 'gray',
+            self::Verification => 'info',
+            self::Revision => 'warning',
+            self::Active => 'success',
+            self::Inactive => 'gray',
+            self::Blacklisted => 'danger',
+        };
+    }
+
+    /** Vendor masih melengkapi data dan belum pernah disetujui. */
+    public function isDraft(): bool
+    {
+        return in_array($this, [self::Registered, self::Revision], true);
+    }
+
+    /** Data vendor terkunci selama diperiksa atau saat diblacklist. */
+    public function acceptsVendorChanges(): bool
+    {
+        return ! in_array($this, [self::Verification, self::Blacklisted], true);
+    }
+
     /** @return list<self> */
     public function allowedTransitions(): array
     {

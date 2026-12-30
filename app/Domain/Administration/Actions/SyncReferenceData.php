@@ -5,6 +5,7 @@ namespace App\Domain\Administration\Actions;
 use App\Domain\Administration\Enums\Permission;
 use App\Domain\Administration\Enums\RoleName;
 use App\Domain\Administration\Models\Role;
+use App\Domain\Vendor\Models\VendorDocumentType;
 use App\Support\Actions\Action;
 use App\Support\Numbering\DocumentNumberFormat;
 use App\Support\Numbering\DocumentType;
@@ -52,6 +53,13 @@ class SyncReferenceData extends Action
                     'reset_period' => ResetPeriod::Yearly,
                     'padding' => 4,
                 ]);
+            }
+
+            // Contoh awal. Klien yang sudah mengatur jenisnya sendiri tidak ditimpa.
+            if (VendorDocumentType::query()->doesntExist()) {
+                foreach (['NPWP' => 'NPWP perusahaan', 'NIB' => 'Nomor Induk Berusaha (NIB)', 'AKTA' => 'Akta pendirian perusahaan'] as $code => $name) {
+                    VendorDocumentType::query()->create(['code' => $code, 'name' => $name, 'is_required' => true]);
+                }
             }
         });
     }

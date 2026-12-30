@@ -2,6 +2,7 @@
 
 namespace App\Domain\Vendor\Models;
 
+use App\Domain\Master\Models\Category;
 use App\Domain\Vendor\Enums\VendorStatus;
 use App\Support\Audit\Auditable;
 use App\Support\CustomFields\AcceptsCustomFields;
@@ -10,25 +11,53 @@ use App\Support\CustomFields\HasCustomFields;
 use Database\Factories\VendorFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
 
 /**
- * Data dasar vendor. Profil dan legalitas ditambahkan di Fase 1.
+ * Status, AVL, dan data pengajuan hanya berubah lewat Action.
  *
  * @property int $id
+ * @property string|null $number
  * @property string $name
+ * @property string|null $npwp
+ * @property string|null $nib
+ * @property string|null $address
+ * @property string|null $city
+ * @property string|null $province
+ * @property string|null $postal_code
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $website
  * @property VendorStatus $status
+ * @property bool $is_avl
+ * @property Carbon|null $avl_since
+ * @property string|null $revision_note
+ * @property Carbon|null $submitted_at
+ * @property string|null $submitted_by_type
+ * @property int|null $submitted_by_id
+ * @property Carbon|null $activated_at
  */
-class Vendor extends Model implements AcceptsCustomFields
+class Vendor extends Model implements AcceptsCustomFields, BelongsToVendor
 {
     /** @use HasFactory<VendorFactory> */
     use Auditable, HasCustomFields, HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'npwp', 'nib', 'address', 'city', 'province', 'postal_code', 'phone', 'email', 'website'];
+
+    protected $attributes = ['is_avl' => false];
 
     protected function casts(): array
     {
-        return ['status' => VendorStatus::class];
+        return [
+            'status' => VendorStatus::class,
+            'is_avl' => 'boolean',
+            'avl_since' => 'datetime',
+            'submitted_at' => 'datetime',
+            'activated_at' => 'datetime',
+        ];
     }
 
     public static function customFieldEntity(): CustomFieldEntity
@@ -42,6 +71,47 @@ class Vendor extends Model implements AcceptsCustomFields
         return $this->hasMany(VendorUser::class);
     }
 
+    /** @return HasMany<VendorContact, $this> */
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(VendorContact::class);
+    }
+
+    /** @return HasMany<VendorBankAccount, $this> */
+    public function bankAccounts(): HasMany
+    {
+        return $this->hasMany(VendorBankAccount::class);
+    }
+
+    /** @return HasMany<VendorDocument, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(VendorDocument::class);
+    }
+
+    /** @return HasMany<VendorBlacklist, $this> */
+    public function blacklists(): HasMany
+    {
+        return $this->hasMany(VendorBlacklist::class);
+    }
+
+    /** @return BelongsToMany<Category, $this> */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class);
+    }
+
+    /** @return MorphTo<Model, $this> */
+    public function submittedBy(): MorphTo
+    {
+        return $this->morphTo(__FUNCTION__, 'submitted_by_type', 'submitted_by_id');
+    }
+
+    public function ownerVendorId(): int
+    {
+        return $this->id;
+    }
+
     protected static function newFactory(): VendorFactory
     {
         return VendorFactory::new();
@@ -49,6 +119,6 @@ class Vendor extends Model implements AcceptsCustomFields
 
     protected function auditedAttributes(): array
     {
-        return ['name', 'status'];
+        return [...$this->fillable, 'number', 'status', 'is_avl'];
     }
 }

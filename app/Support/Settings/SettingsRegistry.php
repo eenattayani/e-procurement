@@ -36,6 +36,9 @@ class SettingsRegistry
             new SettingDefinition('security.login_max_attempts', SettingType::Integer, SettingGroup::Security, __('Batas percobaan login'), 5, ['required', 'integer', 'between:3,20']),
             new SettingDefinition('security.login_lockout_minutes', SettingType::Integer, SettingGroup::Security, __('Lama penguncian (menit)'), 15, ['required', 'integer', 'between:1,1440']),
 
+            new SettingDefinition('vendor.registration_open', SettingType::Boolean, SettingGroup::Vendor, __('Buka pendaftaran vendor'), true, ['boolean'], __('Bila ditutup, vendor baru hanya dapat dibuat petugas.')),
+            new SettingDefinition('vendor.document_reminder_days', SettingType::String, SettingGroup::Vendor, __('Pengingat dokumen (hari sebelum kedaluwarsa)'), '60,30,7', ['required', 'regex:/^[1-9]\d{0,2}(,[1-9]\d{0,2}){0,5}$/'], __('Angka dipisah koma tanpa spasi. Contoh: 60,30,7.')),
+
             new SettingDefinition('files.max_upload_mb', SettingType::Integer, SettingGroup::Files, __('Ukuran maksimal unggahan (MB)'), 10, ['required', 'integer', 'between:1,20'], __('Batas server saat ini 20 MB.')),
 
             new SettingDefinition('mail.host', SettingType::String, SettingGroup::Mail, __('Server SMTP'), null, ['nullable', 'string', 'max:255'], __('Kosongkan untuk memakai konfigurasi server (.env).')),

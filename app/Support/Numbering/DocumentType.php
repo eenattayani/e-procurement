@@ -11,6 +11,7 @@ enum DocumentType: string
     case Contract = 'contract';
     case Receipt = 'receipt';
     case Invoice = 'invoice';
+    case Vendor = 'vendor';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum DocumentType: string
             self::Contract => __('Kontrak'),
             self::Receipt => __('Penerimaan'),
             self::Invoice => __('Invoice'),
+            self::Vendor => __('Vendor'),
         };
     }
 
@@ -35,6 +37,7 @@ enum DocumentType: string
             self::Contract => 'KTR',
             self::Receipt => 'GR',
             self::Invoice => 'INV',
+            self::Vendor => 'VDR',
         };
 
         return $prefix.'/{YYYY}/{MM}/{SEQ}';

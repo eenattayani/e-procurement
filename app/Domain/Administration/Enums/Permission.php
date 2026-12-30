@@ -15,6 +15,11 @@ enum Permission: string
     case AuditView = 'audit.view';
     case VendorsView = 'vendors.view';
     case VendorsManage = 'vendors.manage';
+    case VendorsVerify = 'vendors.verify';
+    case VendorsViewBank = 'vendors.view_bank';
+    case VendorsVerifyBank = 'vendors.verify_bank';
+    case MasterView = 'master.view';
+    case MasterManage = 'master.manage';
 
     public function label(): string
     {
@@ -30,6 +35,11 @@ enum Permission: string
             self::AuditView => __('Melihat audit trail dan log login'),
             self::VendorsView => __('Melihat vendor'),
             self::VendorsManage => __('Mengelola vendor'),
+            self::VendorsVerify => __('Memverifikasi dokumen dan mengaktifkan vendor'),
+            self::VendorsViewBank => __('Melihat nomor dan bukti rekening vendor'),
+            self::VendorsVerifyBank => __('Memverifikasi rekening vendor'),
+            self::MasterView => __('Melihat master data'),
+            self::MasterManage => __('Mengelola master data'),
         };
     }
 
@@ -39,7 +49,11 @@ enum Permission: string
         return match ($this) {
             self::UsersManage, self::RolesManage, self::DivisionsManage, self::ConfigurationManage => [RoleName::SuperAdmin],
             self::UsersView, self::RolesView, self::DivisionsView, self::ConfigurationView, self::AuditView => [RoleName::SuperAdmin, RoleName::Auditor],
-            self::VendorsManage => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
+            self::MasterManage => [RoleName::SuperAdmin],
+            self::MasterView => RoleName::cases(),
+            self::VendorsViewBank => [RoleName::Finance, RoleName::Auditor],
+            self::VendorsVerifyBank => [RoleName::Finance],
+            self::VendorsManage, self::VendorsVerify => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
             self::VendorsView => [RoleName::SuperAdmin, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::TenderCommittee, RoleName::Finance, RoleName::Legal, RoleName::Management, RoleName::Auditor],
         };
     }
