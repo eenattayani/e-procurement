@@ -20,6 +20,18 @@ enum Permission: string
     case VendorsVerifyBank = 'vendors.verify_bank';
     case MasterView = 'master.view';
     case MasterManage = 'master.manage';
+    case VendorsLiftBlacklist = 'vendors.lift_blacklist';
+    case ApprovalsViewAll = 'approvals.view_all';
+    case BudgetsView = 'budgets.view';
+    case BudgetsViewAll = 'budgets.view_all';
+    case BudgetsManage = 'budgets.manage';
+    case PlansView = 'plans.view';
+    case PlansViewAll = 'plans.view_all';
+    case PlansManage = 'plans.manage';
+    case RequisitionsView = 'requisitions.view';
+    case RequisitionsViewAll = 'requisitions.view_all';
+    case RequisitionsCreate = 'requisitions.create';
+    case RequisitionsProcess = 'requisitions.process';
 
     public function label(): string
     {
@@ -40,6 +52,18 @@ enum Permission: string
             self::VendorsVerifyBank => __('Memverifikasi rekening vendor'),
             self::MasterView => __('Melihat master data'),
             self::MasterManage => __('Mengelola master data'),
+            self::VendorsLiftBlacklist => __('Mencabut blacklist vendor'),
+            self::ApprovalsViewAll => __('Melihat semua riwayat persetujuan'),
+            self::BudgetsView => __('Melihat anggaran divisi sendiri'),
+            self::BudgetsViewAll => __('Melihat anggaran semua divisi'),
+            self::BudgetsManage => __('Mengelola alokasi anggaran'),
+            self::PlansView => __('Melihat rencana divisi sendiri'),
+            self::PlansViewAll => __('Melihat rencana semua divisi'),
+            self::PlansManage => __('Menyusun rencana divisi sendiri'),
+            self::RequisitionsView => __('Melihat PR divisi sendiri'),
+            self::RequisitionsViewAll => __('Melihat PR semua divisi'),
+            self::RequisitionsCreate => __('Membuat PR untuk divisi sendiri'),
+            self::RequisitionsProcess => __('Mengusulkan metode dan membatalkan PR yang disetujui'),
         };
     }
 
@@ -54,6 +78,12 @@ enum Permission: string
             self::VendorsViewBank => [RoleName::Finance, RoleName::Auditor],
             self::VendorsVerifyBank => [RoleName::Finance],
             self::VendorsManage, self::VendorsVerify => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
+            self::VendorsLiftBlacklist => [RoleName::ProcurementManager],
+            self::ApprovalsViewAll => [RoleName::Auditor],
+            self::BudgetsView, self::PlansView, self::PlansManage, self::RequisitionsView, self::RequisitionsCreate => [RoleName::Requester, RoleName::DivisionHead],
+            self::BudgetsViewAll, self::PlansViewAll, self::RequisitionsViewAll => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Finance, RoleName::Management, RoleName::Auditor],
+            self::BudgetsManage => [RoleName::Finance],
+            self::RequisitionsProcess => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
             self::VendorsView => [RoleName::SuperAdmin, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::TenderCommittee, RoleName::Finance, RoleName::Legal, RoleName::Management, RoleName::Auditor],
         };
     }

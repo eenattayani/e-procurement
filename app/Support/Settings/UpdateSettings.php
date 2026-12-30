@@ -75,7 +75,12 @@ class UpdateSettings extends Action
      */
     private function validate(array $values): array
     {
-        $data = $rules = $labels = [];
+        $rules = $labels = [];
+        // Pengaturan yang dibandingkan dengan pengaturan lain memakai nilai saat ini bila tidak ikut diubah.
+        $data = collect($this->registry->all())
+            ->filter(fn (SettingDefinition $definition): bool => $definition->type === SettingType::Money)
+            ->mapWithKeys(fn (SettingDefinition $definition): array => [$definition->field() => $this->settings->get($definition->key)])
+            ->all();
 
         foreach ($values as $key => $value) {
             $definition = $this->registry->get($key);

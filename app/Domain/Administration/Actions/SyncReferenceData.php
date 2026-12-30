@@ -5,6 +5,9 @@ namespace App\Domain\Administration\Actions;
 use App\Domain\Administration\Enums\Permission;
 use App\Domain\Administration\Enums\RoleName;
 use App\Domain\Administration\Models\Role;
+use App\Domain\Approval\Enums\ApprovalDocumentType;
+use App\Domain\Approval\Enums\ApproverType;
+use App\Domain\Approval\Models\ApprovalRule;
 use App\Domain\Vendor\Models\VendorDocumentType;
 use App\Support\Actions\Action;
 use App\Support\Numbering\DocumentNumberFormat;
@@ -55,6 +58,8 @@ class SyncReferenceData extends Action
                 ]);
             }
 
+            $this->defaultApprovalRules($roles);
+
             // Contoh awal. Klien yang sudah mengatur jenisnya sendiri tidak ditimpa.
             if (VendorDocumentType::query()->doesntExist()) {
                 foreach (['NPWP' => 'NPWP perusahaan', 'NIB' => 'Nomor Induk Berusaha (NIB)', 'AKTA' => 'Akta pendirian perusahaan'] as $code => $name) {
@@ -62,5 +67,39 @@ class SyncReferenceData extends Action
                 }
             }
         });
+    }
+
+    /**
+     * Matriks awal sesuai PRD 3. Jenis dokumen yang sudah memiliki aturan tidak disentuh.
+     *
+     * @param  array<string, Role>  $roles
+     */
+    private function defaultApprovalRules(array $roles): void
+    {
+        $head = ['approver_type' => ApproverType::DivisionHead];
+        $role = fn (RoleName $name): array => ['approver_type' => ApproverType::Role, 'role_id' => $roles[$name->value]->id];
+        $manager = $role(RoleName::ProcurementManager);
+
+        $defaults = [
+            [ApprovalDocumentType::PurchaseRequisition, 'PR sampai Rp10 juta', '0', '10000000', [$head]],
+            [ApprovalDocumentType::PurchaseRequisition, 'PR di atas Rp10 juta sampai Rp200 juta', '10000000', '200000000', [$head, $manager]],
+            [ApprovalDocumentType::PurchaseRequisition, 'PR di atas Rp200 juta', '200000000', null, [$head, $manager, $role(RoleName::Management)]],
+            [ApprovalDocumentType::ProcurementPlan, 'Rencana pengadaan', '0', null, [$head]],
+            [ApprovalDocumentType::MethodChange, 'Penggantian metode pengadaan', '0', null, [$manager]],
+            [ApprovalDocumentType::VendorBlacklist, 'Blacklist vendor', '0', null, [$manager]],
+        ];
+        $configured = ApprovalRule::query()->distinct()->pluck('document_type')->all();
+
+        foreach ($defaults as [$type, $name, $min, $max, $steps]) {
+            if (in_array($type, $configured, true)) {
+                continue;
+            }
+
+            $rule = ApprovalRule::query()->create(['document_type' => $type, 'name' => $name, 'min_amount' => $min, 'max_amount' => $max]);
+
+            foreach ($steps as $index => $step) {
+                $rule->steps()->create([...$step, 'sequence' => $index + 1]);
+            }
+        }
     }
 }

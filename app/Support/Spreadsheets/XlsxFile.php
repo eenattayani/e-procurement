@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Support\Spreadsheets;
+
+use App\Support\Exceptions\BusinessRuleException;
+use DateTimeInterface;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\FormulaCell;
+use OpenSpout\Common\Entity\Cell\StringCell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Common\Exception\OpenSpoutException;
+use OpenSpout\Reader\XLSX\Options;
+use OpenSpout\Reader\XLSX\Reader;
+use OpenSpout\Writer\XLSX\Writer;
+
+/** Baca dan tulis .xlsx baris demi baris, agar berkas besar tidak memenuhi memori. */
+class XlsxFile
+{
+    /**
+     * Baris berisi dari lembar pertama. Semua sel menjadi teks, dan formula memakai hasil hitungnya.
+     *
+     * @return array<int, list<string>> Berindeks nomor baris di Excel
+     */
+    public function read(string $path, int $maxRows): array
+    {
+        $options = new Options;
+        // Tanpa ini nomor baris pada laporan bergeser bila ada baris kosong.
+        $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
+        $reader = new Reader($options);
+        $rows = [];
+        $scanned = 0;
+
+        try {
+            $reader->open($path);
+
+            foreach ($reader->getSheetIterator() as $sheet) {
+                foreach ($sheet->getRowIterator() as $row) {
+                    $number = ++$scanned;
+                    $values = array_values(array_map($this->text(...), $row->getCells()));
+
+                    if (implode('', $values) !== '') {
+                        $rows[$number] = $values;
+                    }
+
+                    // Baris kosong ikut dibatasi agar berkas rekayasa tidak menahan server.
+                    if (count($rows) > $maxRows || $scanned > $maxRows * 5) {
+                        throw new BusinessRuleException(__('Berkas terlalu besar. Maksimal :max baris.', ['max' => $maxRows - 1]));
+                    }
+                }
+
+                break;
+            }
+        } catch (OpenSpoutException) {
+            throw new BusinessRuleException(__('Berkas Excel tidak dapat dibaca. Simpan ulang sebagai .xlsx, lalu coba lagi.'));
+        } finally {
+            $reader->close();
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<string>  $headers
+     * @param  iterable<list<string|int>>  $rows
+     * @return string Lokasi berkas sementara. Pemanggil yang menghapusnya.
+     */
+    public function write(array $headers, iterable $rows): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        $writer = new Writer;
+        $writer->openToFile((string) $path);
+        $writer->addRow(new Row(array_map(fn (string $header): Cell => new StringCell($header, null), $headers), (new Style)->setFontBold()));
+
+        foreach ($rows as $row) {
+            // Teks tidak pernah menjadi formula, sehingga isi berkas pengguna tidak dapat dijalankan Excel.
+            $writer->addRow(new Row(array_map(fn (string|int $value): Cell => is_int($value) ? Cell::fromValue($value) : new StringCell($value, null), $row)));
+        }
+
+        $writer->close();
+
+        return (string) $path;
+    }
+
+    private function text(Cell $cell): string
+    {
+        $value = $cell instanceof FormulaCell ? $cell->getComputedValue() ?? $cell->getValue() : $cell->getValue();
+
+        return trim(match (true) {
+            $value instanceof DateTimeInterface => $value->format('Y-m-d'),
+            is_bool($value) => $value ? '1' : '0',
+            is_int($value), is_string($value) => (string) $value,
+            // Angka pecahan dari Excel ditulis sebagai desimal, bukan notasi ilmiah.
+            is_numeric($value) => rtrim(rtrim(sprintf('%.4F', $value), '0'), '.'),
+            default => '',
+        });
+    }
+}

@@ -24,6 +24,16 @@ final readonly class Money
         return new self(bcround($amount, self::SCALE, RoundingMode::HalfAwayFromZero));
     }
 
+    /** Penulisan Indonesia seperti 15.000.000,50 menjadi 15000000.50. Bentuk lain dikembalikan apa adanya untuk divalidasi. */
+    public static function normalizeInput(string $value): string
+    {
+        $value = trim(str_ireplace('rp', '', $value));
+
+        return preg_match('/^\d{1,3}(\.\d{3})+(,\d{1,2})?$|^\d+,\d{1,2}$/', $value) === 1
+            ? str_replace(['.', ','], ['', '.'], $value)
+            : $value;
+    }
+
     public static function zero(): self
     {
         return new self('0.00');

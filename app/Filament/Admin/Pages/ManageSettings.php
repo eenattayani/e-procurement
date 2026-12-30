@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Pages;
 
 use App\Filament\Admin\NavigationGroup;
 use App\Filament\Concerns\RunsActions;
+use App\Filament\Shared\Fields\MoneyInput;
 use App\Http\Controllers\BrandingController;
 use App\Support\Settings\Setting;
 use App\Support\Settings\SettingDefinition;
@@ -166,6 +167,7 @@ class ManageSettings extends Page
             SettingType::String => TextInput::make($name),
             SettingType::Text => Textarea::make($name)->rows(3),
             SettingType::Integer => TextInput::make($name)->integer(),
+            SettingType::Money => MoneyInput::make($name),
             SettingType::Boolean => Toggle::make($name),
             SettingType::Color => ColorPicker::make($name),
             SettingType::Select => Select::make($name)->options($definition->optionList())->searchable()->selectablePlaceholder(false),

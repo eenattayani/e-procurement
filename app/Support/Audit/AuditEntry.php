@@ -2,6 +2,8 @@
 
 namespace App\Support\Audit;
 
+use App\Domain\Administration\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 use Spatie\Activitylog\Models\Activity;
 
@@ -12,6 +14,12 @@ use Spatie\Activitylog\Models\Activity;
  */
 class AuditEntry extends Activity
 {
+    /** @return BelongsTo<User, $this> Pemberi delegasi, bila keputusan dibuat atas namanya */
+    public function onBehalfOf(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'on_behalf_of_id');
+    }
+
     protected static function booted(): void
     {
         $refuse = static fn (): never => throw new LogicException('Audit trail hanya dapat ditambah.');

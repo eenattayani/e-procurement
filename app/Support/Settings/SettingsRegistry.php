@@ -36,6 +36,13 @@ class SettingsRegistry
             new SettingDefinition('security.login_max_attempts', SettingType::Integer, SettingGroup::Security, __('Batas percobaan login'), 5, ['required', 'integer', 'between:3,20']),
             new SettingDefinition('security.login_lockout_minutes', SettingType::Integer, SettingGroup::Security, __('Lama penguncian (menit)'), 15, ['required', 'integer', 'between:1,1440']),
 
+            new SettingDefinition('approval.sla_days', SettingType::Integer, SettingGroup::Approval, __('Batas waktu keputusan (hari)'), 2, ['required', 'integer', 'between:1,60'], __('Hari kalender. Penyetuju diingatkan setiap hari setelah batas ini lewat. Dapat diubah per tingkat di matriks persetujuan.')),
+            new SettingDefinition('approval.allow_same_approver', SettingType::Boolean, SettingGroup::Approval, __('Izinkan satu orang memutuskan beberapa tingkat'), false, ['boolean'], __('Untuk perusahaan kecil. Pembuat dokumen tetap tidak dapat menyetujui dokumennya sendiri.')),
+
+            new SettingDefinition('budget.overrun_policy', SettingType::Select, SettingGroup::Procurement, __('Bila PR melebihi anggaran'), 'block', ['required', Rule::in(['block', 'warn'])], options: fn (): array => ['block' => __('Tolak pengajuan'), 'warn' => __('Beri peringatan dan tambahkan persetujuan Finance')]),
+            new SettingDefinition('procurement.direct_max', SettingType::Money, SettingGroup::Procurement, __('Batas pembelian langsung'), '10000000.00', ['required', 'numeric', 'decimal:0,2', 'min:0', 'lt:procurement__rfq_max'], __('PR sampai nilai ini memakai pembelian langsung. Nilai termasuk pajak.')),
+            new SettingDefinition('procurement.rfq_max', SettingType::Money, SettingGroup::Procurement, __('Batas RFQ'), '200000000.00', ['required', 'numeric', 'decimal:0,2', 'max:9999999999999999', 'gt:procurement__direct_max'], __('PR di atas batas pembelian langsung sampai nilai ini memakai RFQ. Di atasnya memakai tender.')),
+
             new SettingDefinition('vendor.registration_open', SettingType::Boolean, SettingGroup::Vendor, __('Buka pendaftaran vendor'), true, ['boolean'], __('Bila ditutup, vendor baru hanya dapat dibuat petugas.')),
             new SettingDefinition('vendor.document_reminder_days', SettingType::String, SettingGroup::Vendor, __('Pengingat dokumen (hari sebelum kedaluwarsa)'), '60,30,7', ['required', 'regex:/^[1-9]\d{0,2}(,[1-9]\d{0,2}){0,5}$/'], __('Angka dipisah koma tanpa spasi. Contoh: 60,30,7.')),
 

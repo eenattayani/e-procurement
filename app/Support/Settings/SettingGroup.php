@@ -6,6 +6,8 @@ enum SettingGroup: string
 {
     case Identity = 'identity';
     case Security = 'security';
+    case Approval = 'approval';
+    case Procurement = 'procurement';
     case Vendor = 'vendor';
     case Files = 'files';
     case Mail = 'mail';
@@ -15,6 +17,8 @@ enum SettingGroup: string
         return match ($this) {
             self::Identity => __('Identitas'),
             self::Security => __('Keamanan'),
+            self::Approval => __('Persetujuan'),
+            self::Procurement => __('Pengadaan dan anggaran'),
             self::Vendor => __('Vendor'),
             self::Files => __('Berkas'),
             self::Mail => __('Email'),

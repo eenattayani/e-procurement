@@ -7,15 +7,12 @@ use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\VendorEligibility;
 use App\Domain\Vendor\VendorReadiness;
 use App\Domain\Vendor\VendorTimeline;
-use App\Support\CustomFields\CustomFieldDefinition;
-use App\Support\CustomFields\CustomFieldEntity;
-use App\Support\CustomFields\CustomFieldType;
+use App\Support\CustomFields\CustomFieldDisplay;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Date;
 
 final class VendorInfolist
 {
@@ -41,7 +38,7 @@ final class VendorInfolist
                 TextEntry::make('website')->label(__('Situs web'))->placeholder('-'),
                 TextEntry::make('address')->label(__('Alamat'))->columnSpan(['sm' => 2])->placeholder(__('Belum diisi'))
                     ->state(fn (Vendor $record): string => implode(', ', array_filter([$record->address, $record->city, $record->province, $record->postal_code]))),
-                ...self::customFields($vendor),
+                ...CustomFieldDisplay::entries($vendor),
             ]),
             Section::make(__('Linimasa'))->collapsible()->collapsed(! $forVendor)->schema([
                 View::make('filament.timeline')->viewData(['entries' => app(VendorTimeline::class)->entries($vendor, $forVendor)]),
@@ -107,24 +104,5 @@ final class VendorInfolist
         return $reasons === []
             ? Callout::make(__('Layak diundang dan menerima PO'))->success()
             : Callout::make(__('Tidak dapat diundang atau menerima PO baru'))->danger()->description(implode(' ', $reasons));
-    }
-
-    /** @return list<TextEntry> */
-    private static function customFields(Vendor $vendor): array
-    {
-        $values = $vendor->customFields();
-
-        return CustomFieldDefinition::query()->activeFor(CustomFieldEntity::Vendor)->get()
-            ->map(function (CustomFieldDefinition $field) use ($values): TextEntry {
-                $value = $values[$field->key] ?? null;
-
-                return TextEntry::make("custom_{$field->key}")->label($field->label)->placeholder('-')->state(match (true) {
-                    blank($value) => null,
-                    $field->type === CustomFieldType::Checkbox => $value === true ? __('Ya') : __('Tidak'),
-                    $field->type === CustomFieldType::Date => Date::parse((string) $value)->format('d/m/Y'),
-                    default => (string) $value,
-                });
-            })
-            ->values()->all();
     }
 }

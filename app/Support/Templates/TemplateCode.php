@@ -17,6 +17,12 @@ enum TemplateCode: string
     case VendorBankSubmitted = 'vendor_bank_submitted';
     case VendorBankChangeRequested = 'vendor_bank_change_requested';
     case VendorBankReviewed = 'vendor_bank_reviewed';
+    case VendorBlacklisted = 'vendor_blacklisted';
+    case VendorBlacklistEnded = 'vendor_blacklist_ended';
+    case ApprovalRequested = 'approval_requested';
+    case ApprovalOverdue = 'approval_overdue';
+    case ApprovalDecided = 'approval_decided';
+    case ApprovalDelegated = 'approval_delegated';
 
     public function label(): string
     {
@@ -34,6 +40,12 @@ enum TemplateCode: string
             self::VendorBankSubmitted => __('Rekening vendor menunggu verifikasi'),
             self::VendorBankChangeRequested => __('Perubahan rekening vendor diajukan'),
             self::VendorBankReviewed => __('Hasil verifikasi rekening vendor'),
+            self::VendorBlacklisted => __('Vendor tidak dapat mengikuti pengadaan'),
+            self::VendorBlacklistEnded => __('Blacklist vendor berakhir'),
+            self::ApprovalRequested => __('Persetujuan diminta'),
+            self::ApprovalOverdue => __('Persetujuan lewat batas waktu'),
+            self::ApprovalDecided => __('Hasil persetujuan'),
+            self::ApprovalDelegated => __('Delegasi persetujuan diterima'),
         };
     }
 
@@ -59,6 +71,10 @@ enum TemplateCode: string
             self::VendorBankSubmitted => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor vendor')],
             self::VendorBankChangeRequested => ['vendor' => __('Nama vendor'), 'rekening' => __('Bank dan empat angka terakhir rekening')],
             self::VendorBankReviewed => ['vendor' => __('Nama vendor'), 'rekening' => __('Bank dan empat angka terakhir rekening'), 'hasil' => __('Hasil pemeriksaan'), 'catatan' => __('Catatan petugas')],
+            self::VendorBlacklisted, self::VendorBlacklistEnded => ['vendor' => __('Nama vendor')],
+            self::ApprovalRequested, self::ApprovalOverdue => ['jenis' => __('Jenis dokumen'), 'dokumen' => __('Nomor dan judul dokumen'), 'nominal' => __('Nominal'), 'batas' => __('Batas waktu keputusan')],
+            self::ApprovalDecided => ['jenis' => __('Jenis dokumen'), 'dokumen' => __('Nomor dan judul dokumen'), 'nominal' => __('Nominal'), 'hasil' => __('Hasil persetujuan'), 'catatan' => __('Catatan penyetuju')],
+            self::ApprovalDelegated => ['pemberi' => __('Pemberi delegasi'), 'jenis' => __('Jenis dokumen'), 'mulai' => __('Tanggal mulai'), 'sampai' => __('Tanggal akhir')],
         };
     }
 
@@ -78,6 +94,12 @@ enum TemplateCode: string
             self::VendorBankSubmitted => 'Rekening vendor {{ vendor }} menunggu verifikasi',
             self::VendorBankChangeRequested => 'Perubahan rekening {{ vendor }} diajukan',
             self::VendorBankReviewed => 'Rekening {{ rekening }}: {{ hasil }}',
+            self::VendorBlacklisted => '{{ vendor }} tidak dapat mengikuti pengadaan',
+            self::VendorBlacklistEnded => 'Pembatasan {{ vendor }} sudah berakhir',
+            self::ApprovalRequested => 'Persetujuan diperlukan: {{ dokumen }}',
+            self::ApprovalOverdue => 'Persetujuan lewat batas waktu: {{ dokumen }}',
+            self::ApprovalDecided => '{{ dokumen }}: {{ hasil }}',
+            self::ApprovalDelegated => '{{ pemberi }} mendelegasikan persetujuan kepada Anda',
         };
     }
 
@@ -97,6 +119,12 @@ enum TemplateCode: string
             self::VendorBankSubmitted => "Halo {{ nama }},\n\nRekening bank {{ vendor }} ({{ nomor }}) perlu diverifikasi. Cocokkan dengan bukti rekening, dan hubungi vendor lewat kontak yang sudah dikenal bila ini perubahan.",
             self::VendorBankChangeRequested => "Halo {{ nama }},\n\nAda pengajuan rekening baru untuk {{ vendor }}: {{ rekening }}. Rekening lama tetap dipakai sampai rekening baru diverifikasi. Bila Anda tidak mengenali perubahan ini, segera hubungi {{ nama_perusahaan }}.",
             self::VendorBankReviewed => "Halo {{ nama }},\n\nRekening {{ rekening }} milik {{ vendor }} sudah diperiksa. Hasil: {{ hasil }}.\n\nCatatan: {{ catatan }}",
+            self::VendorBlacklisted => "Halo {{ nama }},\n\n{{ vendor }} saat ini tidak dapat diundang atau menerima PO baru dari {{ nama_perusahaan }}. Hubungi tim pengadaan untuk informasi lebih lanjut.",
+            self::VendorBlacklistEnded => "Halo {{ nama }},\n\nPembatasan terhadap {{ vendor }} sudah berakhir. Statusnya kini nonaktif. Perbarui dokumen yang diperlukan, lalu hubungi tim pengadaan {{ nama_perusahaan }} untuk pengaktifan kembali.",
+            self::ApprovalRequested => "Halo {{ nama }},\n\n{{ jenis }} berikut menunggu keputusan Anda.\n\nDokumen: {{ dokumen }}\nNominal: {{ nominal }}\nBatas waktu: {{ batas }}",
+            self::ApprovalOverdue => "Halo {{ nama }},\n\n{{ jenis }} berikut sudah lewat batas waktu dan masih menunggu keputusan Anda.\n\nDokumen: {{ dokumen }}\nNominal: {{ nominal }}\nBatas waktu: {{ batas }}",
+            self::ApprovalDecided => "Halo {{ nama }},\n\nHasil persetujuan {{ jenis }}: {{ hasil }}.\n\nDokumen: {{ dokumen }}\nNominal: {{ nominal }}\nCatatan: {{ catatan }}",
+            self::ApprovalDelegated => "Halo {{ nama }},\n\n{{ pemberi }} mendelegasikan wewenang persetujuannya kepada Anda mulai {{ mulai }} sampai {{ sampai }}.\n\nJenis dokumen: {{ jenis }}\n\nKeputusan Anda dicatat atas nama pemberi delegasi.",
         };
     }
 

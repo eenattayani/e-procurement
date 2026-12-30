@@ -26,6 +26,8 @@ class RecordActivity extends LogActivityAction
             }
         }
 
+        $activity->setAttribute('on_behalf_of_id', app(AuditContext::class)->onBehalfOf());
+
         if (! app()->runningInConsole() || app()->runningUnitTests()) {
             $activity->setAttribute('ip_address', request()->ip());
             $activity->setAttribute('user_agent', Str::limit((string) request()->userAgent(), 490));

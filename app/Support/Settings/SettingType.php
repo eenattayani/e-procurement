@@ -7,6 +7,8 @@ enum SettingType: string
     case String = 'string';
     case Text = 'text';
     case Integer = 'integer';
+    /** Nominal rupiah, disimpan sebagai teks desimal. */
+    case Money = 'money';
     case Boolean = 'boolean';
     case Color = 'color';
     case Select = 'select';

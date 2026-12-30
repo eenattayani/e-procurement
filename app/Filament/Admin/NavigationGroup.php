@@ -6,6 +6,8 @@ use Filament\Support\Contracts\HasLabel;
 
 enum NavigationGroup implements HasLabel
 {
+    case Procurement;
+    case Budgeting;
     case Vendors;
     case Master;
     case Organization;
@@ -15,6 +17,8 @@ enum NavigationGroup implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
+            self::Procurement => __('Pengadaan'),
+            self::Budgeting => __('Rencana dan anggaran'),
             self::Vendors => __('Vendor'),
             self::Master => __('Master data'),
             self::Organization => __('Organisasi'),

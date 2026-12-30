@@ -2,6 +2,7 @@
 
 namespace App\Support\Settings;
 
+use App\Support\Money\Money;
 use Closure;
 
 final readonly class SettingDefinition
@@ -46,6 +47,7 @@ final readonly class SettingDefinition
 
         return match ($this->type) {
             SettingType::Integer => (int) $value,
+            SettingType::Money => Money::of((string) $value)->amount,
             SettingType::Boolean => (bool) $value,
             SettingType::MultiSelect => array_values((array) $value),
             default => (string) $value,

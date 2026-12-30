@@ -7,6 +7,7 @@ use App\Domain\Master\Enums\ItemType;
 use App\Domain\Master\Models\Item;
 use App\Filament\Admin\Resources\Master\Items\Pages\ManageItems;
 use App\Filament\Admin\Resources\Master\MasterResource;
+use App\Filament\Shared\Fields\MoneyInput;
 use App\Support\Money\Money;
 use BackedEnum;
 use Filament\Forms\Components\Select;
@@ -51,7 +52,7 @@ class ItemResource extends MasterResource
                 ->helperText(__('Jenis barang atau jasa mengikuti kategori.')),
             Select::make('unit_id')->label(__('Satuan'))->required()->searchable()->preload()
                 ->relationship('unit', 'name', fn (Builder $query) => $query->where('is_active', true)),
-            TextInput::make('reference_price')->label(__('Harga acuan'))->prefix('Rp')->numeric()->minValue(0)
+            MoneyInput::make('reference_price')->label(__('Harga acuan'))
                 ->helperText(__('Sebelum pajak. Hanya sebagai acuan estimasi.')),
             Toggle::make('is_active')->label(__('Aktif'))->default(true),
             Textarea::make('specification')->label(__('Spesifikasi'))->rows(4)->maxLength(5000)->columnSpanFull(),

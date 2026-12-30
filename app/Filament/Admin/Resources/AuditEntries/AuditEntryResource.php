@@ -51,6 +51,7 @@ class AuditEntryResource extends Resource
             Section::make()->columns(2)->schema([
                 TextEntry::make('created_at')->label(__('Waktu'))->dateTime('d/m/Y H:i:s'),
                 TextEntry::make('causer.name')->label(__('Pelaku'))->placeholder(__('Sistem')),
+                TextEntry::make('onBehalfOf.name')->label(__('Atas nama'))->placeholder('-'),
                 TextEntry::make('event')->label(__('Aksi'))->formatStateUsing(self::eventLabel(...)),
                 TextEntry::make('subject_type')->label(__('Objek'))->state(fn (AuditEntry $record): string => self::subject($record)),
                 TextEntry::make('ip_address')->label('IP')->placeholder('-'),
@@ -64,11 +65,12 @@ class AuditEntryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('causer'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['causer', 'onBehalfOf']))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('created_at')->label(__('Waktu'))->dateTime('d/m/Y H:i:s'),
-                TextColumn::make('causer.name')->label(__('Pelaku'))->placeholder(__('Sistem')),
+                TextColumn::make('causer.name')->label(__('Pelaku'))->placeholder(__('Sistem'))
+                    ->description(fn (AuditEntry $record): ?string => $record->onBehalfOf === null ? null : __('atas nama :name', ['name' => $record->onBehalfOf->name])),
                 TextColumn::make('event')->label(__('Aksi'))->badge()->formatStateUsing(self::eventLabel(...)),
                 TextColumn::make('subject_type')->label(__('Objek'))->state(fn (AuditEntry $record): string => self::subject($record)),
                 TextColumn::make('ip_address')->label('IP')->placeholder('-'),

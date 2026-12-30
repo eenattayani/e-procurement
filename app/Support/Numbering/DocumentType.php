@@ -4,6 +4,7 @@ namespace App\Support\Numbering;
 
 enum DocumentType: string
 {
+    case Plan = 'plan';
     case PurchaseRequisition = 'pr';
     case Rfq = 'rfq';
     case Tender = 'tender';
@@ -16,6 +17,7 @@ enum DocumentType: string
     public function label(): string
     {
         return match ($this) {
+            self::Plan => __('Rencana pengadaan'),
             self::PurchaseRequisition => __('Purchase Requisition'),
             self::Rfq => __('RFQ'),
             self::Tender => __('Tender'),
@@ -30,6 +32,7 @@ enum DocumentType: string
     public function defaultPattern(): string
     {
         $prefix = match ($this) {
+            self::Plan => 'RKP',
             self::PurchaseRequisition => 'PR',
             self::Rfq => 'RFQ',
             self::Tender => 'TDR',
