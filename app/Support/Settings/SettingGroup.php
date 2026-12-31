@@ -12,6 +12,7 @@ enum SettingGroup: string
     case Files = 'files';
     case Reports = 'reports';
     case Mail = 'mail';
+    case Api = 'api';
     /** Pengaturan milik kode khusus klien. */
     case Extension = 'extension';
 
@@ -26,6 +27,7 @@ enum SettingGroup: string
             self::Files => __('Berkas'),
             self::Reports => __('Laporan'),
             self::Mail => __('Email'),
+            self::Api => __('REST API'),
             self::Extension => __('Penyesuaian'),
         };
     }

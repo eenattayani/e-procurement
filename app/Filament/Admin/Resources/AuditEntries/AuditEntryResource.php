@@ -56,6 +56,8 @@ class AuditEntryResource extends Resource
                 TextEntry::make('subject_type')->label(__('Objek'))->state(fn (AuditEntry $record): string => self::subject($record)),
                 TextEntry::make('ip_address')->label('IP')->placeholder('-'),
                 TextEntry::make('user_agent')->label(__('Perangkat'))->placeholder('-'),
+                TextEntry::make('via_api')->label(__('Lewat token API'))->state(fn (AuditEntry $record): ?string => $record->properties?->get('via_api'))
+                    ->visible(fn (AuditEntry $record): bool => $record->properties?->has('via_api') ?? false),
             ]),
             KeyValueEntry::make('old')->label(__('Nilai sebelum'))->state(fn (AuditEntry $record): array => self::flatten($record->attribute_changes?->get('old'))),
             KeyValueEntry::make('new')->label(__('Nilai sesudah'))->state(fn (AuditEntry $record): array => self::flatten($record->attribute_changes?->get('attributes'))),

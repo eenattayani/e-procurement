@@ -9,8 +9,11 @@ use App\Domain\Administration\Actions\SaveUser;
 use App\Domain\Administration\Enums\RoleName;
 use App\Domain\Administration\Models\Division;
 use App\Domain\Administration\Models\User;
+use App\Domain\Integration\Actions\IssueApiToken;
+use App\Domain\Integration\Enums\ApiScope;
 use App\Domain\Vendor\Models\Vendor;
 use App\Support\Demo\DemoMode;
+use App\Support\Settings\Settings;
 use App\Support\Settings\UpdateSettings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Date;
@@ -62,6 +65,12 @@ class DemoSeeder extends Seeder
         $this->callWith(DemoTenderSeeder::class, ['users' => $this->users]);
         $this->callWith(DemoFulfillmentSeeder::class, ['users' => $this->users]);
         $this->callWith(DemoPerformanceSeeder::class, ['users' => $this->users]);
+
+        // Contoh di daftar token. Teksnya tidak dicetak, jadi peraga membuat token sendiri untuk mencoba API.
+        app(IssueApiToken::class)->execute($this->users['finance']->refresh(), [
+            'name' => 'Contoh sinkronisasi akuntansi', 'scopes' => [ApiScope::InvoicesRead->value, ApiScope::OrdersRead->value, ApiScope::PaymentsWrite->value],
+            'expires_at' => now(app(Settings::class)->timezone())->addDays(90)->toDateString(), 'current_password' => $password,
+        ]);
     }
 
     private function guard(): string

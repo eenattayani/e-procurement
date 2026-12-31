@@ -6,6 +6,7 @@ use App\Domain\Approval\ApprovalInbox;
 use App\Domain\Budget\Models\Budget;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Models\Contract;
+use App\Domain\Integration\Models\ApiToken;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Invoicing\PayablesAging;
@@ -112,6 +113,8 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
     foreach (['head', 'head2', 'manager', 'management', 'finance', 'legal2'] as $approver) {
         expect(app(ApprovalInbox::class)->pendingFor(User::query()->where('email', "{$approver}@demo.test")->sole())->count())->toBeGreaterThan(0);
     }
+
+    expect(ApiToken::query()->sole()->tokenable->email)->toBe('finance@demo.test');
 
     // Dijalankan dua kali pada database yang sama harus ditolak.
     expect(fn () => $this->seed(DemoSeeder::class))->toThrow(RuntimeException::class, 'sudah berisi');

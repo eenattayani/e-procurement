@@ -20,3 +20,5 @@ Schedule::command('reports:prune-exports')->dailyAt('18:30')->withoutOverlapping
 // Reset yang gagal membiarkan aplikasi dalam pemeliharaan, jadi jadwal berikutnya harus tetap berjalan.
 Schedule::command('demo:reset --force')->dailyAt(DemoMode::RESET_AT)->withoutOverlapping()->evenInMaintenanceMode()->when(fn (): bool => app(DemoMode::class)->isEnabled());
 Schedule::command('queue:prune-failed --hours=720')->daily();
+// Token kedaluwarsa tetap terlihat 30 hari agar pemiliknya tahu mengapa integrasinya berhenti.
+Schedule::command('sanctum:prune-expired --hours=720')->daily();

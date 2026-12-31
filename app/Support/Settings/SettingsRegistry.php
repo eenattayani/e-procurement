@@ -69,6 +69,9 @@ class SettingsRegistry
             new SettingDefinition('mail.username', SettingType::String, SettingGroup::Mail, __('Nama pengguna'), null, ['nullable', 'string', 'max:255']),
             new SettingDefinition('mail.password', SettingType::Secret, SettingGroup::Mail, __('Kata sandi'), null, ['nullable', 'string', 'max:255'], __('Kosongkan bila tidak diubah.')),
             new SettingDefinition('mail.from_address', SettingType::String, SettingGroup::Mail, __('Alamat pengirim'), null, ['nullable', 'email']),
+
+            new SettingDefinition('api.rate_limit', SettingType::Integer, SettingGroup::Api, __('Batas permintaan per menit'), 120, ['required', 'integer', 'between:10,3000'], __('Berlaku untuk setiap token.')),
+            new SettingDefinition('api.token_max_days', SettingType::Integer, SettingGroup::Api, __('Masa berlaku token terlama (hari)'), 365, ['required', 'integer', 'between:1,1095'], __('Token yang sudah dibuat tidak berubah.')),
         );
     }
 

@@ -35,6 +35,8 @@ use App\Domain\Evaluation\Models\EvaluationResult;
 use App\Domain\Evaluation\Models\EvaluationScore;
 use App\Domain\Evaluation\Policies\EvaluationScorePolicy;
 use App\Domain\Installation\Policies\ImportBatchPolicy;
+use App\Domain\Integration\Models\ApiToken;
+use App\Domain\Integration\Policies\ApiTokenPolicy;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Invoicing\Models\InvoiceItem;
 use App\Domain\Invoicing\Models\InvoiceMatchResult;
@@ -131,14 +133,18 @@ use App\Support\Settings\SettingsRegistry;
 use App\Support\Templates\DocumentTemplate;
 use Filament\Resources\Resource;
 use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 use RuntimeException;
 use Spatie\Activitylog\Support\CauserResolver;
 use Spatie\Permission\Models\Permission;
@@ -238,9 +244,14 @@ class AppServiceProvider extends ServiceProvider
             'performance_criterion' => PerformanceCriterion::class,
             'vendor_evaluation' => VendorEvaluation::class,
             'report_export' => ReportExport::class,
+            'api_token' => ApiToken::class,
         ]);
 
         $this->registerPolicies();
+
+        Sanctum::usePersonalAccessTokenModel(ApiToken::class);
+        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(app(Settings::class)->integer('api.rate_limit'))
+            ->by('api:'.($request->user()?->currentAccessToken()?->getKey() ?? $request->ip())));
 
         Password::defaults(fn (): Password => Password::min(12)->letters()->mixedCase()->numbers());
 
@@ -343,6 +354,7 @@ class AppServiceProvider extends ServiceProvider
             PerformanceCriterion::class => PerformanceCriterionPolicy::class,
             VendorEvaluation::class => VendorEvaluationPolicy::class,
             ReportExport::class => ReportExportPolicy::class,
+            ApiToken::class => ApiTokenPolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,

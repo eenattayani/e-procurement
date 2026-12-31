@@ -5,6 +5,7 @@ namespace App\Domain\Administration\Models;
 use App\Domain\Administration\Concerns\InteractsWithMfa;
 use App\Domain\Administration\Contracts\RequiresMfa;
 use App\Domain\Administration\Enums\RoleName;
+use App\Domain\Integration\Models\ApiToken;
 use App\Support\Audit\Auditable;
 use App\Support\Settings\Settings;
 use Database\Factories\UserFactory;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -33,6 +35,9 @@ class User extends Authenticatable implements FilamentUser, RequiresMfa
 {
     /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, HasRoles, InteractsWithMfa, Notifiable;
+
+    /** @use HasApiTokens<ApiToken> */
+    use HasApiTokens;
 
     protected string $guard_name = 'web';
 

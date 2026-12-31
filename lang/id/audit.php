@@ -5,6 +5,7 @@ return [
         'created' => 'Dibuat',
         'updated' => 'Diubah',
         'deleted' => 'Dihapus',
+        'api_token' => ['created' => 'Token API dibuat', 'revoked' => 'Token API dicabut'],
         'user' => ['roles_changed' => 'Peran pengguna diubah', 'initial_admin_created' => 'Admin pertama dibuat'],
         'role' => ['created' => 'Peran dibuat', 'updated' => 'Peran diubah', 'deleted' => 'Peran dihapus'],
         'installation' => ['completed' => 'Instalasi selesai', 'updated' => 'Versi aplikasi diperbarui'],
@@ -235,5 +236,6 @@ return [
         'performance_criterion' => 'Kriteria kinerja',
         'vendor_evaluation' => 'Penilaian vendor',
         'report_export' => 'Ekspor laporan',
+        'api_token' => 'Token API',
     ],
 ];

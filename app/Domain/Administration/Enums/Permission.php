@@ -47,6 +47,8 @@ enum Permission: string
     case InvoicesPay = 'invoices.pay';
     case PerformanceView = 'performance.view';
     case PerformanceManage = 'performance.manage';
+    case ApiTokensCreate = 'api_tokens.create';
+    case ApiTokensManage = 'api_tokens.manage';
 
     public function label(): string
     {
@@ -94,6 +96,8 @@ enum Permission: string
             self::InvoicesPay => __('Mencatat pembayaran invoice'),
             self::PerformanceView => __('Melihat penilaian kinerja vendor'),
             self::PerformanceManage => __('Menilai kinerja vendor'),
+            self::ApiTokensCreate => __('Membuat token API untuk akun sendiri'),
+            self::ApiTokensManage => __('Melihat dan mencabut semua token API'),
         };
     }
 
@@ -128,6 +132,8 @@ enum Permission: string
             self::InvoicesPay => [RoleName::Finance],
             self::PerformanceView => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Management, RoleName::Auditor],
             self::PerformanceManage => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
+            self::ApiTokensCreate => [RoleName::SuperAdmin, RoleName::Finance],
+            self::ApiTokensManage => [RoleName::SuperAdmin],
         };
     }
 }

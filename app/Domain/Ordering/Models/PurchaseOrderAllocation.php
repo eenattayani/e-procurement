@@ -2,6 +2,7 @@
 
 namespace App\Domain\Ordering\Models;
 
+use App\Domain\Budget\Models\Budget;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Requisition\Models\PurchaseRequisitionItem;
 use Illuminate\Database\Eloquent\Builder;
@@ -54,6 +55,12 @@ class PurchaseOrderAllocation extends Model
     public function orderItem(): BelongsTo
     {
         return $this->belongsTo(PurchaseOrderItem::class, 'po_item_id');
+    }
+
+    /** @return BelongsTo<Budget, $this> */
+    public function budget(): BelongsTo
+    {
+        return $this->belongsTo(Budget::class);
     }
 
     /** @return BelongsTo<PurchaseRequisitionItem, $this> */

@@ -5,6 +5,7 @@ namespace App\Domain\Administration\Actions;
 use App\Domain\Administration\Enums\RoleName;
 use App\Domain\Administration\Models\Role;
 use App\Domain\Administration\Models\User;
+use App\Domain\Integration\Actions\RevokeApiToken;
 use App\Support\Actions\Action;
 use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
@@ -18,6 +19,8 @@ use Illuminate\Validation\Rule;
 
 class SaveUser extends Action
 {
+    public function __construct(private readonly RevokeApiToken $tokens) {}
+
     /** @param array{name?: mixed, email?: mixed, division_id?: mixed, is_active?: mixed, roles?: mixed} $data */
     public function execute(User $actor, array $data, ?User $user = null): User
     {
@@ -50,6 +53,10 @@ class SaveUser extends Action
             }
 
             $user->fill([...collect($validated)->except('roles')->all()])->save();
+
+            if (! $isNew && ! $user->is_active) {
+                $this->tokens->revokeAll($user);
+            }
 
             if ($oldRoles !== $newRoles) {
                 $user->syncRoles($newRoles);

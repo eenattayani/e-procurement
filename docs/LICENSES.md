@@ -1,6 +1,6 @@
 # Lisensi dependensi
 
-Diperiksa 31-12-2026 dari `composer.lock` (173 paket) dan `package-lock.json` (77 paket). Perbarui setiap kali dependensi berubah.
+Diperiksa 31-12-2026 dari `composer.lock` (174 paket) dan `package-lock.json` (77 paket). Perbarui setiap kali dependensi berubah.
 
 ## Dependensi langsung
 
@@ -10,6 +10,7 @@ Diperiksa 31-12-2026 dari `composer.lock` (173 paket) dan `package-lock.json` (7
 | barryvdh/laravel-dompdf | 3.1.2 | MIT |
 | filament/filament | 5.12.7 | MIT |
 | laravel/framework | 13.50.0 | MIT |
+| laravel/sanctum | 4.5.0 | MIT |
 | laravel/tinker | 3.2.0 | MIT |
 | openspout/openspout | 4.33.3 | MIT |
 | spatie/laravel-activitylog | 5.1.9 | MIT |
@@ -44,9 +45,3 @@ Paket npm hanya dipakai saat build dan tidak ikut dalam aplikasi yang berjalan. 
 |---|---|---|
 | lightningcss 1.33.0 dan biner per platform | MPL-2.0 | Dependensi wajib Vite dan Tailwind. Tidak dimodifikasi. Lihat K-30 |
 | graceful-fs 4.2.12 | BlueOak-1.0.0 | Permisif, setara MIT |
-
-## Direncanakan
-
-| Paket | Lisensi | Fase |
-|---|---|---|
-| laravel/sanctum, dedoc/scramble | MIT | 8 |

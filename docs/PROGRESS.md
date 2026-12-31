@@ -161,8 +161,8 @@ Catatan fase:
 
 ## Fase 8 - API, pengerasan, serah terima
 
-- [ ] 8.1 REST API v1: token, cakupan, pembatasan laju (M16). Setelahnya ulangi uji 5.13 untuk modul REST API (PRD 9.4 butir 2)
-- [ ] 8.2 Dokumentasi OpenAPI (M16)
+- [x] 8.1 REST API v1: token, cakupan, pembatasan laju (M16), dan uji 5.13 dengan modul REST API dimatikan (PRD 9.4 butir 2)
+- [x] 8.2 Dokumentasi OpenAPI (M16)
 - [ ] 8.3 Uji keamanan OWASP dan uji akses API (PRD 6)
 - [ ] 8.4 Uji kinerja 10.000 PO dan pemeriksaan N+1 (PRD 6)
 - [ ] 8.5 Docker Compose (CLAUDE.md)

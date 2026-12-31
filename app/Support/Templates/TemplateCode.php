@@ -7,6 +7,8 @@ enum TemplateCode: string
     case AccountCreated = 'account_created';
     case PasswordChanged = 'password_changed';
     case MfaReset = 'mfa_reset';
+    case ApiTokenCreated = 'api_token_created';
+    case BackupProblem = 'backup_problem';
     case VendorSubmitted = 'vendor_submitted';
     case VendorRevisionRequested = 'vendor_revision_requested';
     case VendorActivated = 'vendor_activated';
@@ -76,6 +78,8 @@ enum TemplateCode: string
             self::AccountCreated => __('Akun baru dibuat'),
             self::PasswordChanged => __('Kata sandi diubah'),
             self::MfaReset => __('2FA direset admin'),
+            self::ApiTokenCreated => __('Token API dibuat'),
+            self::BackupProblem => __('Backup bermasalah'),
             self::VendorSubmitted => __('Pendaftaran vendor diajukan'),
             self::VendorRevisionRequested => __('Pendaftaran vendor perlu revisi'),
             self::VendorActivated => __('Vendor diaktifkan'),
@@ -153,6 +157,8 @@ enum TemplateCode: string
         return $common + match ($this) {
             self::AccountCreated => ['email' => __('Email untuk masuk')],
             self::PasswordChanged, self::MfaReset => ['waktu' => __('Waktu kejadian')],
+            self::BackupProblem => ['masalah' => __('Penyebab')],
+            self::ApiTokenCreated => ['integrasi' => __('Nama token'), 'waktu' => __('Waktu kejadian')],
             self::VendorSubmitted => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor vendor')],
             self::VendorRevisionRequested => ['vendor' => __('Nama vendor'), 'catatan' => __('Catatan petugas')],
             self::VendorActivated => ['vendor' => __('Nama vendor')],
@@ -222,6 +228,8 @@ enum TemplateCode: string
             self::AccountCreated => 'Akun {{ nama_produk }} Anda',
             self::PasswordChanged => 'Kata sandi {{ nama_produk }} Anda diubah',
             self::MfaReset => '2FA akun {{ nama_produk }} Anda direset',
+            self::ApiTokenCreated => 'Token API {{ integrasi }} dibuat',
+            self::BackupProblem => 'Backup {{ nama_produk }} perlu diperiksa',
             self::VendorSubmitted => 'Pendaftaran vendor {{ vendor }} menunggu pemeriksaan',
             self::VendorRevisionRequested => 'Pendaftaran {{ vendor }} perlu diperbaiki',
             self::VendorActivated => '{{ vendor }} sudah menjadi vendor aktif',
@@ -293,6 +301,8 @@ enum TemplateCode: string
             self::AccountCreated => "Halo {{ nama }},\n\nAkun Anda di {{ nama_produk }} {{ nama_perusahaan }} sudah dibuat. Masuk dengan email {{ email }}.\n\nBuat kata sandi lewat tombol di bawah. Tautan berlaku 60 menit. Bila sudah lewat, gunakan \"Lupa kata sandi\" di halaman masuk.",
             self::PasswordChanged => "Halo {{ nama }},\n\nKata sandi akun Anda diubah pada {{ waktu }}. Bila bukan Anda yang melakukannya, segera hubungi administrator.",
             self::MfaReset => "Halo {{ nama }},\n\nAdministrator mereset autentikasi dua langkah akun Anda pada {{ waktu }}. Aktifkan kembali saat Anda masuk. Bila Anda tidak memintanya, segera hubungi administrator.",
+            self::BackupProblem => "Halo {{ nama }},\n\n{{ masalah }}\n\nTanpa backup yang sah, data tidak dapat dipulihkan bila server rusak. Minta pengelola server memeriksanya hari ini.",
+            self::ApiTokenCreated => "Halo {{ nama }},\n\nToken API {{ integrasi }} dibuat untuk akun Anda pada {{ waktu }}. Bila bukan Anda yang membuatnya, cabut token itu di halaman Token API dan segera ganti kata sandi Anda.",
             self::VendorSubmitted => "Halo {{ nama }},\n\n{{ vendor }} ({{ nomor }}) mengajukan pendaftaran. Periksa dokumennya, lalu aktifkan atau minta perbaikan.",
             self::VendorRevisionRequested => "Halo {{ nama }},\n\nPendaftaran {{ vendor }} perlu diperbaiki.\n\nCatatan: {{ catatan }}\n\nPerbaiki datanya di portal vendor, lalu ajukan kembali.",
             self::VendorActivated => "Halo {{ nama }},\n\nPendaftaran {{ vendor }} sudah disetujui. Perusahaan Anda kini dapat diundang dalam pengadaan {{ nama_perusahaan }}.",
