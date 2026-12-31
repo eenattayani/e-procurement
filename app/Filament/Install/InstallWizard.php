@@ -84,7 +84,7 @@ class InstallWizard extends SimplePage
 
     public function getMaxWidth(): Width
     {
-        return Width::FiveExtraLarge;
+        return Width::SixExtraLarge;
     }
 
     public function form(Schema $schema): Schema
@@ -126,7 +126,8 @@ class InstallWizard extends SimplePage
             throw $exception;
         }
 
-        $this->data = [];
+        // Hanya rahasia yang dibuang. Mengosongkan semua isian membuat kolom gambar meminta data lagi ke halaman yang sudah terkunci.
+        $this->data = [...$this->data ?? [], 'code' => null, 'admin' => [], 'settings' => [...$this->data['settings'] ?? [], 'mail__password' => null]];
         Notification::make()->success()->title(__('Instalasi selesai'))
             ->body(__('Masuk dengan akun admin. Setelah itu impor pengguna, lalu tetapkan kepala setiap divisi agar PR dapat diajukan.'))->persistent()->send();
         $this->redirect((string) Filament::getPanel('admin')->getLoginUrl());
@@ -147,7 +148,7 @@ class InstallWizard extends SimplePage
 
     private function adminStep(): Step
     {
-        return Step::make(__('Admin pertama'))->statePath('admin')->columns(2)->schema([
+        return Step::make(__('Admin'))->statePath('admin')->columns(2)->schema([
             TextInput::make('name')->label(__('Nama'))->required()->maxLength(150),
             TextInput::make('email')->label(__('Email'))->email()->required()->maxLength(255),
             TextInput::make('password')->label(__('Kata sandi'))->password()->revealable()->required()->rule(Password::defaults())->autocomplete('new-password')
@@ -181,7 +182,7 @@ class InstallWizard extends SimplePage
     {
         $type = fn (Get $get): ?ApprovalDocumentType => ApprovalStepsField::type($get('document_type'));
 
-        return Step::make(__('Matriks persetujuan'))->schema([
+        return Step::make(__('Persetujuan'))->schema([
             Repeater::make('rules')->label(__('Matriks persetujuan'))->hiddenLabel()->minItems(1)->required()->collapsed()->reorderable(false)->columns(2)
                 ->addActionLabel(__('Tambah aturan'))
                 ->helperText(__('Nilai awal mengikuti praktik umum. Buka aturan untuk mengubahnya. Jenis dokumen tanpa aturan tidak dapat diajukan.'))

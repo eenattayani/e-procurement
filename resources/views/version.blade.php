@@ -1,1 +1,1 @@
-<p class="px-6 py-3 text-xs text-gray-500 dark:text-gray-400">{{ __('Versi :version', ['version' => \App\Support\Version::CURRENT]) }}</p>
+<p class="fi-sidebar-version" style="padding: .75rem 1.5rem; font-size: .75rem; opacity: .65">{{ __('Versi :version', ['version' => \App\Support\Version::CURRENT]) }}</p>
