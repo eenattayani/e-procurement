@@ -3,9 +3,16 @@
 use App\Domain\Administration\Models\Division;
 use App\Domain\Administration\Models\User;
 use App\Domain\Approval\ApprovalInbox;
+use App\Domain\Contract\Enums\ContractStatus;
+use App\Domain\Contract\Models\Contract;
+use App\Domain\Invoicing\Enums\InvoiceStatus;
+use App\Domain\Invoicing\Models\Invoice;
+use App\Domain\Invoicing\PayablesAging;
 use App\Domain\Master\Models\Item;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\PurchaseOrder;
+use App\Domain\Receiving\Enums\ReceiptStatus;
+use App\Domain\Receiving\Models\Receipt;
 use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
@@ -57,6 +64,7 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
         SourcingStatus::Draft, SourcingStatus::Published, SourcingStatus::Closed, SourcingStatus::Evaluation, SourcingStatus::AwardApproval, SourcingStatus::Awarded, SourcingStatus::Cancelled,
     ])->and(PurchaseOrder::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
         OrderStatus::Draft, OrderStatus::PendingApproval, OrderStatus::Approved, OrderStatus::Sent, OrderStatus::Acknowledged,
+        OrderStatus::PartiallyReceived, OrderStatus::Received, OrderStatus::Closed,
     ]);
 
     expect(SourcingPackage::query()->where('type', SourcingType::Tender)->distinct()->pluck('status')->all())->toEqualCanonicalizing([
@@ -64,8 +72,16 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
         SourcingStatus::Objection, SourcingStatus::Completed, SourcingStatus::Failed,
     ])->and(SourcingPackage::query()->where('type', SourcingType::Tender)->get()->contains(fn (SourcingPackage $package): bool => $package->acceptsBids()))->toBeTrue();
 
-    // Setiap penyetuju punya antrean: kepala divisi, Procurement Manager, dan Management.
-    foreach (['head', 'head2', 'manager', 'management'] as $approver) {
+    // Kontrak hampir berakhir, kontrak menunggu persetujuan, dan invoice pada setiap tahap (PRD 7).
+    expect(Contract::query()->where('status', ContractStatus::Active)->whereBetween('ends_at', [now()->toDateString(), now()->addDays(30)->toDateString()])->exists())->toBeTrue()
+        ->and(Contract::query()->where('status', ContractStatus::PendingApproval)->exists())->toBeTrue()
+        ->and(Receipt::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([ReceiptStatus::Draft, ReceiptStatus::Inspected, ReceiptStatus::Posted])
+        ->and(Invoice::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
+            InvoiceStatus::Draft, InvoiceStatus::Submitted, InvoiceStatus::Verification, InvoiceStatus::Mismatch, InvoiceStatus::Approved, InvoiceStatus::PartiallyPaid, InvoiceStatus::Paid,
+        ])->and(app(PayablesAging::class)->summary()['d30']['count'])->toBeGreaterThan(0);
+
+    // Setiap penyetuju punya antrean.
+    foreach (['head', 'head2', 'manager', 'management', 'finance', 'legal2'] as $approver) {
         expect(app(ApprovalInbox::class)->pendingFor(User::query()->where('email', "{$approver}@demo.test")->sole())->count())->toBeGreaterThan(0);
     }
 

@@ -6,8 +6,6 @@ use App\Domain\Administration\Models\User;
 use App\Domain\Evaluation\Actions\LockEvaluation;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Evaluation\Models\AwardItem;
-use App\Domain\Master\Models\PaymentTerm;
-use App\Domain\Master\Models\Tax;
 use App\Domain\Ordering\Actions\AcknowledgePurchaseOrder;
 use App\Domain\Ordering\Actions\RecordDirectQuote;
 use App\Domain\Ordering\Actions\RevisePurchaseOrder;
@@ -237,25 +235,6 @@ class DemoSourcingSeeder extends Seeder
         return app(SavePurchaseOrder::class)->execute($this->users['officer'], [
             ...$this->terms(), 'lines' => $award->items->map(fn (AwardItem $item): array => ['id' => $item->id, 'quantity' => $quantity ?? $item->quantity])->all(),
         ], $award);
-    }
-
-    private function approvedOrder(PurchaseOrder $order, int $daysAgo): PurchaseOrder
-    {
-        app(SubmitPurchaseOrder::class)->execute($this->users['officer'], $order);
-        $this->daysAgo($daysAgo);
-        $this->approve($order->refresh(), ['manager', 'management', 'finance']);
-
-        return $order->refresh();
-    }
-
-    /** @return array<string, mixed> */
-    private function terms(): array
-    {
-        return [
-            'payment_term_id' => PaymentTerm::query()->where('code', 'NET30')->firstOrFail()->id, 'delivery_at' => $this->now->copy()->addDays(21)->toDateString(),
-            'delivery_address' => 'Gudang Operasional, Jalan Contoh No. 5, Jakarta (fiktif)', 'note' => null, 'withholding_tax_id' => null,
-            'tax_id' => Tax::query()->where('code', 'PPN')->validOn(Date::now()->toDateString())->firstOrFail()->id,
-        ];
     }
 
     private function vendorUser(int $vendorId): VendorUser

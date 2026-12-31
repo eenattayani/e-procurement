@@ -9,14 +9,19 @@ use App\Domain\Evaluation\Actions\SaveScores;
 use App\Domain\Evaluation\Enums\CriterionStage;
 use App\Domain\Evaluation\Models\EvaluationCriterion;
 use App\Domain\Evaluation\Models\EvaluationResult;
+use App\Domain\Master\Models\PaymentTerm;
+use App\Domain\Master\Models\Tax;
+use App\Domain\Ordering\Actions\SubmitPurchaseOrder;
+use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Sourcing\Actions\SubmitBid;
 use App\Domain\Sourcing\Models\SourcingItem;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Vendor\Models\VendorUser;
 use Database\Seeders\DemoPdf;
+use Illuminate\Support\Facades\Date;
 
-/** Langkah pengadaan yang sama untuk contoh RFQ dan tender. Dipakai bersama BuildsDocuments. */
+/** Langkah pengadaan yang sama untuk contoh RFQ, tender, dan pemenuhan PO. Dipakai bersama BuildsDocuments. */
 trait RunsSourcing
 {
     private Budget $budget;
@@ -63,6 +68,25 @@ trait RunsSourcing
     {
         $winners = $package->results()->where('rank', 1)->get()->toBase()->mapWithKeys(fn (EvaluationResult $result): array => [$result->sourcing_item_id ?? 0 => $result->participant_id])->all();
         app(ProposeAward::class)->execute($this->users['officer'], $package->refresh(), ['winners' => $winners]);
+    }
+
+    private function approvedOrder(PurchaseOrder $order, int $daysAgo): PurchaseOrder
+    {
+        app(SubmitPurchaseOrder::class)->execute($this->users['officer'], $order);
+        $this->daysAgo($daysAgo);
+        $this->approve($order->refresh(), ['manager', 'management', 'finance']);
+
+        return $order->refresh();
+    }
+
+    /** @return array<string, mixed> */
+    private function terms(): array
+    {
+        return [
+            'payment_term_id' => PaymentTerm::query()->where('code', 'NET30')->firstOrFail()->id, 'delivery_at' => $this->now->copy()->addDays(21)->toDateString(),
+            'delivery_address' => 'Gudang Operasional, Jalan Contoh No. 5, Jakarta (fiktif)', 'note' => null, 'withholding_tax_id' => null,
+            'tax_id' => Tax::query()->where('code', 'PPN')->validOn(Date::now()->toDateString())->firstOrFail()->id,
+        ];
     }
 
     private function participant(SourcingPackage $package, int $vendor): int

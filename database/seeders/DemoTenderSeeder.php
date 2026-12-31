@@ -58,7 +58,7 @@ class DemoTenderSeeder extends Seeder
         }
     }
 
-    /** Sampai selesai, dengan jaminan pelaksanaan. PO dapat langsung dibuat dari sini. */
+    /** Sampai selesai, dengan jaminan pelaksanaan. Kontraknya dibuat DemoFulfillmentSeeder. */
     private function completed(): void
     {
         $package = $this->decided('Laptop kantor wilayah barat', [['TI-001', '18']], [1, 2, 8], [['14300000'], ['13900000'], ['14100000']], daysAgo: 40);
