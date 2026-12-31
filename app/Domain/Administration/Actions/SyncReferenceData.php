@@ -8,6 +8,8 @@ use App\Domain\Administration\Models\Role;
 use App\Domain\Approval\Enums\ApprovalDocumentType;
 use App\Domain\Approval\Enums\ApproverType;
 use App\Domain\Approval\Models\ApprovalRule;
+use App\Domain\Performance\Enums\CriterionSource;
+use App\Domain\Performance\Models\PerformanceCriterion;
 use App\Domain\Vendor\Models\VendorDocumentType;
 use App\Support\Actions\Action;
 use App\Support\Numbering\DocumentNumberFormat;
@@ -66,6 +68,16 @@ class SyncReferenceData extends Action
                     VendorDocumentType::query()->create(['code' => $code, 'name' => $name, 'is_required' => true]);
                 }
             }
+
+            // Bobot awal sesuai PRD M14.
+            if (PerformanceCriterion::query()->doesntExist()) {
+                foreach ([
+                    ['Kualitas', '30', CriterionSource::Quality], ['Ketepatan waktu', '25', CriterionSource::Timeliness], ['Harga', '15', CriterionSource::Manual],
+                    ['Kepatuhan', '15', CriterionSource::Manual], ['Pelayanan', '15', CriterionSource::Manual],
+                ] as $index => [$name, $weight, $source]) {
+                    PerformanceCriterion::query()->create(['name' => $name, 'weight' => $weight, 'source' => $source, 'sequence' => $index + 1]);
+                }
+            }
         });
     }
 
@@ -94,6 +106,7 @@ class SyncReferenceData extends Action
             [ApprovalDocumentType::Contract, 'Kontrak', '0', null, [$role(RoleName::Legal), $role(RoleName::Management)]],
             [ApprovalDocumentType::ContractAmendment, 'Addendum kontrak', '0', null, [$role(RoleName::Legal), $role(RoleName::Management)]],
             [ApprovalDocumentType::Invoice, 'Invoice', '0', null, [$role(RoleName::Finance)]],
+            [ApprovalDocumentType::VendorEvaluation, 'Penilaian kinerja vendor', '0', null, [$manager]],
         ];
         $configured = ApprovalRule::query()->distinct()->pluck('document_type')->all();
 

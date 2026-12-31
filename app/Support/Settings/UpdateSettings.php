@@ -78,7 +78,7 @@ class UpdateSettings extends Action
         $rules = $labels = [];
         // Pengaturan yang dibandingkan dengan pengaturan lain memakai nilai saat ini bila tidak ikut diubah.
         $data = collect($this->registry->all())
-            ->filter(fn (SettingDefinition $definition): bool => $definition->type === SettingType::Money)
+            ->filter(fn (SettingDefinition $definition): bool => in_array($definition->type, [SettingType::Money, SettingType::Integer], true))
             ->mapWithKeys(fn (SettingDefinition $definition): array => [$definition->field() => $this->settings->get($definition->key)])
             ->all();
 

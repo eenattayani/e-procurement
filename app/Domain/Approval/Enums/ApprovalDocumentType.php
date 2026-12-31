@@ -17,6 +17,7 @@ enum ApprovalDocumentType: string
     case Contract = 'contract';
     case ContractAmendment = 'contract_amendment';
     case Invoice = 'invoice';
+    case VendorEvaluation = 'vendor_evaluation';
 
     public function label(): string
     {
@@ -30,6 +31,7 @@ enum ApprovalDocumentType: string
             self::Contract => __('Kontrak'),
             self::ContractAmendment => __('Addendum kontrak'),
             self::Invoice => __('Invoice'),
+            self::VendorEvaluation => __('Penilaian kinerja vendor'),
         };
     }
 
@@ -38,24 +40,25 @@ enum ApprovalDocumentType: string
         return match ($this) {
             self::ProcurementPlan => Module::Planning,
             self::Contract, self::ContractAmendment => Module::Contract,
+            self::VendorEvaluation => Module::VendorPerformance,
             default => null,
         };
     }
 
     public function hasDivision(): bool
     {
-        return ! in_array($this, [self::VendorBlacklist, self::Contract, self::ContractAmendment], true);
+        return ! in_array($this, [self::VendorBlacklist, self::Contract, self::ContractAmendment, self::VendorEvaluation], true);
     }
 
     public function hasAmount(): bool
     {
-        return $this !== self::VendorBlacklist;
+        return ! in_array($this, [self::VendorBlacklist, self::VendorEvaluation], true);
     }
 
     /** Usulan yang tidak memiliki draft hanya dapat disetujui atau ditolak, lalu diajukan ulang. */
     public function allowsRevision(): bool
     {
-        return in_array($this, [self::PurchaseRequisition, self::ProcurementPlan, self::Award, self::PurchaseOrder, self::Contract, self::Invoice], true);
+        return in_array($this, [self::PurchaseRequisition, self::ProcurementPlan, self::Award, self::PurchaseOrder, self::Contract, self::Invoice, self::VendorEvaluation], true);
     }
 
     /** @return list<self> Jenis yang modulnya aktif */

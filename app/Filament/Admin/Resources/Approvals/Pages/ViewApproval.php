@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\Approvals\Pages;
 
 use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Ordering\Models\PurchaseOrder;
+use App\Domain\Performance\Models\VendorEvaluation;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Requisition\Models\ProcurementMethodChange;
 use App\Domain\Requisition\Models\PurchaseRequisition;
@@ -16,6 +17,7 @@ use App\Filament\Admin\Resources\PurchaseOrders\PurchaseOrderResource;
 use App\Filament\Admin\Resources\Requisitions\RequisitionResource;
 use App\Filament\Admin\Resources\Sourcing\SourcingResource;
 use App\Filament\Admin\Resources\Tenders\TenderResource;
+use App\Filament\Admin\Resources\VendorEvaluations\VendorEvaluationResource;
 use App\Filament\Admin\Resources\Vendors\VendorResource;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ViewRecord;
@@ -62,6 +64,7 @@ class ViewApproval extends ViewRecord
             $document instanceof VendorBlacklist => [VendorResource::class, $document->vendor],
             $document instanceof SourcingPackage => [$document->isTender() ? TenderResource::class : SourcingResource::class, $document],
             $document instanceof PurchaseOrder => [PurchaseOrderResource::class, $document],
+            $document instanceof VendorEvaluation => [VendorEvaluationResource::class, $document],
             default => [null, null],
         };
 

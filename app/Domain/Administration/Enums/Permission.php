@@ -45,6 +45,8 @@ enum Permission: string
     case InvoicesView = 'invoices.view';
     case InvoicesVerify = 'invoices.verify';
     case InvoicesPay = 'invoices.pay';
+    case PerformanceView = 'performance.view';
+    case PerformanceManage = 'performance.manage';
 
     public function label(): string
     {
@@ -90,6 +92,8 @@ enum Permission: string
             self::InvoicesView => __('Melihat semua invoice dan umur utang'),
             self::InvoicesVerify => __('Memeriksa invoice dan mengajukan persetujuannya'),
             self::InvoicesPay => __('Mencatat pembayaran invoice'),
+            self::PerformanceView => __('Melihat penilaian kinerja vendor'),
+            self::PerformanceManage => __('Menilai kinerja vendor'),
         };
     }
 
@@ -122,6 +126,8 @@ enum Permission: string
             self::InvoicesView => [RoleName::Finance, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Management, RoleName::Auditor],
             self::InvoicesVerify => [RoleName::Finance],
             self::InvoicesPay => [RoleName::Finance],
+            self::PerformanceView => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Management, RoleName::Auditor],
+            self::PerformanceManage => [RoleName::ProcurementOfficer, RoleName::ProcurementManager],
         };
     }
 }

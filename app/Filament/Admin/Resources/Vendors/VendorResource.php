@@ -14,6 +14,7 @@ use App\Filament\Admin\Resources\Vendors\Pages\ListVendors;
 use App\Filament\Admin\Resources\Vendors\Pages\ViewVendor;
 use App\Filament\Admin\Resources\Vendors\RelationManagers\BlacklistsRelationManager;
 use App\Filament\Admin\Resources\Vendors\RelationManagers\ContractsRelationManager;
+use App\Filament\Admin\Resources\Vendors\RelationManagers\EvaluationsRelationManager;
 use App\Filament\Admin\Resources\Vendors\RelationManagers\InvoicesRelationManager;
 use App\Filament\Admin\Resources\Vendors\RelationManagers\ParticipationsRelationManager;
 use App\Filament\Admin\Resources\Vendors\RelationManagers\PurchaseOrdersRelationManager;
@@ -118,6 +119,7 @@ class VendorResource extends Resource
             ContractsRelationManager::class,
             PurchaseOrdersRelationManager::class,
             InvoicesRelationManager::class,
+            EvaluationsRelationManager::class,
         ];
     }
 

@@ -6,6 +6,7 @@ use App\Domain\Contract\Models\Contract;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Master\Models\Category;
 use App\Domain\Ordering\Models\PurchaseOrder;
+use App\Domain\Performance\Models\VendorEvaluation;
 use App\Domain\Sourcing\Models\SourcingParticipant;
 use App\Domain\Vendor\Enums\VendorStatus;
 use App\Support\Audit\Auditable;
@@ -121,6 +122,12 @@ class Vendor extends Model implements AcceptsCustomFields, BelongsToVendor
     public function participations(): HasMany
     {
         return $this->hasMany(SourcingParticipant::class);
+    }
+
+    /** @return HasMany<VendorEvaluation, $this> */
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(VendorEvaluation::class);
     }
 
     /** @return BelongsToMany<Category, $this> */

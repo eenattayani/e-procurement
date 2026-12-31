@@ -152,6 +152,14 @@ return [
             'payment_recorded' => 'Pembayaran sebagian dicatat',
             'paid' => 'Invoice lunas',
         ],
+        'evaluation' => [
+            'created' => 'Penilaian dibuat',
+            'scored' => 'Nilai diubah',
+            'refreshed' => 'Usulan sistem dihitung ulang',
+            'submitted' => 'Penilaian diajukan',
+            'finalized' => 'Penilaian disetujui dan final',
+            'returned' => 'Penilaian kembali ke draft',
+        ],
         'mfa' => ['enabled' => '2FA diaktifkan', 'disabled' => '2FA dimatikan', 'recovery_codes_changed' => 'Kode pemulihan 2FA diubah'],
         'password' => ['changed' => 'Kata sandi diubah', 'reset' => 'Kata sandi direset lewat email'],
     ],
@@ -220,5 +228,7 @@ return [
         'invoice_payment' => 'Pembayaran',
         'contract_obligation' => 'Kewajiban kontrak',
         'contract_amendment' => 'Addendum kontrak',
+        'performance_criterion' => 'Kriteria kinerja',
+        'vendor_evaluation' => 'Penilaian vendor',
     ],
 ];

@@ -127,8 +127,8 @@ Bagian yang mengikuti fase lain:
 
 ## Fase 6 - Kinerja, dashboard, laporan, demo
 
-- [ ] 6.0 Riwayat transaksi di halaman detail vendor (M05)
-- [ ] 6.1 Kriteria, usulan nilai otomatis, grade, tren (M14)
+- [x] 6.0 Riwayat transaksi di halaman detail vendor (M05)
+- [x] 6.1 Kriteria, usulan nilai otomatis, grade, tren (M14)
 - [ ] 6.2 Query metrik bersama untuk dashboard dan laporan (M01, M15)
 - [ ] 6.3 Dashboard per peran dengan filter dan tautan sumber (M01)
 - [ ] 6.4 Laporan, umur proses, penghematan (M15)

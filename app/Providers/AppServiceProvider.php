@@ -55,6 +55,10 @@ use App\Domain\Ordering\Models\PurchaseOrderVersion;
 use App\Domain\Ordering\Policies\DirectQuotePolicy;
 use App\Domain\Ordering\Policies\OrderChildPolicy;
 use App\Domain\Ordering\Policies\PurchaseOrderPolicy;
+use App\Domain\Performance\Models\PerformanceCriterion;
+use App\Domain\Performance\Models\VendorEvaluation;
+use App\Domain\Performance\Policies\PerformanceCriterionPolicy;
+use App\Domain\Performance\Policies\VendorEvaluationPolicy;
 use App\Domain\Planning\Models\ImportBatch;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
@@ -218,6 +222,8 @@ class AppServiceProvider extends ServiceProvider
             'invoice_payment' => InvoicePayment::class,
             'contract_obligation' => ContractObligation::class,
             'contract_amendment' => ContractAmendment::class,
+            'performance_criterion' => PerformanceCriterion::class,
+            'vendor_evaluation' => VendorEvaluation::class,
         ]);
 
         $this->registerPolicies();
@@ -320,6 +326,8 @@ class AppServiceProvider extends ServiceProvider
             InvoiceItem::class => InvoiceChildPolicy::class,
             InvoiceMatchResult::class => InvoiceChildPolicy::class,
             InvoicePayment::class => InvoiceChildPolicy::class,
+            PerformanceCriterion::class => PerformanceCriterionPolicy::class,
+            VendorEvaluation::class => VendorEvaluationPolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,

@@ -54,6 +54,10 @@ class SettingsRegistry
             new SettingDefinition('invoice.due_basis', SettingType::Select, SettingGroup::Procurement, __('Jatuh tempo dihitung sejak'), 'submitted', ['required', Rule::in(['submitted', 'invoice_date'])], options: fn (): array => ['submitted' => __('Invoice diajukan lengkap'), 'invoice_date' => __('Tanggal invoice')]),
             new SettingDefinition('vendor.registration_open', SettingType::Boolean, SettingGroup::Vendor, __('Buka pendaftaran vendor'), true, ['boolean'], __('Bila ditutup, vendor baru hanya dapat dibuat petugas.')),
             new SettingDefinition('vendor.document_reminder_days', SettingType::String, SettingGroup::Vendor, __('Pengingat dokumen (hari sebelum kedaluwarsa)'), '60,30,7', ['required', 'regex:/^[1-9]\d{0,2}(,[1-9]\d{0,2}){0,5}$/'], __('Angka dipisah koma tanpa spasi. Contoh: 60,30,7.')),
+            new SettingDefinition('performance.period', SettingType::Select, SettingGroup::Vendor, __('Periode penilaian kinerja'), 'quarter', ['required', Rule::in(['quarter', 'semester', 'year'])], options: fn (): array => ['quarter' => __('Triwulan'), 'semester' => __('Semester'), 'year' => __('Tahun')]),
+            new SettingDefinition('performance.grade_a', SettingType::Integer, SettingGroup::Vendor, __('Nilai minimum grade A'), 85, ['required', 'integer', 'max:100', 'gt:performance__grade_b']),
+            new SettingDefinition('performance.grade_b', SettingType::Integer, SettingGroup::Vendor, __('Nilai minimum grade B'), 70, ['required', 'integer', 'max:100', 'gt:performance__grade_c']),
+            new SettingDefinition('performance.grade_c', SettingType::Integer, SettingGroup::Vendor, __('Nilai minimum grade C'), 55, ['required', 'integer', 'between:1,100'], __('Di bawah nilai ini menjadi grade D. Penilaian yang sudah diajukan tidak berubah.')),
 
             new SettingDefinition('files.max_upload_mb', SettingType::Integer, SettingGroup::Files, __('Ukuran maksimal unggahan (MB)'), 10, ['required', 'integer', 'between:1,20'], __('Batas server saat ini 20 MB.')),
 
