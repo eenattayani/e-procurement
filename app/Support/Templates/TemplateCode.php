@@ -59,6 +59,12 @@ enum TemplateCode: string
     case ReceiptReturned = 'receipt_returned';
     case ReceiptCancelled = 'receipt_cancelled';
     case ReceiptMinutes = 'receipt_minutes';
+    case InvoiceSubmitted = 'invoice_submitted';
+    case InvoiceReturned = 'invoice_returned';
+    case InvoiceRejected = 'invoice_rejected';
+    case InvoiceApproved = 'invoice_approved';
+    case InvoicePaid = 'invoice_paid';
+    case OrderClosed = 'order_closed';
 
     public function label(): string
     {
@@ -118,6 +124,12 @@ enum TemplateCode: string
             self::ReceiptReturned => __('Retur barang'),
             self::ReceiptCancelled => __('Penerimaan dibatalkan'),
             self::ReceiptMinutes => __('PDF BAST'),
+            self::InvoiceSubmitted => __('Invoice masuk'),
+            self::InvoiceReturned => __('Invoice dikembalikan'),
+            self::InvoiceRejected => __('Invoice ditolak'),
+            self::InvoiceApproved => __('Invoice disetujui'),
+            self::InvoicePaid => __('Pembayaran invoice'),
+            self::OrderClosed => __('PO ditutup'),
         };
     }
 
@@ -183,6 +195,12 @@ enum TemplateCode: string
             self::ReceiptReturned => ['nomor' => __('Nomor penerimaan'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'tanggal' => __('Tanggal terima'), 'rincian' => __('Barang, jumlah, dan alasan')],
             self::ReceiptCancelled => ['nomor' => __('Nomor penerimaan'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'tanggal' => __('Tanggal terima'), 'alasan' => __('Alasan pembatalan')],
             self::ReceiptMinutes => ['nomor' => __('Nomor penerimaan'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor')],
+            self::InvoiceSubmitted => ['nomor' => __('Nomor invoice vendor'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'total' => __('Total invoice')],
+            self::InvoiceReturned => ['nomor' => __('Nomor invoice vendor'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'total' => __('Total invoice'), 'alasan' => __('Yang perlu diperbaiki')],
+            self::InvoiceRejected => ['nomor' => __('Nomor invoice vendor'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'total' => __('Total invoice'), 'alasan' => __('Alasan penolakan')],
+            self::InvoiceApproved => ['nomor' => __('Nomor invoice vendor'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'total' => __('Total invoice'), 'dibayar' => __('Nominal setelah PPh'), 'tempo' => __('Tanggal jatuh tempo')],
+            self::InvoicePaid => ['nomor' => __('Nomor invoice vendor'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'total' => __('Total invoice'), 'dibayar' => __('Nominal pembayaran'), 'sisa' => __('Sisa tagihan'), 'referensi' => __('Nomor referensi')],
+            self::OrderClosed => ['nomor' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'alasan' => __('Alasan penutupan')],
         };
     }
 
@@ -244,6 +262,12 @@ enum TemplateCode: string
             self::ReceiptReturned => 'Retur barang PO {po}',
             self::ReceiptCancelled => 'Penerimaan {nomor} dibatalkan',
             self::ReceiptMinutes => 'Berita Acara Serah Terima',
+            self::InvoiceSubmitted => 'Invoice {nomor} dari {vendor}',
+            self::InvoiceReturned => 'Invoice {nomor} perlu diperbaiki',
+            self::InvoiceRejected => 'Invoice {nomor} ditolak',
+            self::InvoiceApproved => 'Invoice {nomor} disetujui',
+            self::InvoicePaid => 'Pembayaran invoice {nomor}',
+            self::OrderClosed => 'PO {nomor} ditutup',
         };
     }
 
@@ -305,6 +329,12 @@ enum TemplateCode: string
             self::ReceiptReturned => "Sebagian barang dari penerimaan {nomor} dikembalikan.\n\n{rincian}\n\nJumlah yang dapat ditagih ikut berkurang.",
             self::ReceiptCancelled => "Penerimaan {nomor} untuk PO {po} dibatalkan.\n\nAlasan: {alasan}",
             self::ReceiptMinutes => 'Demikian berita acara ini dibuat sebagai bukti serah terima atas {po} dari {vendor}.',
+            self::InvoiceSubmitted => "{vendor} mengajukan invoice {nomor} untuk PO {po} senilai {total}.\n\nPeriksa kelengkapannya, lalu mulai verifikasi.",
+            self::InvoiceReturned => "Invoice {nomor} untuk PO {po} dikembalikan.\n\nYang perlu diperbaiki: {alasan}\n\nPerbaiki lalu ajukan lagi lewat portal.",
+            self::InvoiceRejected => "Invoice {nomor} untuk PO {po} ditolak.\n\nAlasan: {alasan}",
+            self::InvoiceApproved => "Invoice {nomor} untuk PO {po} disetujui.\n\nYang akan dibayar: {dibayar}\nJatuh tempo: {tempo}",
+            self::InvoicePaid => "Pembayaran untuk invoice {nomor} sudah dilakukan.\n\nNominal: {dibayar}\nReferensi: {referensi}\nSisa tagihan: {sisa}",
+            self::OrderClosed => "PO {nomor} ditutup, sehingga tidak menerima pengiriman lagi. Invoice yang sudah disetujui tetap dibayar.\n\nAlasan: {alasan}",
         };
     }
 

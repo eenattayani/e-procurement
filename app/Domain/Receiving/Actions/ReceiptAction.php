@@ -21,7 +21,9 @@ abstract class ReceiptAction extends Action
     protected function lockOrder(User $actor, int $orderId): PurchaseOrder
     {
         $order = PurchaseOrder::query()->lockForUpdate()->findOrFail($orderId);
-        app(SegregationOfDuties::class)->ensureMayReceive($actor, $order);
+        $duties = app(SegregationOfDuties::class);
+        $duties->ensureMayReceive($actor, $order);
+        $duties->excludeFromRunningInvoices($actor, $order);
 
         return $order;
     }

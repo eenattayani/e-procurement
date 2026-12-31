@@ -4,6 +4,7 @@ namespace App\Domain\Contract;
 
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Models\Contract;
+use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Support\Exceptions\BusinessRuleException;
@@ -19,8 +20,13 @@ class ContractCeiling
     /** Membaca dengan kunci, karena potret REPEATABLE READ dapat melewatkan PO yang baru saja disimpan orang lain. */
     public function ordered(Contract $contract, ?int $exceptOrderId = null): Money
     {
-        return Money::of((string) PurchaseOrder::query()->where('contract_id', $contract->id)->where('status', '!=', OrderStatus::Cancelled)
-            ->when($exceptOrderId, fn ($query) => $query->whereKeyNot($exceptOrderId))->lockForUpdate()->sum('total'));
+        $orders = PurchaseOrder::query()->where('contract_id', $contract->id)->where('status', '!=', OrderStatus::Cancelled)
+            ->when($exceptOrderId, fn ($query) => $query->whereKeyNot($exceptOrderId))->lockForUpdate()->get(['id', 'total', 'status']);
+        [$closed, $running] = $orders->partition(fn (PurchaseOrder $order): bool => $order->status === OrderStatus::Closed);
+
+        // PO yang ditutup hanya memakai nilai yang sudah ditagih.
+        return $running->reduce(fn (Money $sum, PurchaseOrder $order): Money => $sum->add(Money::of($order->total)), Money::zero())
+            ->add(Money::of((string) Invoice::query()->whereIn('purchase_order_id', $closed->pluck('id'))->whereNotNull('approved_at')->sum('total')));
     }
 
     public function remaining(Contract $contract, ?int $exceptOrderId = null): Money

@@ -6,6 +6,7 @@ use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Approval\SegregationOfDuties;
 use App\Domain\Ordering\Actions\CancelPurchaseOrder;
+use App\Domain\Ordering\Actions\ClosePurchaseOrder;
 use App\Domain\Ordering\Actions\RevisePurchaseOrder;
 use App\Domain\Ordering\Actions\SendPurchaseOrder;
 use App\Domain\Ordering\Actions\SubmitPurchaseOrder;
@@ -50,6 +51,10 @@ class ViewPurchaseOrder extends ViewRecord
                 ->modalDescription(__('Versi baru dibuka sebagai draft dan melewati persetujuan lagi. Komitmen anggaran versi ini dilepas dulu.'))
                 ->schema([Textarea::make('reason')->label(__('Alasan revisi'))->required()->maxLength(1000)])
                 ->action(fn (PurchaseOrder $record, array $data) => $this->perform($record, fn () => app(RevisePurchaseOrder::class)->execute(auth()->user(), $record, $data['reason']), __('Versi baru dibuka'))),
+            Action::make('close')->label(__('Tutup PO'))->color('gray')->authorize('manage')->visible(fn (PurchaseOrder $record): bool => in_array($record->status, [OrderStatus::PartiallyReceived, OrderStatus::Received], true))
+                ->modalDescription(__('PO tidak menerima pengiriman lagi. Sisa komitmen anggaran dilepas, dan jumlah yang belum dikirim tidak kembali ke PR.'))
+                ->schema([Textarea::make('reason')->label(__('Alasan penutupan'))->required()->maxLength(1000)])
+                ->action(fn (PurchaseOrder $record, array $data) => $this->perform($record, fn () => app(ClosePurchaseOrder::class)->execute(auth()->user(), $record, $data['reason']), __('PO ditutup'))),
             Action::make('cancel')->label(__('Batalkan'))->color('danger')->authorize('manage')
                 ->visible(fn (PurchaseOrder $record): bool => in_array(OrderStatus::Cancelled, $record->status->allowedTransitions(), true))
                 ->modalDescription(__('Seluruh jumlah kembali ke PR, dan komitmen anggarannya dilepas. PO yang dibatalkan tidak dapat diaktifkan lagi.'))

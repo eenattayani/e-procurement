@@ -31,17 +31,20 @@ class SubmitForApproval extends Action
         private readonly Settings $settings,
     ) {}
 
-    /** @param list<ApprovalRuleStep> $extraSteps Tingkat tambahan setelah matriks, misalnya Finance saat anggaran terlampaui */
-    public function execute(User $actor, Model&Approvable $document, array $extraSteps = []): ApprovalRequest
+    /**
+     * @param  list<ApprovalRuleStep>  $extraSteps  Tingkat tambahan setelah matriks, misalnya Finance saat anggaran terlampaui
+     * @param  list<int>|null  $excluded  Yang tidak boleh memutuskan. Null berarti pembuat dan pengajunya. Invoice dibuat vendor, sehingga daftarnya ditentukan modulnya
+     */
+    public function execute(User $actor, Model&Approvable $document, array $extraSteps = [], ?array $excluded = null): ApprovalRequest
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('Pengajuan persetujuan hanya boleh dibuat di dalam transaksi dokumennya.');
         }
 
-        return $this->transact($actor, function () use ($actor, $document, $extraSteps): ApprovalRequest {
+        return $this->transact($actor, function () use ($actor, $document, $extraSteps, $excluded): ApprovalRequest {
             $rule = $this->rule($document);
             $steps = $this->steps($rule, $extraSteps);
-            $excluded = array_values(array_unique([...$document->approvalCreatorIds(), $actor->id]));
+            $excluded ??= array_values(array_unique([...$document->approvalCreatorIds(), $actor->id]));
 
             $this->directory->ensureAssignable($steps, $document->approvalDivisionId(), $excluded);
 

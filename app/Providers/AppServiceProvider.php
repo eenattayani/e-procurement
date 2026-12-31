@@ -34,6 +34,12 @@ use App\Domain\Evaluation\Models\EvaluationCriterion;
 use App\Domain\Evaluation\Models\EvaluationResult;
 use App\Domain\Evaluation\Models\EvaluationScore;
 use App\Domain\Evaluation\Policies\EvaluationScorePolicy;
+use App\Domain\Invoicing\Models\Invoice;
+use App\Domain\Invoicing\Models\InvoiceItem;
+use App\Domain\Invoicing\Models\InvoiceMatchResult;
+use App\Domain\Invoicing\Models\InvoicePayment;
+use App\Domain\Invoicing\Policies\InvoiceChildPolicy;
+use App\Domain\Invoicing\Policies\InvoicePolicy;
 use App\Domain\Master\Models\Category;
 use App\Domain\Master\Models\Holiday;
 use App\Domain\Master\Models\Item;
@@ -206,6 +212,10 @@ class AppServiceProvider extends ServiceProvider
             'receipt' => Receipt::class,
             'receipt_item' => ReceiptItem::class,
             'receipt_return' => ReceiptReturn::class,
+            'invoice' => Invoice::class,
+            'invoice_item' => InvoiceItem::class,
+            'invoice_match_result' => InvoiceMatchResult::class,
+            'invoice_payment' => InvoicePayment::class,
             'contract_obligation' => ContractObligation::class,
             'contract_amendment' => ContractAmendment::class,
         ]);
@@ -306,6 +316,10 @@ class AppServiceProvider extends ServiceProvider
             Receipt::class => ReceiptPolicy::class,
             ReceiptItem::class => ReceiptChildPolicy::class,
             ReceiptReturn::class => ReceiptChildPolicy::class,
+            Invoice::class => InvoicePolicy::class,
+            InvoiceItem::class => InvoiceChildPolicy::class,
+            InvoiceMatchResult::class => InvoiceChildPolicy::class,
+            InvoicePayment::class => InvoiceChildPolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,

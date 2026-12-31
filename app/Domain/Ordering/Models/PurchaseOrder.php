@@ -10,6 +10,7 @@ use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Approval\Models\HasApprovals;
 use App\Domain\Contract\Models\Contract;
 use App\Domain\Evaluation\Models\Award;
+use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Master\Models\PaymentTerm;
 use App\Domain\Ordering\Actions\ApprovePurchaseOrder;
 use App\Domain\Ordering\Actions\ReturnPurchaseOrder;
@@ -192,6 +193,12 @@ class PurchaseOrder extends Model implements AcceptsCustomFields, Approvable, Be
     public function receipts(): HasMany
     {
         return $this->hasMany(Receipt::class)->orderBy('id');
+    }
+
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->orderBy('id');
     }
 
     /** Termasuk penerimaan yang masih dicatat, agar jumlahnya tidak kehilangan PO asalnya. */

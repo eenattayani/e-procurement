@@ -16,6 +16,7 @@ enum ApprovalDocumentType: string
     case PurchaseOrder = 'purchase_order';
     case Contract = 'contract';
     case ContractAmendment = 'contract_amendment';
+    case Invoice = 'invoice';
 
     public function label(): string
     {
@@ -28,6 +29,7 @@ enum ApprovalDocumentType: string
             self::PurchaseOrder => __('Purchase Order'),
             self::Contract => __('Kontrak'),
             self::ContractAmendment => __('Addendum kontrak'),
+            self::Invoice => __('Invoice'),
         };
     }
 
@@ -53,7 +55,7 @@ enum ApprovalDocumentType: string
     /** Usulan yang tidak memiliki draft hanya dapat disetujui atau ditolak, lalu diajukan ulang. */
     public function allowsRevision(): bool
     {
-        return in_array($this, [self::PurchaseRequisition, self::ProcurementPlan, self::Award, self::PurchaseOrder, self::Contract], true);
+        return in_array($this, [self::PurchaseRequisition, self::ProcurementPlan, self::Award, self::PurchaseOrder, self::Contract, self::Invoice], true);
     }
 
     /** @return list<self> Jenis yang modulnya aktif */

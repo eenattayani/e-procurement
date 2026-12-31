@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $amount Termasuk pajak penambah (K-05)
  * @property string $committed_amount Nol sampai PO disetujui
  * @property string $released_reserve_amount
+ * @property string $invoiced_quantity
+ * @property string $realized_amount Nilai invoice yang sudah disetujui, termasuk pajak
  */
 class PurchaseOrderAllocation extends Model
 {
@@ -26,11 +28,11 @@ class PurchaseOrderAllocation extends Model
 
     protected $guarded = ['*'];
 
-    protected $attributes = ['committed_amount' => '0', 'released_reserve_amount' => '0'];
+    protected $attributes = ['committed_amount' => '0', 'released_reserve_amount' => '0', 'invoiced_quantity' => '0', 'realized_amount' => '0'];
 
     protected function casts(): array
     {
-        return ['quantity' => 'decimal:4', 'amount' => 'decimal:2', 'committed_amount' => 'decimal:2', 'released_reserve_amount' => 'decimal:2'];
+        return ['quantity' => 'decimal:4', 'amount' => 'decimal:2', 'committed_amount' => 'decimal:2', 'released_reserve_amount' => 'decimal:2', 'invoiced_quantity' => 'decimal:4', 'realized_amount' => 'decimal:2'];
     }
 
     /**

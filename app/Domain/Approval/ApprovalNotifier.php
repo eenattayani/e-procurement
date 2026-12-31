@@ -3,6 +3,7 @@
 namespace App\Domain\Approval;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\Models\Approvable;
 use App\Domain\Approval\Models\ApprovalDelegation;
 use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Approval\Models\ApprovalStep;
@@ -34,8 +35,10 @@ class ApprovalNotifier
 
     public function decided(ApprovalRequest $request, ?string $note): void
     {
+        $document = $request->approvable;
+        $creators = $document instanceof Approvable ? $document->approvalCreatorIds() : [];
         $this->send(
-            User::query()->whereKey($request->excluded_user_ids)->where('is_active', true)->get(),
+            User::query()->whereKey([...$creators, $request->submitted_by])->where('is_active', true)->get(),
             $request, TemplateCode::ApprovalDecided, ['hasil' => $request->status->label(), 'catatan' => $note ?: '-'],
         );
     }

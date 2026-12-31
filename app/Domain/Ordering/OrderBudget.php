@@ -74,6 +74,21 @@ class OrderBudget
         }
     }
 
+    /** Penutupan PO melepas komitmen yang belum ditagih. Cadangan PR tidak dibuka lagi. */
+    public function releaseRemaining(PurchaseOrder $order, string $reason): void
+    {
+        $allocations = $order->allocations()->where('committed_amount', '>', 0)->orderBy('id')->get();
+        $this->ledger->lock($allocations->pluck('budget_id'));
+
+        foreach ($allocations as $allocation) {
+            $this->ledger->post(
+                $allocation->budget_id, BudgetEntryType::CommitRelease, ['committed' => Money::zero()->subtract(Money::of($allocation->committed_amount))], $order,
+                "po_close:{$order->id}:{$allocation->id}", $allocation->id, $reason, allowOverrun: true,
+            );
+            $allocation->forceFill(['committed_amount' => '0'])->save();
+        }
+    }
+
     /**
      * Cadangan yang dilepas sebanding dengan jumlah. Pesanan terakhir mengambil sisanya agar tidak ada selisih pembulatan.
      *

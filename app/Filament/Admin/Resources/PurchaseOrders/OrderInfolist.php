@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\PurchaseOrders;
 
+use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Ordering\Enums\OrderSource;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\DirectQuote;
@@ -14,10 +15,12 @@ use App\Domain\Receiving\Models\Receipt;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Filament\Admin\Approvals\ApprovalSections;
 use App\Filament\Admin\Resources\Contracts\ContractResource;
+use App\Filament\Admin\Resources\Invoices\InvoiceResource;
 use App\Filament\Admin\Resources\Receipts\ReceiptResource;
 use App\Filament\Admin\Resources\Sourcing\SourcingResource;
 use App\Filament\Admin\Resources\Tenders\TenderResource;
 use App\Filament\Shared\Display;
+use App\Filament\Shared\InvoiceSections;
 use App\Filament\Shared\ReceiptSections;
 use App\Support\CustomFields\CustomFieldDisplay;
 use App\Support\Money\Money;
@@ -78,6 +81,7 @@ final class OrderInfolist
             ]),
             ...self::quotes($order),
             ...($order->sent_at === null ? [] : [ReceiptSections::forOrder($order, false, fn (Receipt $record): ?string => Gate::allows('view', $record) ? ReceiptResource::getUrl('view', ['record' => $record]) : null)]),
+            ...($order->sent_at === null || Gate::denies('viewAny', Invoice::class) ? [] : [InvoiceSections::forOrder($order, false, fn (Invoice $record): string => InvoiceResource::getUrl('view', ['record' => $record]))]),
             ...self::versions($order),
             ApprovalSections::steps($order),
             ApprovalSections::timeline($order, ['order', 'approval']),
