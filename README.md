@@ -75,7 +75,7 @@ Akun internal: `admin`, `requester`, `head`, `requester2`, `head2`, `officer`, `
 
 `requester` dan `head` berada di divisi Teknologi Informasi, sedangkan `requester2` dan `head2` di divisi Operasional.
 
-Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, PO, kontrak, penerimaan, dan invoice di setiap tahap yang tersedia. Tender aktif, kontrak yang hampir berakhir, penerimaan yang menunggu pengesahan, dan invoice yang tidak cocok dapat langsung dicoba. Riwayat 12 bulan mengisi dashboard, laporan, dan penilaian vendor. Seeder berjalan sekitar 2 sampai 3 menit.
+Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, PO, kontrak, penerimaan, dan invoice di setiap tahap yang tersedia. Tender aktif, kontrak yang hampir berakhir, penerimaan yang menunggu pengesahan, dan invoice yang tidak cocok dapat langsung dicoba. Riwayat 12 bulan mengisi dashboard, laporan, dan penilaian vendor. Seeder berjalan sekitar 2 sampai 4 menit.
 
 ### Instalasi peragaan
 

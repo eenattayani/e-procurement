@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0 sampai 6 selesai. Berikutnya Fase 7.
+**Status terakhir (31-12-2026):** Fase 0 sampai 7 selesai. Berikutnya Fase 8.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
