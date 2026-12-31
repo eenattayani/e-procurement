@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0 sampai 7 selesai. Berikutnya Fase 8.
+**Status terakhir (31-12-2026):** Fase 0 sampai 7 selesai. Fase 8 selesai kecuali 8.5, karena image Docker belum pernah dijalankan.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -163,8 +163,16 @@ Catatan fase:
 
 - [x] 8.1 REST API v1: token, cakupan, pembatasan laju (M16), dan uji 5.13 dengan modul REST API dimatikan (PRD 9.4 butir 2)
 - [x] 8.2 Dokumentasi OpenAPI (M16)
-- [ ] 8.3 Uji keamanan OWASP dan uji akses API (PRD 6)
+- [x] 8.3 Uji keamanan OWASP dan uji akses API (PRD 6)
 - [x] 8.4 Uji kinerja 10.000 PO dan pemeriksaan N+1 (PRD 6)
-- [ ] 8.5 Docker Compose (CLAUDE.md)
+- [ ] 8.5 Docker Compose (CLAUDE.md). Berkasnya selesai, tetapi image belum pernah dibangun atau dijalankan
 - [x] 8.6 Backup di luar server, layar status, uji restore (PRD 6, M16)
-- [ ] 8.7 Panduan admin, pengguna, vendor, instalasi, keamanan (PRD 5)
+- [x] 8.7 Panduan admin, pengguna, vendor, instalasi, keamanan (PRD 5)
+
+Catatan fase:
+
+- **Docker:** komputer pengembangan tidak punya Docker. Yang sudah diperiksa: `docker compose config`, hadolint (tiga saran soal mengunci versi paket), konfigurasi nginx, dan kode versi produksi (`composer --no-dev`, `php artisan optimize`) yang dijalankan dengan nginx dan PHP-CGI di Windows lewat HTTPS. 8.5 selesai setelah job `docker` di CI lulus atau stack dijalankan di server.
+- **Kinerja (31-12-2026):** 10.011 PO, 14.271 PR, 8.307 invoice, 1.005 vendor, dan sekitar 980 ribu catatan audit. Semua halaman daftar di bawah 0,5 detik, dashboard paling lama 1,8 detik, dan laporan umur proses 1,6 detik. Diukur satu pengguna di laptop pengembang, belum dengan 50 pengguna bersamaan.
+- **Restore:** backup dan restore data demo berhasil, termasuk jalur gagalnya. Pengiriman lewat rclone belum pernah dicoba.
+- **Browser:** layar baru dicek di Chrome, lebar 1280 dan 360 px. Firefox, Safari, dan Edge belum.
+- Uji penetrasi pihak ketiga belum dilakukan.

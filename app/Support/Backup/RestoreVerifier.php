@@ -2,6 +2,7 @@
 
 namespace App\Support\Backup;
 
+use App\Domain\Administration\Models\User;
 use App\Domain\Budget\BudgetLedger;
 use App\Domain\Vendor\Models\VendorBankAccount;
 use App\Support\Files\PrivateFile;
@@ -52,6 +53,10 @@ class RestoreVerifier
         try {
             $this->settings->get('mail.password');
 
+            foreach (User::query()->whereNotNull('app_authentication_secret')->lazyById() as $user) {
+                $checked += $user->app_authentication_secret === '' ? 0 : 1;
+            }
+
             foreach (VendorBankAccount::query()->lazyById() as $account) {
                 $checked += $account->account_number === '' ? 0 : 1;
             }
@@ -59,7 +64,7 @@ class RestoreVerifier
             return $this->result('APP_KEY', false, __('Data terenkripsi tidak dapat dibuka. APP_KEY berbeda dari saat cadangan dibuat'));
         }
 
-        return $this->result('APP_KEY', true, $checked === 0 ? __('Belum ada data terenkripsi untuk diuji. Bandingkan APP_KEY secara manual') : __(':count rekening dapat dibuka', ['count' => $checked]));
+        return $this->result('APP_KEY', true, $checked === 0 ? __('Belum ada data terenkripsi untuk diuji. Bandingkan APP_KEY secara manual') : __(':count data 2FA dan rekening dapat dibuka', ['count' => $checked]));
     }
 
     /** @return array{check: string, passed: bool, detail: string} */

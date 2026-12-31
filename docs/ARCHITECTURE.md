@@ -13,7 +13,7 @@ Status: **disetujui 30-12-2026**. Aturan bisnis mengikuti [PRD.md](PRD.md). Kode
 | Node / npm | 22.20.0 / 10.9.3 | Vite 8 butuh Node 20.19+ atau 22.12+ | Cocok |
 | MySQL | Port 3306 dipakai **MariaDB 10.4.28** (XAMPP). Laragon memuat MySQL 8.0.30 | MySQL 8.4 | **Belum tersedia** (K-01) |
 | Git | 2.42.0 | - | Cocok |
-| Docker | Tidak terpasang. WSL 2 ada | Docker Compose (Fase 8) | Belum tersedia, tidak menghambat Fase 0 |
+| Docker | Tidak terpasang. WSL 2 ada | Docker Compose | Belum tersedia, sehingga berkas Docker baru diperiksa secara statis |
 | Disk | C: sisa 12 GB (92% terpakai), D: sisa 121 GB | - | Simpan data dan alat di D: |
 
 ### 1.2 Kompatibilitas paket
@@ -32,7 +32,6 @@ Diuji dengan menyelesaikan seluruh dependensi sekaligus lewat Composer (tanpa in
 | openspout/openspout | 4.33.3 | MIT | Dependensi langsung sejak Fase 2, untuk impor dan ekspor Excel |
 | brick/money | 0.15.2 | MIT | Belum versi 1.0 |
 | bacon/bacon-qr-code | 3.1.1 | BSD-2-Clause | QR pada PDF |
-| dedoc/scramble | 0.13.55 | MIT | OpenAPI (Fase 8). Belum versi 1.0 |
 | pestphp/pest | 5.5.0 (dev) | MIT | **PHP 8.4+**. Di PHP 8.3 turun ke 4.7.8 |
 | larastan/larastan | 3.16.0 (dev) | MIT | |
 | laravel/pint | 1.33.0 (dev) | MIT | |
@@ -209,6 +208,7 @@ Konvensi:
 | `issued_document_numbers` | document_type, number, issued_at | UQ (document_type, number); nomor terbit tidak pernah dipakai ulang (K-33) |
 | `private_files` | uuid, disk, path, original_name, mime, size, sha256, collection, owner morph, sealed_package_id, is_content_encrypted, uploader morph | UQ uuid; UQ path; IX owner |
 | `installations` (Fase 7) | singleton, version, completed_at | UQ singleton, sehingga hanya ada satu baris |
+| `personal_access_tokens` (Fase 8) | tokenable morph, name, token (SHA-256), abilities, last_used_at, expires_at | UQ token; IX expires_at |
 | `document_templates` | code, channel (pdf/email), subject, body, version, is_active | UQ (code, channel, version) |
 | `notifications`, `jobs`, `failed_jobs`, `cache`, `sessions` | bawaan Laravel | bawaan |
 
@@ -661,6 +661,17 @@ sequenceDiagram
 - **Ekspor:** `RequestReportExport` membuat berkas langsung atau lewat `GenerateReportExport`. Hak diperiksa lagi saat berkas dibuat dan saat diunduh. `retry_after` antrean (660 detik) harus lebih lama daripada batas waktu job (600 detik).
 - **Laporan klien:** Extensions menambah laporan lewat `ReportRegistry::register()`.
 
+### 9.2 REST API
+
+- **Urutan pemeriksaan:** status modul, penahan penebak token, token, laju permintaan, cakupan token, lalu Policy dan batas divisi milik pemilik token.
+- **Satu definisi:** daftar `Field` di setiap `ReadController` menghasilkan jawaban sekaligus skema `OpenApi`, dan test membandingkan keduanya.
+- **Penulisan:** memakai Action yang sama dengan layar (`SaveItem`, `SaveBudget`, `AllocateBudget`, `RecordInvoicePayment`), sehingga aturan dan auditnya sama. Audit menandai perubahan yang datang lewat token.
+- **Sinkronisasi:** saringan `updated_since` memakai indeks `updated_at` di setiap tabel yang dibaca.
+
+### 9.3 Backup
+
+`deploy/backup/backup.sh` berjalan di luar aplikasi dan menulis satu baris JSON per proses. `BackupHistory` membacanya untuk layar dan `backup:check`. `RestoreVerifier` memeriksa hasil pemulihan tanpa mengubah data. Langkahnya ada di [panduan instalasi](panduan/instalasi.md).
+
 ## 10. Produk untuk banyak klien
 
 - **Pengaturan bertipe:** definisi (kunci, tipe, default, validasi, grup) ada di kode, dan hanya nilai yang berbeda disimpan di `settings`. Kunci tak dikenal ditolak. Nilai rahasia seperti kata sandi SMTP dienkripsi dan tidak ikut ekspor profil.
@@ -685,7 +696,7 @@ sequenceDiagram
 {
   "format": "eprocurement-profile",
   "schema_version": 1,
-  "app_version": "0.7.0",
+  "app_version": "1.0.0",
   "exported_at": "2026-12-31T14:35:00+07:00",
   "sections": { "modules": { "planning": true }, "units": [ { "code": "PCS" } ] }
 }

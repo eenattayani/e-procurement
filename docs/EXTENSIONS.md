@@ -22,7 +22,7 @@ class ContohServiceProvider extends ExtensionServiceProvider
 {
     protected function coreVersion(): string
     {
-        return '0.7.0';
+        return '1.0.0';
     }
 
     protected function extend(): void

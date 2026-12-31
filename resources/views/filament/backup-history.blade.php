@@ -14,7 +14,7 @@
                     <td class="py-2 pe-4"><x-filament::badge class="w-max" :color="$row['state']->color()">{{ $row['state']->label() }}</x-filament::badge></td>
                     <td class="py-2 pe-4 whitespace-nowrap">{{ $row['size'] }}</td>
                     <td class="py-2 pe-4 whitespace-nowrap">{{ $row['duration'] }}</td>
-                    <td class="py-2">{{ $row['message'] === '' ? '-' : $row['message'] }}</td>
+                    <td class="min-w-56 py-2">{{ $row['message'] === '' ? '-' : $row['message'] }}</td>
                 </tr>
             @endforeach
         </tbody>

@@ -6,6 +6,7 @@ Produk e-procurement untuk perusahaan swasta. Satu basis kode, satu instalasi da
 - Rancangan: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Status: [docs/PROGRESS.md](docs/PROGRESS.md)
 - Keputusan: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Panduan: [instalasi dan server](docs/panduan/instalasi.md), [administrator](docs/panduan/admin.md), [pengguna](docs/panduan/pengguna.md), [vendor](docs/panduan/vendor.md), [keamanan](docs/panduan/keamanan.md)
 - Kode khusus klien: [docs/EXTENSIONS.md](docs/EXTENSIONS.md)
 - Perubahan tiap versi: [CHANGELOG.md](CHANGELOG.md)
 - Lisensi dependensi: [docs/LICENSES.md](docs/LICENSES.md)
@@ -37,6 +38,8 @@ Panel internal ada di `/admin` dan portal vendor di `/vendor`. Super Administrat
 Selama `MAIL_MAILER=log`, email ditulis ke `storage/logs/laravel.log`.
 
 ## Instalasi klien baru
+
+Di server, pakai Docker Compose sesuai [panduan instalasi](docs/panduan/instalasi.md). Langkah berikut berlaku untuk pemasangan tanpa Docker.
 
 1. Siapkan aplikasi seperti di atas dengan database kosong. Jangan jalankan DemoSeeder.
 2. Isi `INSTALL_TOKEN` di `.env` dengan kode acak: `php -r "echo bin2hex(random_bytes(16));"`. Bila konfigurasi di-cache, jalankan `php artisan config:clear`.
@@ -103,6 +106,8 @@ Reset ditolak bila mode demo mati atau database berisi akun yang tidak dibuat De
 | `approvals:remind` | Mengingatkan persetujuan yang lewat batas waktu |
 | `budget:reconcile` | Membandingkan saldo anggaran dengan mutasinya. Selisih dilaporkan, tidak diperbaiki otomatis |
 | `reports:prune-exports` | Menghapus hasil ekspor yang melewati masa simpan, default 7 hari |
+| `backup:check` | Memberi tahu administrator bila backup gagal, terlambat, atau hanya ada di server ini. Hanya di production |
+| `sanctum:prune-expired` | Menghapus token API 30 hari setelah kedaluwarsa |
 | `demo:reset` | Mengembalikan data demo. Hanya berjalan bila `DEMO_MODE=true` |
 
 ## Test
@@ -115,6 +120,15 @@ php artisan test --parallel --processes=4 --max-batch-size=25   # batas ini menc
 TEST_REUSE_SCHEMA=1 php artisan test   # lebih cepat, memakai ulang skema bila migrasi tidak berubah
 vendor/bin/phpstan analyse --memory-limit=1G
 vendor/bin/pint --test
+```
+
+### Uji kinerja
+
+Mengukur setiap halaman daftar, laporan, dan API dengan 10.000 PO, serta mencari query berulang. Salin database demo ke database baru bernama `eprocurement_test_load`, misalnya dengan [skrip restore](docs/panduan/instalasi.md#restore), lalu:
+
+```bash
+DB_DATABASE=eprocurement_test_load php tests/Load/fill.php      # sekitar 2 menit
+DB_DATABASE=eprocurement_test_load php tests/Load/measure.php   # sekitar 1 menit, gagal bila ada halaman di atas 2 detik
 ```
 
 ## Penting

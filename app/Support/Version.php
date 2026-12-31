@@ -5,7 +5,7 @@ namespace App\Support;
 /** Versi produk menurut Semantic Versioning. Harus sama dengan versi teratas di CHANGELOG.md. */
 final class Version
 {
-    public const string CURRENT = '0.7.0';
+    public const string CURRENT = '1.0.0';
 
     /**
      * Sama dengan aturan ^ milik Composer: perubahan yang tidak merusak masih diterima.

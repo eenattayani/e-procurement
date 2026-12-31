@@ -201,6 +201,18 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-155 | Penomoran versi | Versi semantik. Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions, dan Extension yang tidak cocok menghentikan aplikasi dengan pesan jelas. Rilis serah terima menjadi 1.0.0 | DEFAULT |
 | K-156 | Kembali ke versi lama | `app:update` menolak kode yang lebih lama daripada database. Jalan kembalinya adalah memulihkan cadangan | DEFAULT |
 | K-157 | Data referensi saat pembaruan | Hanya ditambah, tidak menimpa. Jenis dokumen yang semua aturan matriksnya dihapus mendapat aturan bawaan lagi, karena tanpa aturan dokumennya tidak dapat diajukan | DEFAULT |
+| K-158 | Siapa yang membuat token API | Hanya pemilik akunnya, dengan memasukkan kata sandi. Administrator dapat melihat dan mencabut, tetapi tidak dapat membuat token atas nama orang lain | DEFAULT |
+| K-159 | Hak dan masa berlaku token | Cakupan token dan izin pemilik sama-sama diperiksa. Bawaannya hanya Super Administrator dan Finance yang boleh membuat token. Masa berlaku wajib, paling lama 365 hari (dapat diatur), dan maksimal 10 token aktif per akun. Mengganti kata sandi tidak mencabut token agar integrasi tidak berhenti mendadak | DEFAULT |
+| K-160 | Isi API | Ditambah baca barang dan anggaran, karena sistem lain memerlukan ID-nya untuk menulis. Nominal dan jumlah dikirim sebagai teks agar tidak dibulatkan. Data di luar hak menjawab 404 | DEFAULT |
+| K-161 | Pembuatan dokumen OpenAPI | Dibuat dari definisi field yang sama dengan jawabannya, sehingga keduanya tidak dapat berbeda. dedoc/scramble tidak jadi dipakai | DEFAULT |
+| K-162 | Persetujuan dan penawaran lewat API | Tidak tersedia. Pemisahan wewenang (PRD 2) dan segel penawaran (PRD 4.6) hanya punya satu jalan masuk | DEFAULT |
+| K-163 | Pembayaran lewat API | Bukti bayar wajib diunggah, sama seperti di layar | DEFAULT |
+| K-164 | Bentuk backup | Dienkripsi dengan kata sandi tersendiri, dibuka ulang setelah dibuat, lalu disalin ke luar server. Cadangan yang hanya ada di server dianggap bermasalah. `APP_KEY` tidak ikut cadangan | DEFAULT |
+| K-165 | Pemberitahuan backup | `backup:check` berjalan setiap hari hanya di production dan bukan mode demo. Administrator diberi tahu bila cadangan gagal, lebih dari 26 jam, atau tidak ada di luar server | DEFAULT |
+| K-166 | Content-Security-Policy | Skrip dan koneksi ke server lain dilarang. Skrip sebaris dan eval tetap diizinkan karena dibutuhkan Livewire dan Alpine | DEFAULT |
+| K-167 | Data uji kinerja | Data demo digandakan dengan SQL di database `eprocurement_test_*`, bukan lewat Action, karena 10.000 PO lewat Action memerlukan beberapa jam. Database itu hanya untuk mengukur waktu | DEFAULT |
+| K-168 | Image Redis | Memakai Valkey 8 (BSD). Redis versi terbaru tidak lagi berlisensi permisif, sedangkan protokolnya sama | DEFAULT |
+| K-169 | Migrasi di Docker | Dijalankan pengelola lewat `app:update`, tidak otomatis saat container menyala, agar cadangan dapat dibuat lebih dulu | DEFAULT |
 
 ## C. Risiko
 

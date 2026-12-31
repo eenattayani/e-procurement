@@ -4,6 +4,33 @@ Mengikuti [Semantic Versioning](https://semver.org/lang/id/). Versi teratas haru
 
 Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, hanya kenaikan angka pertama. Setiap versi yang memerlukan langkah tambahan saat pembaruan menuliskannya di bagian "Langkah pembaruan".
 
+## [1.0.0] - 2026-12-31
+
+### Ditambahkan
+
+- REST API v1 dengan token bercakupan, masa berlaku wajib, dan pembatasan laju. Membaca vendor, PR, PO, kontrak, penerimaan, invoice, barang, dan anggaran. Menulis barang, alokasi anggaran, dan pembayaran
+- Dokumentasi API di panel dan berkas OpenAPI 3.1
+- Backup harian terenkripsi ke luar server, skrip restore, perintah `backup:verify-restore`, dan layar Status backup
+- Docker Compose untuk pemasangan di server
+- Panduan administrator, pengguna, vendor, instalasi, dan keamanan di `docs/panduan`
+
+### Keamanan
+
+- Content-Security-Policy melarang skrip dan koneksi ke server lain
+- Permintaan dengan host selain `APP_URL` ditolak
+- Header proxy hanya dipercaya dari alamat di `TRUSTED_PROXIES`
+
+### Diperbaiki
+
+- Query berulang di daftar peluang vendor dan laporan rencana
+
+### Langkah pembaruan
+
+- Isi `TRUSTED_PROXIES` bila aplikasi berada di belakang proxy, dan pastikan `APP_URL` sama dengan alamat yang dibuka pengguna. Tanpa itu halaman menjawab 400 atau pengguna tidak dapat masuk
+- Peran buatan sendiri tidak mendapat izin token API. Berikan lewat **Peran dan izin** bila perlu
+- Extension perlu diuji ulang, lalu `coreVersion()` diganti menjadi `1.0.0`
+- Pasang backup sesuai [panduan instalasi](docs/panduan/instalasi.md#backup). Administrator akan diberi tahu setiap hari selama backup belum berjalan
+
 ## [0.7.0] - 2026-12-31
 
 ### Ditambahkan
