@@ -116,7 +116,7 @@ Test memakai database MySQL terpisah, `eprocurement_test`.
 
 ```bash
 php artisan test
-php artisan test --parallel --processes=4 --max-batch-size=25   # batas ini mencegah worker kehabisan memori
+php artisan test --parallel --processes=4 --max-batch-size=10   # disarankan, sekitar 10 menit. Batasnya mencegah worker kehabisan memori
 TEST_REUSE_SCHEMA=1 php artisan test   # lebih cepat, memakai ulang skema bila migrasi tidak berubah
 vendor/bin/phpstan analyse --memory-limit=1G
 vendor/bin/pint --test

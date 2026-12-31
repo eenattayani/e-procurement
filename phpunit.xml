@@ -25,7 +25,7 @@
     </source>
     <php>
         <!-- Test arsitektur menahan pohon seluruh kode di memori proses yang sama. -->
-        <ini name="memory_limit" value="1G"/>
+        <ini name="memory_limit" value="3G"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

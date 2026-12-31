@@ -84,7 +84,7 @@ it('menghitung jatuh tempo dan umur utang', function () {
     $aging = app(PayablesAging::class);
 
     foreach ([20 => 'current', 21 => 'd30', 50 => 'd30', 51 => 'd60', 81 => 'd90', 110 => 'd90', 111 => 'over'] as $days => $bucket) {
-        $this->travelTo(now()->startOfDay()->addHours(6)->addDays(0));
+        $this->travelTo(now('Asia/Jakarta')->startOfDay()->addHours(12)->utc());
         $this->travel($days)->days();
         $filled = array_filter($aging->summary(), fn (array $row): bool => $row['count'] > 0);
         expect(array_keys($filled))->toBe([$bucket], "hari {$days}")->and($filled[$bucket]['total']->amount)->toBe('2000000.00');

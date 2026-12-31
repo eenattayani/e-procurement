@@ -96,7 +96,10 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
     $manager = User::query()->where('email', 'manager@demo.test')->sole();
     $registry = app(ReportRegistry::class);
 
-    foreach (range(0, 11) as $month) {
+    // Pada awal bulan, bulan berjalan memang belum punya PO, jadi yang diperiksa adalah PO terbarunya.
+    expect(PurchaseOrder::query()->max('created_at'))->toBeGreaterThan(now()->subDays(15)->toDateTimeString());
+
+    foreach (range(1, 11) as $month) {
         $start = now('Asia/Jakarta')->startOfMonth()->subMonths($month);
         $filter = (new ReportFilter(segment: 'committing'))->forMonth($start->year, $start->month);
         expect($registry->find('orders')->totals($manager, $filter)['rows'])->toBeGreaterThan(0, $start->format('Y-m'));

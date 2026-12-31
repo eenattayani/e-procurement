@@ -196,7 +196,7 @@ it('menyelesaikan kontrak hanya bila PO ditutup dan kewajiban terpenuhi', functi
 });
 
 it('mengingatkan sekali pada 90, 30, dan 7 hari, dan mulai lagi setelah diperpanjang', function () {
-    $contract = $this->deal->active(['ends_at' => now()->addDays(100)->toDateString()]);
+    $contract = $this->deal->active(['ends_at' => now('Asia/Jakarta')->addDays(100)->toDateString()]);
     $remind = fn (): int => app(SendContractReminders::class)->execute();
     expect($remind())->toBe(0);
 
@@ -209,7 +209,7 @@ it('mengingatkan sekali pada 90, 30, dan 7 hari, dan mulai lagi setelah diperpan
     Notification::assertSentTo($this->market->office->officer, TemplatedNotification::class, fn ($sent): bool => $sent->data['sisa_hari'] === '7');
     Notification::assertNotSentTo($this->market->office->requester, TemplatedNotification::class);
 
-    $contract = $this->deal->amended($contract, ['new_ends_at' => now()->addDays(30)->toDateString()]);
+    $contract = $this->deal->amended($contract, ['new_ends_at' => now('Asia/Jakarta')->addDays(30)->toDateString()]);
     expect($remind())->toBe(1);
 });
 

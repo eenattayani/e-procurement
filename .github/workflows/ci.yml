@@ -10,7 +10,7 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     services:
       mysql:
@@ -48,7 +48,8 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: npm run build
       - run: php artisan migrate:fresh --seed
-      - run: php artisan test --parallel
+      # Setiap test menyisakan sekitar 2 MB, jadi worker dimulai ulang setiap 10 berkas.
+      - run: php artisan test --parallel --max-batch-size=10
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       - run: vendor/bin/pint --test
       - run: composer audit

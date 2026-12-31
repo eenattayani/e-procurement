@@ -44,7 +44,7 @@ final class Journey
     /** Penilaian vendor atas PO itu, setelah periodenya berakhir, sampai disetujui. */
     public function evaluation(): VendorEvaluation
     {
-        $period = EvaluationPeriod::containing(CarbonImmutable::now(), PeriodType::Quarter);
+        $period = EvaluationPeriod::containing(CarbonImmutable::now('Asia/Jakarta'), PeriodType::Quarter);
         test()->travelTo($period->end()->addDays(2));
         $officer = $this->market->office->officer;
         $evaluation = app(CreateVendorEvaluations::class)->execute($officer, ['period' => $period->key()])->sole();
