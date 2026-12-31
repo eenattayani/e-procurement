@@ -10,6 +10,7 @@ use App\Domain\Administration\Enums\RoleName;
 use App\Domain\Administration\Models\Division;
 use App\Domain\Administration\Models\User;
 use App\Domain\Vendor\Models\Vendor;
+use App\Support\Demo\DemoMode;
 use App\Support\Settings\UpdateSettings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Date;
@@ -29,6 +30,13 @@ class DemoSeeder extends Seeder
     public function run(): void
     {
         $password = $this->guard();
+        $demo = app(DemoMode::class);
+        $demo->mark();
+        $demo->whileSeeding(fn () => $this->seed($password));
+    }
+
+    private function seed(string $password): void
+    {
 
         // Email demo tidak pernah keluar. Notifikasi di aplikasi tetap dibuat.
         config(['mail.default' => 'array', 'queue.default' => 'sync']);
@@ -66,6 +74,12 @@ class DemoSeeder extends Seeder
             throw new RuntimeException('Data demo ditolak: database sudah berisi akun atau vendor. Jalankan pada database kosong.');
         }
 
+        return self::password();
+    }
+
+    /** Diperiksa juga oleh demo:reset sebelum data lama dihapus. */
+    public static function password(): string
+    {
         $password = config('demo.password');
 
         if (! is_string($password) || Validator::make(['p' => $password], ['p' => Password::defaults()])->fails()) {

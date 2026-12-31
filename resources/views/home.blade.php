@@ -12,8 +12,9 @@
     @vite('resources/css/app.css')
     <style>:root { --primary: {{ $settings->string('identity.primary_color') }}; }</style>
 </head>
-<body class="flex min-h-screen items-center justify-center bg-gray-50 p-6 text-gray-900">
-    <main class="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+<body class="flex min-h-screen flex-col bg-gray-50 text-gray-900">
+    @include('demo-banner')
+    <main class="m-auto w-[calc(100%-3rem)] max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
         @if ($logo)
             <img src="{{ $logo }}" alt="{{ $settings->string('identity.company_name') }}" class="mb-6 h-12">
         @endif

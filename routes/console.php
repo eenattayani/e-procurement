@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Demo\DemoMode;
 use App\Support\Modules\Module;
 use Illuminate\Support\Facades\Schedule;
 
@@ -16,4 +17,6 @@ Schedule::command('contracts:remind')->dailyAt('00:30')->withoutOverlapping()->w
 Schedule::command('approvals:remind')->dailyAt('00:30')->withoutOverlapping();
 Schedule::command('budget:reconcile')->dailyAt('18:00')->withoutOverlapping();
 Schedule::command('reports:prune-exports')->dailyAt('18:30')->withoutOverlapping();
+// Reset yang gagal membiarkan aplikasi dalam pemeliharaan, jadi jadwal berikutnya harus tetap berjalan.
+Schedule::command('demo:reset --force')->dailyAt(DemoMode::RESET_AT)->withoutOverlapping()->evenInMaintenanceMode()->when(fn (): bool => app(DemoMode::class)->isEnabled());
 Schedule::command('queue:prune-failed --hours=720')->daily();

@@ -3,6 +3,7 @@
 namespace App\Domain\Administration\Concerns;
 
 use App\Support\Audit\Audit;
+use App\Support\Demo\DemoMode;
 use SensitiveParameter;
 
 /** Penyimpanan 2FA TOTP. Secret dan kode pemulihan terenkripsi, dan perubahannya diaudit tanpa isi. */
@@ -15,6 +16,10 @@ trait InteractsWithMfa
 
     public function saveAppAuthenticationSecret(#[SensitiveParameter] ?string $secret): void
     {
+        if ($secret !== null) {
+            app(DemoMode::class)->ensureCredentialsMayChange($this);
+        }
+
         $this->forceFill(['app_authentication_secret' => $secret])->save();
 
         Audit::record($secret === null ? 'mfa.disabled' : 'mfa.enabled', $this);

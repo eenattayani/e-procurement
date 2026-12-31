@@ -3,6 +3,7 @@
 namespace App\Filament\Auth;
 
 use App\Domain\Administration\Contracts\RequiresMfa;
+use App\Support\Demo\DemoMode;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
@@ -14,7 +15,8 @@ class EnsureRequiredMfaIsEnabled
     {
         $user = Filament::auth()->user();
 
-        if ($user instanceof RequiresMfa && $user->requiresMfa() && ! $user->hasMfaEnabled()) {
+        // Akun demo dipakai bersama, sehingga 2FA satu pengunjung akan mengunci pengunjung lain.
+        if ($user instanceof RequiresMfa && $user->requiresMfa() && ! $user->hasMfaEnabled() && ! app(DemoMode::class)->protects($user)) {
             return redirect()->guest((string) Filament::getSetUpRequiredMultiFactorAuthenticationUrl());
         }
 

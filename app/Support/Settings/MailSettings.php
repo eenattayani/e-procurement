@@ -11,6 +11,18 @@ class MailSettings
 
     public function apply(): void
     {
+        // Email instalasi peragaan tidak pernah keluar, apa pun isi .env dan pengaturannya (PRD 7).
+        if (config('demo.enabled')) {
+            Config::set('mail.default', 'array');
+
+            // Pesan yang tertahan di memori worker dibuang di setiap job.
+            if (app()->resolved('mail.manager')) {
+                app('mail.manager')->purge('array');
+            }
+
+            return;
+        }
+
         if (app()->runningUnitTests() && ! Config::get('mail.apply_settings_in_tests', false)) {
             return;
         }

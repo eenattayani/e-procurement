@@ -115,6 +115,7 @@ use App\Domain\Vendor\Policies\VendorUserPolicy;
 use App\Support\Audit\AuditContext;
 use App\Support\Audit\AuditEntry;
 use App\Support\CustomFields\CustomFieldDefinition;
+use App\Support\Demo\DemoMode;
 use App\Support\Files\PrivateFile;
 use App\Support\Files\PrivateFilePolicy;
 use App\Support\Modules\Module;
@@ -149,6 +150,7 @@ class AppServiceProvider extends ServiceProvider
         // Scoped agar worker antrean membaca nilai terbaru di setiap job.
         $this->app->scoped(Settings::class);
         $this->app->scoped(Modules::class);
+        $this->app->scoped(DemoMode::class);
         $this->app->scoped(AuditContext::class);
 
         foreach (config('extensions.providers', []) as $provider) {
