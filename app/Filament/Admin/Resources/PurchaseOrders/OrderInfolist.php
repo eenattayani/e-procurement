@@ -12,6 +12,7 @@ use App\Domain\Ordering\Models\PurchaseOrderVersion;
 use App\Domain\Ordering\OrderReadiness;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Filament\Admin\Approvals\ApprovalSections;
+use App\Filament\Admin\Resources\Contracts\ContractResource;
 use App\Filament\Admin\Resources\Sourcing\SourcingResource;
 use App\Filament\Admin\Resources\Tenders\TenderResource;
 use App\Filament\Shared\Display;
@@ -44,6 +45,8 @@ final class OrderInfolist
                 TextEntry::make('source')->label(__('Sumber'))->formatStateUsing(fn (OrderSource $state): string => $state->label()),
                 TextEntry::make('award.package.number')->label($package?->type->label())->visible($package !== null)->color('primary')
                     ->url($package !== null && Gate::allows('view', $package) ? ($package->isTender() ? TenderResource::class : SourcingResource::class)::getUrl('view', ['record' => $package]) : null),
+                TextEntry::make('contract.number')->label(__('Kontrak'))->visible($order->contract_id !== null)->color('primary')
+                    ->url($order->contract !== null && ContractResource::canAccess() && Gate::allows('view', $order->contract) ? ContractResource::getUrl('view', ['record' => $order->contract]) : null),
                 TextEntry::make('requisition_numbers')->label(__('PR'))->listWithLineBreaks()
                     ->state($order->requisitions()->with('division')->orderBy('id')->get()->map(fn (PurchaseRequisition $requisition): string => "{$requisition->number} ({$requisition->division?->name})")->all()),
                 TextEntry::make('creator.name')->label(__('Petugas')),

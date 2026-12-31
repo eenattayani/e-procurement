@@ -4,6 +4,7 @@ namespace App\Domain\Ordering\Actions;
 
 use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Models\ApprovalRequest;
+use App\Domain\Contract\ContractCeiling;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Ordering\Models\PurchaseOrderVersion;
@@ -22,6 +23,7 @@ class ApprovePurchaseOrder extends OrderAction
     public function __construct(
         private readonly AuditContext $context,
         private readonly VendorEligibility $eligibility,
+        private readonly ContractCeiling $contracts,
         private readonly SyncRequisitionProgress $progress,
         private readonly OrderBudget $budget,
         private readonly OrderSnapshot $snapshot,
@@ -35,6 +37,7 @@ class ApprovePurchaseOrder extends OrderAction
 
         $this->transact($this->context->actor(), function () use ($order): void {
             $this->eligibility->ensureEligible($order->vendor()->firstOrFail());
+            $this->contracts->ensureAllowed($order);
             $prItems = $this->progress->lockAll($order->allocations()->pluck('pr_item_id'));
             $this->budget->commit($order, $prItems);
 

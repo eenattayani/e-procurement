@@ -7,6 +7,7 @@ use App\Domain\Approval\Enums\ApprovalDocumentType;
 use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Models\Approvable;
 use App\Domain\Approval\Models\ApprovalRequest;
+use App\Domain\Approval\Models\ProvidesApprovalFiles;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Filament\Admin\Approvals\ApprovalSections;
 use App\Filament\Admin\NavigationGroup;
@@ -157,8 +158,14 @@ class ApprovalResource extends Resource
             ]);
         }
 
-        if ($document instanceof PurchaseRequisition && $document->attachments->isNotEmpty()) {
-            $sections[] = Section::make(__('Lampiran'))->schema($document->attachments->map(
+        $files = match (true) {
+            $document instanceof ProvidesApprovalFiles => $document->approvalFiles(),
+            $document instanceof PurchaseRequisition => $document->attachments->toBase(),
+            default => collect(),
+        };
+
+        if ($files->isNotEmpty()) {
+            $sections[] = Section::make(__('Lampiran'))->schema($files->map(
                 fn (PrivateFile $file): TextEntry => TextEntry::make("file_{$file->id}")->hiddenLabel()->state($file->original_name)->url($file->url())->openUrlInNewTab()->color('primary'),
             )->values()->all());
         }

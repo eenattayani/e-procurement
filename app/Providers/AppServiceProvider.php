@@ -22,6 +22,12 @@ use App\Domain\Budget\Models\Budget;
 use App\Domain\Budget\Models\BudgetEntry;
 use App\Domain\Budget\Policies\BudgetEntryPolicy;
 use App\Domain\Budget\Policies\BudgetPolicy;
+use App\Domain\Contract\Models\Contract;
+use App\Domain\Contract\Models\ContractAmendment;
+use App\Domain\Contract\Models\ContractObligation;
+use App\Domain\Contract\Models\ContractTerm;
+use App\Domain\Contract\Policies\ContractChildPolicy;
+use App\Domain\Contract\Policies\ContractPolicy;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Evaluation\Models\CommitteeMember;
 use App\Domain\Evaluation\Models\EvaluationCriterion;
@@ -73,6 +79,7 @@ use App\Domain\Tendering\Models\TenderAddendum;
 use App\Domain\Tendering\Models\TenderDetail;
 use App\Domain\Tendering\Models\TenderObjection;
 use App\Domain\Tendering\Models\TenderSchedule;
+use App\Domain\Tendering\Policies\GuaranteePolicy;
 use App\Domain\Tendering\Policies\TenderDocumentPolicy;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorBankAccount;
@@ -189,6 +196,10 @@ class AppServiceProvider extends ServiceProvider
             'direct_quote' => DirectQuote::class,
             'purchase_order' => PurchaseOrder::class,
             'purchase_order_item' => PurchaseOrderItem::class,
+            'contract' => Contract::class,
+            'contract_term' => ContractTerm::class,
+            'contract_obligation' => ContractObligation::class,
+            'contract_amendment' => ContractAmendment::class,
         ]);
 
         $this->registerPolicies();
@@ -262,7 +273,7 @@ class AppServiceProvider extends ServiceProvider
             TenderDetail::class => PackageChildPolicy::class,
             TenderSchedule::class => PackageChildPolicy::class,
             TenderObjection::class => PackageChildPolicy::class,
-            Guarantee::class => PackageChildPolicy::class,
+            Guarantee::class => GuaranteePolicy::class,
             TenderAddendum::class => TenderDocumentPolicy::class,
             AanwijzingRecord::class => TenderDocumentPolicy::class,
             SourcingItem::class => PackageChildPolicy::class,
@@ -280,6 +291,10 @@ class AppServiceProvider extends ServiceProvider
             PurchaseOrderItem::class => OrderChildPolicy::class,
             PurchaseOrderVersion::class => OrderChildPolicy::class,
             DirectQuote::class => DirectQuotePolicy::class,
+            Contract::class => ContractPolicy::class,
+            ContractTerm::class => ContractChildPolicy::class,
+            ContractObligation::class => ContractChildPolicy::class,
+            ContractAmendment::class => ContractChildPolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,

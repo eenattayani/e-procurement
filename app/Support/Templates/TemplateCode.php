@@ -51,6 +51,10 @@ enum TemplateCode: string
     case OrderCancelled = 'order_cancelled';
     case OrderAcknowledged = 'order_acknowledged';
     case OrderDocument = 'order_document';
+    case ContractActivated = 'contract_activated';
+    case ContractAmended = 'contract_amended';
+    case ContractExpiring = 'contract_expiring';
+    case ContractTerminated = 'contract_terminated';
 
     public function label(): string
     {
@@ -102,6 +106,10 @@ enum TemplateCode: string
             self::OrderCancelled => __('PO dibatalkan'),
             self::OrderAcknowledged => __('PO dikonfirmasi vendor'),
             self::OrderDocument => __('PDF Purchase Order'),
+            self::ContractActivated => __('Kontrak berlaku'),
+            self::ContractAmended => __('Addendum kontrak berlaku'),
+            self::ContractExpiring => __('Kontrak akan berakhir'),
+            self::ContractTerminated => __('Kontrak dihentikan'),
         };
     }
 
@@ -159,6 +167,10 @@ enum TemplateCode: string
             self::OrderCancelled => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'alasan' => __('Alasan pembatalan')],
             self::OrderAcknowledged => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'catatan' => __('Catatan vendor')],
             self::OrderDocument => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor PO'), 'versi' => __('Versi PO')],
+            self::ContractActivated => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor kontrak'), 'judul' => __('Judul kontrak'), 'berakhir' => __('Tanggal akhir kontrak')],
+            self::ContractAmended => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor kontrak'), 'judul' => __('Judul kontrak'), 'berakhir' => __('Tanggal akhir kontrak'), 'addendum' => __('Nomor addendum'), 'nilai' => __('Nilai kontrak setelah addendum')],
+            self::ContractExpiring => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor kontrak'), 'judul' => __('Judul kontrak'), 'berakhir' => __('Tanggal akhir kontrak'), 'sisa_hari' => __('Sisa hari')],
+            self::ContractTerminated => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor kontrak'), 'judul' => __('Judul kontrak'), 'berakhir' => __('Tanggal akhir kontrak'), 'alasan' => __('Alasan penghentian')],
         };
     }
 
@@ -212,6 +224,10 @@ enum TemplateCode: string
             self::OrderCancelled => '{{ nomor }} dibatalkan',
             self::OrderAcknowledged => '{{ nomor }} dikonfirmasi {{ vendor }}',
             self::OrderDocument => 'PURCHASE ORDER',
+            self::ContractActivated => 'Kontrak {{ nomor }} berlaku',
+            self::ContractAmended => 'Addendum {{ addendum }} kontrak {{ nomor }} berlaku',
+            self::ContractExpiring => 'Kontrak {{ nomor }} berakhir {{ sisa_hari }} hari lagi',
+            self::ContractTerminated => 'Kontrak {{ nomor }} dihentikan',
         };
     }
 
@@ -265,6 +281,10 @@ enum TemplateCode: string
             self::OrderCancelled => "Halo {{ nama }},\n\nPurchase Order {{ nomor }} untuk {{ vendor }} dibatalkan. Jangan melanjutkan pengiriman.\n\nAlasan: {{ alasan }}",
             self::OrderAcknowledged => "Halo {{ nama }},\n\n{{ vendor }} sudah mengonfirmasi Purchase Order {{ nomor }}.\n\nCatatan: {{ catatan }}",
             self::OrderDocument => "Cantumkan nomor {{ nomor }} pada surat jalan dan invoice.\nBarang atau jasa yang tidak sesuai dapat ditolak saat diterima.\nPerubahan pesanan hanya sah melalui versi PO baru dari {{ nama_perusahaan }}.",
+            self::ContractActivated => "Halo {{ nama }},\n\nKontrak {{ nomor }} ({{ judul }}) antara {{ nama_perusahaan }} dan {{ vendor }} sudah berlaku sampai {{ berakhir }}.\n\nDokumen, termin, dan kewajibannya dapat dibaca di portal vendor.",
+            self::ContractAmended => "Halo {{ nama }},\n\nAddendum {{ addendum }} untuk kontrak {{ nomor }} ({{ judul }}) sudah berlaku.\n\nNilai kontrak: {{ nilai }}\nBerakhir: {{ berakhir }}",
+            self::ContractExpiring => "Halo {{ nama }},\n\nKontrak {{ nomor }} ({{ judul }}) dengan {{ vendor }} berakhir pada {{ berakhir }}, {{ sisa_hari }} hari lagi.\n\nAjukan addendum bila perlu diperpanjang.",
+            self::ContractTerminated => "Halo {{ nama }},\n\nKontrak {{ nomor }} ({{ judul }}) dengan {{ vendor }} dihentikan.\n\nAlasan: {{ alasan }}\n\nPO yang sudah berjalan diselesaikan sesuai pemberitahuan masing-masing PO.",
         };
     }
 

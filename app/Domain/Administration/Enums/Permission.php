@@ -37,6 +37,9 @@ enum Permission: string
     case EvaluationScore = 'evaluation.score';
     case OrdersView = 'orders.view';
     case OrdersManage = 'orders.manage';
+    case ContractsView = 'contracts.view';
+    case ContractsManage = 'contracts.manage';
+    case ContractsTerminate = 'contracts.terminate';
 
     public function label(): string
     {
@@ -74,6 +77,9 @@ enum Permission: string
             self::EvaluationScore => __('Menilai penawaran pada paket yang ditugaskan'),
             self::OrdersView => __('Melihat semua PO'),
             self::OrdersManage => __('Mencatat penawaran langsung dan mengelola PO'),
+            self::ContractsView => __('Melihat semua kontrak'),
+            self::ContractsManage => __('Menyusun kontrak, addendum, dan jaminannya'),
+            self::ContractsTerminate => __('Menghentikan kontrak'),
         };
     }
 
@@ -98,6 +104,9 @@ enum Permission: string
             self::EvaluationScore => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::TenderCommittee],
             self::OrdersView => [RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Finance, RoleName::Warehouse, RoleName::Management, RoleName::Auditor],
             self::VendorsView => [RoleName::SuperAdmin, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::TenderCommittee, RoleName::Finance, RoleName::Legal, RoleName::Management, RoleName::Auditor],
+            self::ContractsView => [RoleName::Legal, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Finance, RoleName::Management, RoleName::Auditor],
+            self::ContractsManage => [RoleName::Legal, RoleName::ProcurementOfficer],
+            self::ContractsTerminate => [RoleName::Legal],
         };
     }
 }

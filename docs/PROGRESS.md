@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0 sampai 4 selesai. Berikutnya Fase 5.
+**Status terakhir (31-12-2026):** Fase 0 sampai 4 selesai. Fase 5 sedang dikerjakan.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -86,7 +86,7 @@ Bagian M06, M07, M09, dan M10 yang mengikuti fase lain:
 - Status PO diterima dan ditutup dibuat di Fase 5. Larangan membatalkan PO yang sudah ada penerimaan sudah berlaku dan diuji dengan jumlah diterima yang diisi langsung oleh test.
 - Kontrak, invoice, dan status bayar di portal vendor dibuat di Fase 5.
 - Evaluasi untuk tender dibuat di Fase 4. Segel lewat API dan ekspor diuji saat keduanya dibuat (6.5, 8.1).
-- PO di atas batas nilai kontrak payung mengikuti kontrak di Fase 5.
+- PO di atas nilai kontrak payung ditolak saat disimpan, diajukan, dan disetujui (5.2).
 
 ## Fase 4 - E-Tendering
 
@@ -103,13 +103,13 @@ Bagian M06, M07, M09, dan M10 yang mengikuti fase lain:
 Bagian M08 dan PRD 4.6 yang mengikuti fase lain:
 
 - Segel sudah diuji di layar, unduhan, isi database, audit, linimasa, dan notifikasi. API dan ekspor belum ada, sehingga ujinya dibuat bersama fiturnya (8.1 dan 6.5).
-- Jaminan pelaksanaan dicatat pada pemenang tender. Sambungan ke kontrak dibuat di Fase 5.
+- Jaminan pelaksanaan dicatat pada pemenang tender atau langsung pada kontrak (5.1).
 
 ## Fase 5 - Kontrak, penerimaan, invoice
 
-- [ ] 5.1 Kontrak, termin 100%, kewajiban, approval (M11)
-- [ ] 5.2 Addendum, perpanjangan, penghentian, batas nilai PO (M11)
-- [ ] 5.3 Pengingat kontrak 90, 30, dan 7 hari (M11)
+- [x] 5.1 Kontrak, termin 100%, kewajiban, approval (M11)
+- [x] 5.2 Addendum, perpanjangan, penghentian, batas nilai PO (M11)
+- [x] 5.3 Pengingat kontrak 90, 30, dan 7 hari (M11)
 - [ ] 5.4 Penerimaan parsial, pemeriksaan kualitas, foto, surat jalan (M12)
 - [ ] 5.5 Retur, BAST PDF, progres jasa per termin (M12)
 - [ ] 5.6 Pengajuan invoice vendor dan faktur pajak (M06, M13)

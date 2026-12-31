@@ -2,6 +2,9 @@
 
 namespace App\Filament\Admin\Resources\PurchaseOrders;
 
+use App\Domain\Contract\ContractCeiling;
+use App\Domain\Contract\Enums\ContractStatus;
+use App\Domain\Contract\Models\Contract;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Master\Enums\TaxKind;
 use App\Domain\Master\Models\PaymentTerm;
@@ -15,6 +18,8 @@ use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Filament\Shared\Fields\MoneyInput;
 use App\Support\CustomFields\CustomFieldEntity;
 use App\Support\CustomFields\CustomFieldForm;
+use App\Support\Modules\Module;
+use App\Support\Modules\Modules;
 use App\Support\Money\Money;
 use App\Support\Money\Quantity;
 use App\Support\Settings\Settings;
@@ -50,6 +55,8 @@ final class OrderForm
                     ? Select::make('vendor_id')->label(__('Vendor'))->required()->options(self::quotedVendors($source))->disabled($order !== null && $order->version > 1)
                         ->helperText(__('Hanya vendor yang penawarannya sudah dicatat di halaman PR.'))
                     : TextEntry::make('vendor')->label(__('Vendor'))->state($source?->vendor?->name),
+                Select::make('contract_id')->label(__('Kontrak'))->placeholder(__('Tanpa kontrak'))->visible(app(Modules::class)->isEnabled(Module::Contract))
+                    ->options(fn (): array => self::contracts($source, $order))->helperText(__('Total PO tidak boleh melebihi sisa nilai kontrak. Vendornya harus sama.')),
                 Select::make('payment_term_id')->label(__('Syarat bayar'))->options(PaymentTerm::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all()),
                 DatePicker::make('delivery_at')->label(__('Jadwal kirim')),
                 Textarea::make('delivery_address')->label(__('Alamat pengiriman'))->rows(2)->maxLength(500),
@@ -73,7 +80,9 @@ final class OrderForm
             $lines[$line['id']] = ['quantity' => Quantity::format($line['remaining']), 'unit_price' => $line['unit_price'], 'discount' => '0'];
         }
 
-        return ['lines' => $lines];
+        $contracts = $source instanceof Award ? self::contracts($source, null) : [];
+
+        return ['lines' => $lines, 'contract_id' => count($contracts) === 1 ? array_key_first($contracts) : null];
     }
 
     /** @return array<string, mixed> */
@@ -89,7 +98,7 @@ final class OrderForm
         }
 
         return [
-            ...$order->only(['vendor_id', 'payment_term_id', 'delivery_address', 'note', 'lock_version']), 'delivery_at' => $order->delivery_at?->toDateString(),
+            ...$order->only(['vendor_id', 'payment_term_id', 'delivery_address', 'note', 'lock_version', 'contract_id']), 'delivery_at' => $order->delivery_at?->toDateString(),
             'tax_id' => $taxes->first(fn (DocumentTax $tax): bool => $tax->kind === TaxKind::Addition)?->tax_id,
             'withholding_tax_id' => $taxes->first(fn (DocumentTax $tax): bool => $tax->kind === TaxKind::Withholding)?->tax_id,
             'lines' => $lines, 'custom_fields' => $order->customFields(),
@@ -148,6 +157,24 @@ final class OrderForm
         }
 
         return array_values(array_filter($lines, fn (array $line): bool => Quantity::compare($line['remaining'], '0') > 0));
+    }
+
+    /** @return array<int, string> Kontrak aktif yang dapat menaungi PO ini */
+    private static function contracts(Award|PurchaseRequisition|null $source, ?PurchaseOrder $order): array
+    {
+        $vendors = match (true) {
+            $source instanceof Award => [$source->vendor_id],
+            $source instanceof PurchaseRequisition => $source->directQuotes()->pluck('vendor_id')->all(),
+            default => [],
+        };
+
+        return Contract::query()->with('vendor')->whereIn('vendor_id', $vendors)
+            ->where(fn (Builder $query) => $query->where(fn (Builder $active) => $active->where('status', ContractStatus::Active)->where('ends_at', '>=', Contract::today()))->when($order?->contract_id, fn (Builder $q, int $id) => $q->orWhere('id', $id)))
+            ->where(fn (Builder $query) => $query->whereNull('award_id')->when($source instanceof Award, fn (Builder $q) => $q->orWhere('award_id', $source?->getKey())))
+            ->orderBy('id')->get()->toBase()
+            ->mapWithKeys(fn (Contract $contract): array => [$contract->id => __(':number - :vendor, sisa :remaining', [
+                'number' => $contract->number, 'vendor' => $contract->vendor?->name, 'remaining' => app(ContractCeiling::class)->remaining($contract, $order?->id)->format(),
+            ])])->all();
     }
 
     /** @return array<int, string> */

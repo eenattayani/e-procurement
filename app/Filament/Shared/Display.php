@@ -3,7 +3,9 @@
 namespace App\Filament\Shared;
 
 use App\Support\Enums\Badgeable;
+use App\Support\Files\PrivateFile;
 use App\Support\Money\Money;
+use Closure;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 
@@ -41,5 +43,30 @@ final class Display
     {
         return TextEntry::make($name)->label($label ?? __('Status'))->badge()
             ->formatStateUsing(fn (Badgeable $state): string => $state->label())->color(fn (Badgeable $state): string => $state->color());
+    }
+
+    /**
+     * Daftar tautan unduh. Hak bacanya tetap diperiksa di route berkas.
+     *
+     * @param  Closure(mixed): iterable<PrivateFile>  $files
+     */
+    public static function files(string $name, Closure $files): TextEntry
+    {
+        return TextEntry::make($name)->label(__('Berkas'))->html()->listWithLineBreaks()->placeholder('-')->state(fn (mixed $record): array => self::fileLinks($files($record)));
+    }
+
+    /**
+     * @param  iterable<PrivateFile>  $files
+     * @return list<string>
+     */
+    public static function fileLinks(iterable $files): array
+    {
+        $links = [];
+
+        foreach ($files as $file) {
+            $links[] = '<a class="text-primary-600 underline" target="_blank" href="'.e($file->url()).'">'.e($file->original_name).'</a>';
+        }
+
+        return $links;
     }
 }

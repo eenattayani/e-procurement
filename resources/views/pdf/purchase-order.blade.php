@@ -83,6 +83,9 @@
                 <div class="label">{{ __('Pengiriman') }}</div>
                 {!! nl2br(e($order['delivery_address'] ?? '-')) !!}<br>
                 {{ __('Jadwal kirim') }}: {{ $order['delivery_at'] === null ? '-' : Date::parse($order['delivery_at'])->format('d/m/Y') }}<br>
+                @if ($order['contract'] ?? null)
+                    {{ __('Kontrak') }}: {{ $order['contract'] }}<br>
+                @endif
                 {{ __('Syarat bayar') }}: {{ $order['payment_term'] ?? '-' }}<br>
                 {{ __('Referensi PR') }}: {{ implode(', ', $order['requisitions']) }}
             </td>

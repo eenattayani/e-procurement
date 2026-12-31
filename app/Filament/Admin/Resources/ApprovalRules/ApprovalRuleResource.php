@@ -96,6 +96,7 @@ class ApprovalRuleResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultPaginationPageOption(25)
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['division', 'steps.role', 'steps.user']))
             ->defaultSort(fn (Builder $query) => $query->orderBy('document_type')->orderBy('division_id')->orderBy('min_amount'))
             ->columns([

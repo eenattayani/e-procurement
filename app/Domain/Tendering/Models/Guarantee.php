@@ -3,6 +3,7 @@
 namespace App\Domain\Tendering\Models;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Contract\Models\Contract;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Sourcing\Models\SourcingParticipant;
@@ -22,7 +23,8 @@ use Illuminate\Support\Carbon;
  * Catatan jaminan penawaran milik peserta atau jaminan pelaksanaan milik pemenang.
  *
  * @property int $id
- * @property int $package_id
+ * @property int|null $package_id
+ * @property int|null $contract_id Hanya untuk jaminan yang dicatat langsung pada kontrak
  * @property GuaranteeType $type
  * @property string $issuer
  * @property string $number
@@ -40,7 +42,7 @@ class Guarantee extends Model
 
     protected $fillable = ['type', 'issuer', 'number', 'amount', 'valid_until'];
 
-    protected $attributes = ['status_note' => null, 'settled_by' => null, 'settled_at' => null];
+    protected $attributes = ['contract_id' => null, 'status_note' => null, 'settled_by' => null, 'settled_at' => null];
 
     protected function casts(): array
     {
@@ -51,6 +53,12 @@ class Guarantee extends Model
     public function package(): BelongsTo
     {
         return $this->belongsTo(SourcingPackage::class, 'package_id');
+    }
+
+    /** @return BelongsTo<Contract, $this> */
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(Contract::class);
     }
 
     /** @return MorphTo<Model, $this> */
@@ -73,7 +81,7 @@ class Guarantee extends Model
 
     public function vendor(): ?Vendor
     {
-        return $this->owner instanceof SourcingParticipant || $this->owner instanceof Award ? $this->owner->vendor : null;
+        return $this->owner instanceof SourcingParticipant || $this->owner instanceof Award || $this->owner instanceof Contract ? $this->owner->vendor : null;
     }
 
     public function isExpired(string $today): bool
@@ -83,6 +91,6 @@ class Guarantee extends Model
 
     protected function auditedAttributes(): array
     {
-        return ['package_id', ...$this->fillable, 'status', 'status_note'];
+        return ['package_id', 'contract_id', ...$this->fillable, 'status', 'status_note'];
     }
 }

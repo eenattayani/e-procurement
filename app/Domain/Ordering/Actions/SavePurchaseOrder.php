@@ -3,6 +3,7 @@
 namespace App\Domain\Ordering\Actions;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Contract\ContractCeiling;
 use App\Domain\Evaluation\Enums\AwardStatus;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Evaluation\Models\AwardItem;
@@ -28,6 +29,8 @@ use App\Domain\Vendor\VendorEligibility;
 use App\Support\Audit\Audit;
 use App\Support\CustomFields\SaveCustomFieldValues;
 use App\Support\Exceptions\BusinessRuleException;
+use App\Support\Modules\Module;
+use App\Support\Modules\Modules;
 use App\Support\Money\Money;
 use App\Support\Money\Quantity;
 use App\Support\Numbering\DocumentNumberGenerator;
@@ -52,6 +55,8 @@ class SavePurchaseOrder extends OrderAction
         private readonly OrderTotals $totals,
         private readonly SyncRequisitionProgress $progress,
         private readonly VendorEligibility $eligibility,
+        private readonly ContractCeiling $contracts,
+        private readonly Modules $modules,
         private readonly SaveCustomFieldValues $saveCustomFields,
         private readonly DocumentNumberGenerator $numbers,
         private readonly Settings $settings,
@@ -65,6 +70,7 @@ class SavePurchaseOrder extends OrderAction
         $validated = $this->validate($data);
 
         return $this->transact($actor, function () use ($actor, $data, $validated, $target, $isNew): PurchaseOrder {
+            $this->contracts->lock(isset($validated['contract_id']) ? (int) $validated['contract_id'] : ($target instanceof PurchaseOrder ? $target->contract_id : null));
             $order = $target instanceof PurchaseOrder ? $this->lock($target, OrderStatus::Draft) : $this->start($actor, $target, $validated);
 
             if (! $isNew && isset($data['lock_version']) && (int) $data['lock_version'] !== $order->lock_version) {
@@ -73,6 +79,11 @@ class SavePurchaseOrder extends OrderAction
 
             if ($order->source === OrderSource::Direct && $order->version === 1 && isset($validated['vendor_id'])) {
                 $order->forceFill(['vendor_id' => $this->vendor((int) $validated['vendor_id'])->id]);
+            }
+
+            // Tanpa modul Kontrak, isian ini tidak tampil dan rujukan lama dibiarkan.
+            if (array_key_exists('contract_id', $validated) && $this->modules->isEnabled(Module::Contract)) {
+                $order->forceFill(['contract_id' => $validated['contract_id'] === null ? null : (int) $validated['contract_id']]);
             }
 
             $rows = [];
@@ -95,6 +106,7 @@ class SavePurchaseOrder extends OrderAction
             $tax = $this->tax($validated['tax_id'] ?? null, TaxKind::Addition, 'tax_id');
             $withholding = $this->tax($validated['withholding_tax_id'] ?? null, TaxKind::Withholding, 'withholding_tax_id');
             $this->totals->apply($order, $items, $tax);
+            $this->contracts->ensureAllowed($order);
             $order->fill([...collect($validated)->only($order->getFillable())->all(), 'payment_term_id' => $this->paymentTerm($validated['payment_term_id'] ?? null)])
                 ->forceFill(['lock_version' => $order->lock_version + 1])->save();
 
@@ -126,6 +138,7 @@ class SavePurchaseOrder extends OrderAction
     {
         return Validator::make($data, [
             'vendor_id' => ['nullable', 'integer'],
+            'contract_id' => ['nullable', 'integer', 'exists:contracts,id'],
             'payment_term_id' => ['nullable', 'integer'],
             'delivery_at' => ['nullable', 'date_format:Y-m-d'],
             'delivery_address' => ['nullable', 'string', 'max:500'],
@@ -138,7 +151,7 @@ class SavePurchaseOrder extends OrderAction
             'lines.*.unit_price' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999999999'],
             'lines.*.discount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999999999'],
         ], attributes: [
-            'vendor_id' => __('Vendor'), 'payment_term_id' => __('Syarat bayar'), 'delivery_at' => __('Jadwal kirim'), 'delivery_address' => __('Alamat pengiriman'), 'note' => __('Catatan'),
+            'vendor_id' => __('Vendor'), 'contract_id' => __('Kontrak'), 'payment_term_id' => __('Syarat bayar'), 'delivery_at' => __('Jadwal kirim'), 'delivery_address' => __('Alamat pengiriman'), 'note' => __('Catatan'),
             'tax_id' => __('Pajak'), 'withholding_tax_id' => __('PPh'), 'lines' => __('Item'), 'lines.*.quantity' => __('Jumlah'), 'lines.*.unit_price' => __('Harga satuan'), 'lines.*.discount' => __('Diskon'),
         ])->validate();
     }

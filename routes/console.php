@@ -11,6 +11,8 @@ Schedule::command('vendors:remind-documents')->dailyAt('00:30')->withoutOverlapp
 Schedule::command('vendors:update-blacklists')->dailyAt('17:05')->withoutOverlapping();
 Schedule::command('sourcing:close-due')->everyMinute()->withoutOverlapping(5);
 Schedule::command('tenders:complete-due')->everyTenMinutes()->withoutOverlapping(10)->whenModuleEnabled(Module::Tendering);
+Schedule::command('contracts:expire')->dailyAt('17:05')->withoutOverlapping()->whenModuleEnabled(Module::Contract);
+Schedule::command('contracts:remind')->dailyAt('00:30')->withoutOverlapping()->whenModuleEnabled(Module::Contract);
 Schedule::command('approvals:remind')->dailyAt('00:30')->withoutOverlapping();
 Schedule::command('budget:reconcile')->dailyAt('18:00')->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();

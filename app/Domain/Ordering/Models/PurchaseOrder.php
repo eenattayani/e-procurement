@@ -8,6 +8,7 @@ use App\Domain\Approval\Enums\ApprovalDocumentType;
 use App\Domain\Approval\Models\Approvable;
 use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Approval\Models\HasApprovals;
+use App\Domain\Contract\Models\Contract;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Master\Models\PaymentTerm;
 use App\Domain\Ordering\Actions\ApprovePurchaseOrder;
@@ -43,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @property int $vendor_id
  * @property int|null $award_id
  * @property int|null $requisition_id
+ * @property int|null $contract_id
  * @property string $subtotal
  * @property string $discount
  * @property string $tax_base
@@ -72,7 +74,7 @@ class PurchaseOrder extends Model implements AcceptsCustomFields, Approvable, Be
     protected $fillable = ['payment_term_id', 'delivery_at', 'delivery_address', 'note'];
 
     protected $attributes = [
-        'number' => null, 'version' => 1, 'award_id' => null, 'requisition_id' => null, 'subtotal' => '0', 'discount' => '0', 'tax_base' => '0', 'tax_total' => '0', 'total' => '0',
+        'number' => null, 'version' => 1, 'award_id' => null, 'requisition_id' => null, 'contract_id' => null, 'subtotal' => '0', 'discount' => '0', 'tax_base' => '0', 'tax_total' => '0', 'total' => '0',
         'payment_term_id' => null, 'delivery_at' => null, 'delivery_address' => null, 'note' => null, 'is_over_budget' => false, 'revision_reason' => null,
         'approved_at' => null, 'sent_at' => null, 'acknowledged_at' => null, 'acknowledged_by' => null, 'acknowledgement_note' => null, 'cancel_reason' => null, 'lock_version' => 0,
     ];
@@ -132,6 +134,12 @@ class PurchaseOrder extends Model implements AcceptsCustomFields, Approvable, Be
     public function requisition(): BelongsTo
     {
         return $this->belongsTo(PurchaseRequisition::class);
+    }
+
+    /** @return BelongsTo<Contract, $this> */
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(Contract::class);
     }
 
     /** @return BelongsTo<PaymentTerm, $this> */
@@ -219,6 +227,7 @@ class PurchaseOrder extends Model implements AcceptsCustomFields, Approvable, Be
             __('Vendor') => (string) $this->vendor?->name,
             __('Sumber') => $this->source->label().($this->award === null ? '' : " ({$this->award->package?->number})"),
             __('PR') => $this->requisitions()->orderBy('id')->pluck('number')->implode(', '),
+            __('Kontrak') => (string) $this->contract?->number,
             __('Sebelum pajak') => Money::of($this->tax_base)->format(),
             __('Pajak') => Money::of($this->tax_total)->format(),
             __('Syarat bayar') => (string) $this->paymentTerm?->name,
@@ -253,6 +262,6 @@ class PurchaseOrder extends Model implements AcceptsCustomFields, Approvable, Be
 
     protected function auditedAttributes(): array
     {
-        return [...$this->fillable, 'number', 'version', 'vendor_id', 'total', 'status'];
+        return [...$this->fillable, 'number', 'version', 'vendor_id', 'contract_id', 'total', 'status'];
     }
 }

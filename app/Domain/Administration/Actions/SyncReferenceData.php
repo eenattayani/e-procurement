@@ -91,6 +91,8 @@ class SyncReferenceData extends Action
             [ApprovalDocumentType::Award, 'Pemenang di atas Rp200 juta', '200000000', null, [$manager, $role(RoleName::Management)]],
             [ApprovalDocumentType::PurchaseOrder, 'PO sampai Rp200 juta', '0', '200000000', [$manager]],
             [ApprovalDocumentType::PurchaseOrder, 'PO di atas Rp200 juta', '200000000', null, [$manager, $role(RoleName::Management)]],
+            [ApprovalDocumentType::Contract, 'Kontrak', '0', null, [$role(RoleName::Legal), $role(RoleName::Management)]],
+            [ApprovalDocumentType::ContractAmendment, 'Addendum kontrak', '0', null, [$role(RoleName::Legal), $role(RoleName::Management)]],
         ];
         $configured = ApprovalRule::query()->distinct()->pluck('document_type')->all();
 

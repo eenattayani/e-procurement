@@ -8,6 +8,7 @@ use App\Domain\Administration\Models\User;
 use App\Domain\Approval\Actions\SubmitForApproval;
 use App\Domain\Approval\Enums\ApproverType;
 use App\Domain\Approval\Models\ApprovalRuleStep;
+use App\Domain\Contract\ContractCeiling;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Ordering\OrderBudget;
@@ -23,6 +24,7 @@ class SubmitPurchaseOrder extends OrderAction
         private readonly OrderReadiness $readiness,
         private readonly OrderBudget $budget,
         private readonly VendorEligibility $eligibility,
+        private readonly ContractCeiling $contracts,
         private readonly SyncRequisitionProgress $progress,
         private readonly SubmitForApproval $submit,
         private readonly Settings $settings,
@@ -36,6 +38,7 @@ class SubmitPurchaseOrder extends OrderAction
             $order = $this->lock($order, OrderStatus::Draft);
             $prItems = $this->progress->lockAll($order->allocations()->pluck('pr_item_id'));
             $this->eligibility->ensureEligible($order->vendor()->firstOrFail());
+            $this->contracts->ensureAllowed($order);
             $problems = $this->readiness->problems($order);
 
             if ($problems !== []) {

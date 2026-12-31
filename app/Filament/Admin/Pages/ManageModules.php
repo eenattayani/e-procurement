@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Domain\Contract\RunningContracts;
 use App\Domain\Tendering\RunningTenders;
 use App\Filament\Admin\NavigationGroup;
 use App\Support\Modules\Module;
@@ -77,8 +78,18 @@ class ManageModules extends Page
 
     private function runningWarning(Module $module): string
     {
-        $running = $module === Module::Tendering && app(Modules::class)->isEnabled($module) ? app(RunningTenders::class)->numbers() : [];
+        if (! app(Modules::class)->isEnabled($module)) {
+            return '';
+        }
 
-        return $running === [] ? '' : __(':count tender masih berjalan dan akan terhenti: :numbers.', ['count' => count($running), 'numbers' => implode(', ', $running)]);
+        $running = match ($module) {
+            Module::Tendering => app(RunningTenders::class)->numbers(),
+            Module::Contract => app(RunningContracts::class)->numbers(),
+            default => [],
+        };
+
+        return $running === [] ? '' : __(':count :type masih berjalan dan akan terhenti: :numbers.', [
+            'count' => count($running), 'type' => $module === Module::Contract ? __('kontrak') : __('tender'), 'numbers' => implode(', ', $running),
+        ]);
     }
 }
