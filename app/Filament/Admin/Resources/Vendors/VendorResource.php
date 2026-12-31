@@ -13,6 +13,10 @@ use App\Filament\Admin\Resources\Vendors\Pages\EditVendor;
 use App\Filament\Admin\Resources\Vendors\Pages\ListVendors;
 use App\Filament\Admin\Resources\Vendors\Pages\ViewVendor;
 use App\Filament\Admin\Resources\Vendors\RelationManagers\BlacklistsRelationManager;
+use App\Filament\Admin\Resources\Vendors\RelationManagers\ContractsRelationManager;
+use App\Filament\Admin\Resources\Vendors\RelationManagers\InvoicesRelationManager;
+use App\Filament\Admin\Resources\Vendors\RelationManagers\ParticipationsRelationManager;
+use App\Filament\Admin\Resources\Vendors\RelationManagers\PurchaseOrdersRelationManager;
 use App\Filament\Shared\Vendors\RelationManagers\AccountsRelationManager;
 use App\Filament\Shared\Vendors\RelationManagers\BankAccountsRelationManager;
 use App\Filament\Shared\Vendors\RelationManagers\ContactsRelationManager;
@@ -110,6 +114,10 @@ class VendorResource extends Resource
             ContactsRelationManager::class,
             AccountsRelationManager::class,
             BlacklistsRelationManager::class,
+            ParticipationsRelationManager::class,
+            ContractsRelationManager::class,
+            PurchaseOrdersRelationManager::class,
+            InvoicesRelationManager::class,
         ];
     }
 

@@ -2,7 +2,11 @@
 
 namespace App\Domain\Vendor\Models;
 
+use App\Domain\Contract\Models\Contract;
+use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Master\Models\Category;
+use App\Domain\Ordering\Models\PurchaseOrder;
+use App\Domain\Sourcing\Models\SourcingParticipant;
 use App\Domain\Vendor\Enums\VendorStatus;
 use App\Support\Audit\Auditable;
 use App\Support\CustomFields\AcceptsCustomFields;
@@ -93,6 +97,30 @@ class Vendor extends Model implements AcceptsCustomFields, BelongsToVendor
     public function blacklists(): HasMany
     {
         return $this->hasMany(VendorBlacklist::class);
+    }
+
+    /** @return HasMany<PurchaseOrder, $this> */
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
+    /** @return HasMany<Contract, $this> */
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(Contract::class);
+    }
+
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /** @return HasMany<SourcingParticipant, $this> */
+    public function participations(): HasMany
+    {
+        return $this->hasMany(SourcingParticipant::class);
     }
 
     /** @return BelongsToMany<Category, $this> */
