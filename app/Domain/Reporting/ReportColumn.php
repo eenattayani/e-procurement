@@ -40,9 +40,9 @@ final readonly class ReportColumn
         return new self($key, $label, ColumnType::Money, $summed ? ColumnTotal::Sum : null, null);
     }
 
-    public static function number(string $key, string $label, ?ColumnTotal $total = null): self
+    public static function number(string $key, string $label, ?ColumnTotal $total = null, ?Closure $value = null): self
     {
-        return new self($key, $label, ColumnType::Number, $total, null);
+        return new self($key, $label, ColumnType::Number, $total, $value);
     }
 
     public static function percent(string $key, string $label): self

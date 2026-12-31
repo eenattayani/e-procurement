@@ -11,7 +11,9 @@ use App\Domain\Reporting\Report;
 use App\Domain\Reporting\ReportColumn;
 use App\Domain\Reporting\ReportFilter;
 use App\Domain\Reporting\ReportRegistry;
+use App\Filament\Admin\Reports\ExportActions;
 use App\Filament\Admin\Reports\ReportLink;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Infolists\Components\TextEntry;
@@ -84,6 +86,12 @@ class ViewReport extends Page implements HasTable
     public function getBreadcrumbs(): array
     {
         return [Reports::getUrl() => __('Laporan'), $this->definition()->label()];
+    }
+
+    /** @return list<ActionGroup> */
+    protected function getHeaderActions(): array
+    {
+        return [ExportActions::make($this->report, fn (): array => $this->filter()->toArray())];
     }
 
     public function filterForm(Schema $schema): Schema

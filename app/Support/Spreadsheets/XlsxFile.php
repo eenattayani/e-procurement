@@ -3,7 +3,10 @@
 namespace App\Support\Spreadsheets;
 
 use App\Support\Exceptions\BusinessRuleException;
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
+use InvalidArgumentException;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Cell\StringCell;
@@ -62,10 +65,11 @@ class XlsxFile
 
     /**
      * @param  list<string>  $headers
-     * @param  iterable<list<string|int>>  $rows
+     * @param  iterable<list<string|int|Cell>>  $rows
+     * @param  array<string, list<list<string|int|Cell>>>  $sheets  Lembar tambahan berindeks nama
      * @return string Lokasi berkas sementara. Pemanggil yang menghapusnya.
      */
-    public function write(array $headers, iterable $rows): string
+    public function write(array $headers, iterable $rows, array $sheets = []): string
     {
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
         $writer = new Writer;
@@ -73,13 +77,46 @@ class XlsxFile
         $writer->addRow(new Row(array_map(fn (string $header): Cell => new StringCell($header, null), $headers), (new Style)->setFontBold()));
 
         foreach ($rows as $row) {
-            // Teks tidak pernah menjadi formula, sehingga isi berkas pengguna tidak dapat dijalankan Excel.
-            $writer->addRow(new Row(array_map(fn (string|int $value): Cell => is_int($value) ? Cell::fromValue($value) : new StringCell($value, null), $row)));
+            $writer->addRow($this->row($row));
+        }
+
+        foreach ($sheets as $name => $sheet) {
+            $writer->addNewSheetAndMakeItCurrent()->setName($name);
+
+            foreach ($sheet as $row) {
+                $writer->addRow($this->row($row));
+            }
         }
 
         $writer->close();
 
         return (string) $path;
+    }
+
+    /** Angka asli Excel agar dapat dijumlah. Nilainya hanya untuk ditampilkan dan tidak pernah dihitung ulang di aplikasi. */
+    public static function number(string $value, string $format): Cell
+    {
+        if (! is_numeric($value)) {
+            throw new InvalidArgumentException("Angka tidak valid: {$value}");
+        }
+
+        return Cell::fromValue($value + 0, (new Style)->setFormat($format));
+    }
+
+    public static function date(string $value): Cell
+    {
+        return Cell::fromValue(new DateTimeImmutable($value, new DateTimeZone('UTC')), (new Style)->setFormat('dd/mm/yyyy'));
+    }
+
+    /** @param list<string|int|Cell> $row */
+    private function row(array $row): Row
+    {
+        // Teks tidak pernah menjadi formula, sehingga isi berkas pengguna tidak dapat dijalankan Excel.
+        return new Row(array_map(fn (string|int|Cell $value): Cell => match (true) {
+            $value instanceof Cell => $value,
+            is_int($value) => Cell::fromValue($value),
+            default => new StringCell($value, null),
+        }, $row));
     }
 
     private function text(Cell $cell): string

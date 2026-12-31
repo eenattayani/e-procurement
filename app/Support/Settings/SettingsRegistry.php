@@ -60,6 +60,8 @@ class SettingsRegistry
             new SettingDefinition('performance.grade_c', SettingType::Integer, SettingGroup::Vendor, __('Nilai minimum grade C'), 55, ['required', 'integer', 'between:1,100'], __('Di bawah nilai ini menjadi grade D. Penilaian yang sudah diajukan tidak berubah.')),
 
             new SettingDefinition('files.max_upload_mb', SettingType::Integer, SettingGroup::Files, __('Ukuran maksimal unggahan (MB)'), 10, ['required', 'integer', 'between:1,20'], __('Batas server saat ini 20 MB.')),
+            new SettingDefinition('reports.queue_threshold', SettingType::Integer, SettingGroup::Reports, __('Ekspor lewat antrean di atas (baris)'), 1000, ['required', 'integer', 'between:0,5000'], __('Ekspor yang lebih besar dibuat di latar belakang, lalu pemohon diberi tahu. PDF di atas 100 baris selalu lewat antrean.')),
+            new SettingDefinition('reports.retention_days', SettingType::Integer, SettingGroup::Reports, __('Masa simpan hasil ekspor (hari)'), 7, ['required', 'integer', 'between:1,90']),
 
             new SettingDefinition('mail.host', SettingType::String, SettingGroup::Mail, __('Server SMTP'), null, ['nullable', 'string', 'max:255'], __('Kosongkan untuk memakai konfigurasi server (.env).')),
             new SettingDefinition('mail.port', SettingType::Integer, SettingGroup::Mail, __('Port'), 587, ['required', 'integer', 'between:1,65535']),

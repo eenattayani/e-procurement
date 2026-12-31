@@ -4,6 +4,7 @@ namespace App\Domain\Reporting;
 
 use App\Domain\Administration\Models\Division;
 use App\Domain\Master\Models\Category;
+use App\Domain\Vendor\Models\Vendor;
 use App\Support\Settings\Settings;
 use Carbon\CarbonImmutable;
 
@@ -16,6 +17,8 @@ final readonly class ReportFilter
         public ?int $divisionId = null,
         public ?int $categoryId = null,
         public ?string $segment = null,
+        /** Hanya dipakai halaman Umur utang. */
+        public ?int $vendorId = null,
     ) {}
 
     /** @param array<string, mixed> $data Berasal dari URL, sehingga nilai yang tidak dikenal diabaikan */
@@ -30,7 +33,7 @@ final readonly class ReportFilter
         $id = fn (mixed $value): ?int => is_numeric($value) && (int) $value > 0 ? (int) $value : null;
         $segment = $data['segment'] ?? null;
 
-        return new self($date($data['from'] ?? null), $date($data['to'] ?? null), $id($data['division'] ?? null), $id($data['category'] ?? null), is_string($segment) && $segment !== '' ? $segment : null);
+        return new self($date($data['from'] ?? null), $date($data['to'] ?? null), $id($data['division'] ?? null), $id($data['category'] ?? null), is_string($segment) && $segment !== '' ? $segment : null, $id($data['vendor'] ?? null));
     }
 
     public static function forYear(int $year, ?int $divisionId = null, ?string $segment = null): self
@@ -42,19 +45,19 @@ final readonly class ReportFilter
     {
         $start = CarbonImmutable::create($year, $month, 1, 0, 0, 0, 'UTC');
 
-        return new self($start, $start?->endOfMonth()->startOfDay(), $this->divisionId, $this->categoryId, $this->segment);
+        return new self($start, $start?->endOfMonth()->startOfDay(), $this->divisionId, $this->categoryId, $this->segment, $this->vendorId);
     }
 
     public function withSegment(?string $segment): self
     {
-        return new self($this->from, $this->to, $this->divisionId, $this->categoryId, $segment);
+        return new self($this->from, $this->to, $this->divisionId, $this->categoryId, $segment, $this->vendorId);
     }
 
     /** @return array<string, string|int> */
     public function toArray(): array
     {
         return array_filter([
-            'from' => $this->from?->toDateString(), 'to' => $this->to?->toDateString(), 'division' => $this->divisionId, 'category' => $this->categoryId, 'segment' => $this->segment,
+            'from' => $this->from?->toDateString(), 'to' => $this->to?->toDateString(), 'division' => $this->divisionId, 'category' => $this->categoryId, 'segment' => $this->segment, 'vendor' => $this->vendorId,
         ], fn (mixed $value): bool => $value !== null);
     }
 
@@ -103,6 +106,7 @@ final readonly class ReportFilter
         return array_filter([
             __('Periode') => $this->from === null && $this->to === null ? '' : ($this->from?->format('d/m/Y') ?? '...').' - '.($this->to?->format('d/m/Y') ?? '...'),
             __('Divisi') => $this->divisionId === null ? '' : (string) Division::query()->whereKey($this->divisionId)->value('name'),
+            __('Vendor') => $this->vendorId === null ? '' : (string) Vendor::query()->whereKey($this->vendorId)->value('name'),
             __('Kategori') => $this->categoryId === null ? '' : (string) Category::query()->whereKey($this->categoryId)->value('name'),
         ]);
     }

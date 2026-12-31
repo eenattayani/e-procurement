@@ -6,6 +6,7 @@ use App\Support\Actions\Action;
 use App\Support\Audit\Audit;
 use App\Support\Settings\Settings;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -59,17 +60,33 @@ class StorePrivateFile extends Action
     /** Menyimpan PDF yang dibuat sistem, misalnya berita acara. */
     public function generated(Model $actor, string $contents, string $name, string $collection, Model $owner): PrivateFile
     {
-        return $this->transact($actor, function () use ($actor, $contents, $name, $collection, $owner): PrivateFile {
-            $uuid = (string) Str::uuid();
-            $path = $collection.'/'.now()->format('Y/m')."/{$uuid}.".FileType::Pdf->value;
+        $path = (string) tempnam(sys_get_temp_dir(), 'pdf');
 
-            if (! Storage::disk('private')->put($path, $contents)) {
+        try {
+            if (file_put_contents($path, $contents) === false) {
+                throw new RuntimeException('Berkas sementara gagal ditulis.');
+            }
+
+            return $this->generatedFile($actor, $path, $name, $collection, $owner, FileType::Pdf);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    /** Menyimpan berkas sementara buatan sistem tanpa memuat isinya ke memori. Pemanggil yang menghapus berkas asalnya. */
+    public function generatedFile(Model $actor, string $source, string $name, string $collection, Model $owner, FileType $type): PrivateFile
+    {
+        return $this->transact($actor, function () use ($actor, $source, $name, $collection, $owner, $type): PrivateFile {
+            $uuid = (string) Str::uuid();
+            $path = Storage::disk('private')->putFileAs($collection.'/'.now()->format('Y/m'), new File($source), "{$uuid}.{$type->value}");
+
+            if ($path === false) {
                 throw new RuntimeException('Berkas gagal disimpan.');
             }
 
             DB::afterRollBack(fn () => Storage::disk('private')->delete($path));
             $record = new PrivateFile([
-                'uuid' => $uuid, 'disk' => 'private', 'path' => $path, 'original_name' => $name, 'mime' => FileType::Pdf->mime(), 'size' => strlen($contents), 'sha256' => hash('sha256', $contents), 'collection' => $collection,
+                'uuid' => $uuid, 'disk' => 'private', 'path' => $path, 'original_name' => $name, 'mime' => $type->mime(), 'size' => filesize($source), 'sha256' => hash_file('sha256', $source), 'collection' => $collection,
             ]);
             $record->owner()->associate($owner);
             $record->uploader()->associate($actor);

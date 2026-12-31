@@ -13,14 +13,14 @@ class Letterhead
     public function __construct(private readonly Settings $settings) {}
 
     /** @param array<string, mixed> $data */
-    public function render(string $view, array $data): string
+    public function render(string $view, array $data, bool $landscape = false): string
     {
         return Pdf::setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isJavascriptEnabled' => false, 'defaultFont' => 'DejaVu Sans'])
             ->loadView($view, [
                 ...$data, 'logo' => $this->logo(),
                 'company' => ['name' => $this->settings->string('identity.company_name'), 'address' => $this->settings->string('identity.address'), 'letterhead' => $this->settings->string('identity.letterhead')],
                 'color' => $this->settings->string('identity.primary_color'), 'timezone' => $this->settings->timezone(),
-            ])->setPaper('a4')->output();
+            ])->setPaper('a4', $landscape ? 'landscape' : 'portrait')->output();
     }
 
     private function logo(): ?string

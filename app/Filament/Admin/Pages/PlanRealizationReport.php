@@ -7,12 +7,14 @@ use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Domain\Planning\PlanRealization;
 use App\Filament\Admin\NavigationGroup;
+use App\Filament\Admin\Reports\ExportActions;
 use App\Filament\Admin\Resources\Budgets\BudgetResource;
 use App\Filament\Shared\Display;
 use App\Support\Modules\BelongsToModule;
 use App\Support\Modules\Module;
 use App\Support\Settings\Settings;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -70,6 +72,16 @@ class PlanRealizationReport extends Page implements HasTable
     public function getSubheading(): string
     {
         return __('Selisih dihitung dari PR yang sudah disetujui. Nilai PR, PO, dan invoice sudah termasuk pajak.');
+    }
+
+    /** @return list<ActionGroup> */
+    protected function getHeaderActions(): array
+    {
+        return [ExportActions::make('plan-realization', function (): array {
+            $year = $this->getTableFilterState('fiscal_year')['value'] ?? self::currentYear();
+
+            return ['from' => "{$year}-01-01", 'to' => "{$year}-12-31", 'division' => $this->getTableFilterState('division_id')['value'] ?? null, 'category' => $this->getTableFilterState('category_id')['value'] ?? null];
+        })];
     }
 
     public function content(Schema $schema): Schema

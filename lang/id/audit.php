@@ -160,6 +160,7 @@ return [
             'finalized' => 'Penilaian disetujui dan final',
             'returned' => 'Penilaian kembali ke draft',
         ],
+        'report' => ['exported' => 'Laporan diekspor'],
         'mfa' => ['enabled' => '2FA diaktifkan', 'disabled' => '2FA dimatikan', 'recovery_codes_changed' => 'Kode pemulihan 2FA diubah'],
         'password' => ['changed' => 'Kata sandi diubah', 'reset' => 'Kata sandi direset lewat email'],
     ],
@@ -230,5 +231,6 @@ return [
         'contract_amendment' => 'Addendum kontrak',
         'performance_criterion' => 'Kriteria kinerja',
         'vendor_evaluation' => 'Penilaian vendor',
+        'report_export' => 'Ekspor laporan',
     ],
 ];

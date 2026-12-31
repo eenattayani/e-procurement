@@ -5,10 +5,12 @@ namespace App\Filament\Admin\Pages;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Invoicing\PayablesAging;
 use App\Filament\Admin\NavigationGroup;
+use App\Filament\Admin\Reports\ExportActions;
 use App\Filament\Admin\Resources\Invoices\InvoiceResource;
 use App\Filament\Shared\Display;
 use App\Support\Money\Money;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
@@ -55,6 +57,12 @@ class PayablesAgingReport extends Page implements HasTable
     public function getSubheading(): string
     {
         return __('Invoice yang sudah disetujui dan belum lunas, dihitung sejak jatuh tempo. Nominal setelah PPh dan pembayaran sebagian.');
+    }
+
+    /** @return list<ActionGroup> */
+    protected function getHeaderActions(): array
+    {
+        return [ExportActions::make('payables', fn (): array => ['segment' => $this->getTableFilterState('bucket')['value'] ?? null, 'vendor' => $this->getTableFilterState('vendor')['value'] ?? null])];
     }
 
     public function content(Schema $schema): Schema

@@ -10,6 +10,7 @@ enum SettingGroup: string
     case Procurement = 'procurement';
     case Vendor = 'vendor';
     case Files = 'files';
+    case Reports = 'reports';
     case Mail = 'mail';
 
     public function label(): string
@@ -21,6 +22,7 @@ enum SettingGroup: string
             self::Procurement => __('Pengadaan dan anggaran'),
             self::Vendor => __('Vendor'),
             self::Files => __('Berkas'),
+            self::Reports => __('Laporan'),
             self::Mail => __('Email'),
         };
     }

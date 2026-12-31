@@ -15,4 +15,5 @@ Schedule::command('contracts:expire')->dailyAt('17:05')->withoutOverlapping()->w
 Schedule::command('contracts:remind')->dailyAt('00:30')->withoutOverlapping()->whenModuleEnabled(Module::Contract);
 Schedule::command('approvals:remind')->dailyAt('00:30')->withoutOverlapping();
 Schedule::command('budget:reconcile')->dailyAt('18:00')->withoutOverlapping();
+Schedule::command('reports:prune-exports')->dailyAt('18:30')->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();

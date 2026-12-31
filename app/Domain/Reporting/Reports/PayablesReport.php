@@ -65,7 +65,8 @@ class PayablesReport extends Report
 
     protected function rows(User $user, ReportFilter $filter): Builder
     {
-        $query = $this->aging->query()->with(['vendor', 'purchaseOrder'])->select('invoices.*')->selectRaw('payable - paid_total as outstanding_amount');
+        $query = $this->aging->query()->with(['vendor', 'purchaseOrder'])->select('invoices.*')->selectRaw('payable - paid_total as outstanding_amount')
+            ->when($filter->vendorId, fn (Builder $q, int $id) => $q->where('vendor_id', $id));
 
         return ($filter->segment === null ? $query : $this->aging->inBucket($query, $filter->segment))->orderBy('due_at')->orderBy('id');
     }

@@ -12,7 +12,6 @@ use App\Support\CustomFields\CustomFieldValue;
 use App\Support\Exceptions\ModuleDisabledException;
 use App\Support\Modules\Module;
 use App\Support\Modules\Modules;
-use App\Support\Money\Quantity;
 use App\Support\Settings\Settings;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -129,9 +128,15 @@ abstract class Report
     {
         $entity = $this->customFieldEntity();
         $fields = $entity === null ? [] : CustomFieldDefinition::query()->activeFor($entity)->where('show_in_export', true)->get()
-            ->map(fn (CustomFieldDefinition $field): ReportColumn => $field->type === CustomFieldType::Date
-                ? ReportColumn::date("custom_{$field->key}", $field->label, fn (Model $row): ?string => $this->customValue($row, $field))
-                : ReportColumn::text("custom_{$field->key}", $field->label, fn (Model $row): ?string => $this->customValue($row, $field)))->values()->all();
+            ->map(function (CustomFieldDefinition $field): ReportColumn {
+                $value = fn (Model $row): ?string => $this->customValue($row, $field);
+
+                return match ($field->type) {
+                    CustomFieldType::Date => ReportColumn::date("custom_{$field->key}", $field->label, $value),
+                    CustomFieldType::Number => ReportColumn::number("custom_{$field->key}", $field->label, value: $value),
+                    default => ReportColumn::text("custom_{$field->key}", $field->label, $value),
+                };
+            })->values()->all();
 
         return [...$this->columns($user, $filter), ...$fields];
     }
@@ -168,7 +173,6 @@ abstract class Report
         return match (true) {
             $value === null, $value === '' => null,
             is_bool($value) => $value ? __('Ya') : __('Tidak'),
-            $field->type === CustomFieldType::Number => Quantity::format($value),
             default => $value,
         };
     }

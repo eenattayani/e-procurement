@@ -69,6 +69,8 @@ use App\Domain\Receiving\Models\ReceiptItem;
 use App\Domain\Receiving\Models\ReceiptReturn;
 use App\Domain\Receiving\Policies\ReceiptChildPolicy;
 use App\Domain\Receiving\Policies\ReceiptPolicy;
+use App\Domain\Reporting\Models\ReportExport;
+use App\Domain\Reporting\Policies\ReportExportPolicy;
 use App\Domain\Reporting\ReportRegistry;
 use App\Domain\Requisition\Models\ProcurementMethodChange;
 use App\Domain\Requisition\Models\PurchaseRequisition;
@@ -226,6 +228,7 @@ class AppServiceProvider extends ServiceProvider
             'contract_amendment' => ContractAmendment::class,
             'performance_criterion' => PerformanceCriterion::class,
             'vendor_evaluation' => VendorEvaluation::class,
+            'report_export' => ReportExport::class,
         ]);
 
         $this->registerPolicies();
@@ -330,6 +333,7 @@ class AppServiceProvider extends ServiceProvider
             InvoicePayment::class => InvoiceChildPolicy::class,
             PerformanceCriterion::class => PerformanceCriterionPolicy::class,
             VendorEvaluation::class => VendorEvaluationPolicy::class,
+            ReportExport::class => ReportExportPolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,
