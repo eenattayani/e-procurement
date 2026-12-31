@@ -22,7 +22,7 @@ Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, 
 
 ### Diperbaiki
 
-- Query berulang di daftar peluang vendor dan laporan rencana
+- Query berulang di daftar peluang vendor dan laporan rencana, dan perhitungan umur proses yang lambat
 
 ### Langkah pembaruan
 

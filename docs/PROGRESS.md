@@ -172,7 +172,7 @@ Catatan fase:
 Catatan fase:
 
 - **Docker:** komputer pengembangan tidak punya Docker. Yang sudah diperiksa: `docker compose config`, hadolint (tiga saran soal mengunci versi paket), konfigurasi nginx, dan kode versi produksi (`composer --no-dev`, `php artisan optimize`) yang dijalankan dengan nginx dan PHP-CGI di Windows lewat HTTPS. 8.5 selesai setelah job `docker` di CI lulus atau stack dijalankan di server.
-- **Kinerja (31-12-2026):** 10.011 PO, 14.271 PR, 8.307 invoice, 1.005 vendor, dan sekitar 980 ribu catatan audit. Semua halaman daftar di bawah 0,5 detik, dashboard paling lama 1,8 detik, dan laporan umur proses 1,6 detik. Diukur satu pengguna di laptop pengembang, belum dengan 50 pengguna bersamaan.
+- **Kinerja (31-12-2026):** 10.011 PO, 14.271 PR, 8.307 invoice, 1.005 vendor, dan sekitar 980 ribu catatan audit. Semua halaman daftar di bawah 0,5 detik, dashboard paling lama 1,6 detik bila semua widget dijumlah, dan laporan umur proses 1 detik. Diukur satu pengguna di laptop pengembang, belum dengan 50 pengguna bersamaan.
 - **Restore:** backup dan restore data demo berhasil, termasuk jalur gagalnya. Pengiriman lewat rclone belum pernah dicoba.
 - **Browser:** layar baru dicek di Chrome, lebar 1280 dan 360 px. Firefox, Safari, dan Edge belum.
 - Uji penetrasi pihak ketiga belum dilakukan.

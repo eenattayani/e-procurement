@@ -67,28 +67,28 @@ class CycleTimeReport extends Report
 
     protected function rows(User $user, ReportFilter $filter): Builder
     {
-        $submitted = DB::table('approval_requests')->where('approvable_type', (new PurchaseRequisition)->getMorphClass())->whereColumn('approvable_id', 'purchase_requisitions.id')->selectRaw('MIN(approval_requests.created_at)');
+        $submitted = DB::table('approval_requests')->where('approvable_type', (new PurchaseRequisition)->getMorphClass())
+            ->groupBy('approvable_id')->selectRaw('approvable_id as requisition_id, MIN(created_at) as first_submitted_at');
         $ordered = DB::table('purchase_order_versions as v')->join('purchase_orders as po', 'po.id', '=', 'v.purchase_order_id')->join('purchase_order_items as oi', 'oi.purchase_order_id', '=', 'po.id')
             ->join('purchase_order_item_allocations as a', 'a.po_item_id', '=', 'oi.id')->join('purchase_requisition_items as pi', 'pi.id', '=', 'a.pr_item_id')
-            ->whereColumn('pi.requisition_id', 'purchase_requisitions.id')->where('po.status', '!=', OrderStatus::Cancelled->value)->selectRaw('MIN(v.approved_at)');
+            ->where('po.status', '!=', OrderStatus::Cancelled->value)->groupBy('pi.requisition_id')->selectRaw('pi.requisition_id, MIN(v.approved_at) as first_ordered_at');
         $minutes = fn (string $from, string $to): string => "ROUND(TIMESTAMPDIFF(MINUTE, {$from}, {$to}) / 1440, 1)";
         $running = [RequisitionStatus::Submitted->value, RequisitionStatus::Revision->value, RequisitionStatus::Approved->value, RequisitionStatus::InSourcing->value, RequisitionStatus::PartiallyOrdered->value];
 
-        // Tabel turunan membuat kedua tanggal dihitung sekali dan dapat dipakai menyaring.
-        $timeline = PurchaseRequisition::query()->visibleTo($user)->select('purchase_requisitions.id')->selectSub($submitted, 'first_submitted_at')->selectSub($ordered, 'first_ordered_at')
-            ->when($filter->splitsAmounts(), fn (Builder $q) => $q->whereExists(MatchingLines::requisitionItems($filter)->whereColumn('pi.requisition_id', 'purchase_requisitions.id')));
-
-        return PurchaseRequisition::query()->with('division')->joinSub($timeline, 'timeline', 'timeline.id', '=', 'purchase_requisitions.id')
-            ->select(['purchase_requisitions.*', 'timeline.first_submitted_at', 'timeline.first_ordered_at'])
-            ->selectRaw($minutes('timeline.first_submitted_at', 'timeline.first_ordered_at').' as completed_days')
-            ->selectRaw('IF(timeline.first_ordered_at IS NULL, '.$minutes('timeline.first_submitted_at', '?').', NULL) as running_days', [now()->toDateTimeString()])
-            ->whereNotNull('timeline.first_submitted_at')
-            ->when($filter->fromUtc(), fn (Builder $q, string $from) => $q->where('timeline.first_submitted_at', '>=', $from))
-            ->when($filter->untilUtc(), fn (Builder $q, string $until) => $q->where('timeline.first_submitted_at', '<', $until))
+        // Kedua tanggal dikelompokkan sekali untuk semua PR. Mencarinya satu per satu dua sampai tiga kali lebih lambat pada belasan ribu PR.
+        return PurchaseRequisition::query()->visibleTo($user)->with('division')
+            ->joinSub($submitted, 'submitted', 'submitted.requisition_id', '=', 'purchase_requisitions.id')
+            ->leftJoinSub($ordered, 'ordered', 'ordered.requisition_id', '=', 'purchase_requisitions.id')
+            ->when($filter->splitsAmounts(), fn (Builder $q) => $q->whereExists(MatchingLines::requisitionItems($filter)->whereColumn('pi.requisition_id', 'purchase_requisitions.id')))
+            ->select(['purchase_requisitions.*', 'submitted.first_submitted_at', 'ordered.first_ordered_at'])
+            ->selectRaw($minutes('submitted.first_submitted_at', 'ordered.first_ordered_at').' as completed_days')
+            ->selectRaw('IF(ordered.first_ordered_at IS NULL, '.$minutes('submitted.first_submitted_at', '?').', NULL) as running_days', [now()->toDateTimeString()])
+            ->when($filter->fromUtc(), fn (Builder $q, string $from) => $q->where('submitted.first_submitted_at', '>=', $from))
+            ->when($filter->untilUtc(), fn (Builder $q, string $until) => $q->where('submitted.first_submitted_at', '<', $until))
             // PR yang ditolak atau dibatalkan sebelum menjadi PO tidak punya umur proses.
             ->where(fn (Builder $q) => $q
-                ->when($filter->segment !== 'running', fn (Builder $done) => $done->orWhereNotNull('timeline.first_ordered_at'))
-                ->when($filter->segment !== 'completed', fn (Builder $open) => $open->orWhere(fn (Builder $w) => $w->whereNull('timeline.first_ordered_at')->whereIn('purchase_requisitions.status', $running))))
+                ->when($filter->segment !== 'running', fn (Builder $done) => $done->orWhereNotNull('ordered.first_ordered_at'))
+                ->when($filter->segment !== 'completed', fn (Builder $open) => $open->orWhere(fn (Builder $w) => $w->whereNull('ordered.first_ordered_at')->whereIn('purchase_requisitions.status', $running))))
             ->orderByDesc('purchase_requisitions.id');
     }
 }

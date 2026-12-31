@@ -16,6 +16,7 @@ use App\Domain\Vendor\Models\VendorUser;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
@@ -31,6 +32,8 @@ if (! str_starts_with(DB::connection()->getDatabaseName(), 'eprocurement_test_')
     exit("Bukan database uji kinerja.\n");
 }
 
+// Dashboard menampilkan tahun berjalan, jadi waktunya mengikuti data agar isinya tidak kosong.
+Date::setTestNow(DB::table('purchase_orders')->max('created_at'));
 // Widget dan tabel yang biasanya dimuat menyusul ikut dihitung.
 Livewire::withoutLazyLoading();
 $kernel = $app->make(Kernel::class);
