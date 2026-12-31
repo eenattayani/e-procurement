@@ -257,7 +257,8 @@ final class Workplace
         $requisition = app(SubmitRequisition::class)->execute($this->requester, $this->requisition($budget, overrides: ['items' => $lines]));
 
         foreach ([$this->head, $this->manager, $this->management] as $approver) {
-            if ($requisition->refresh()->status === RequisitionStatus::Submitted) {
+            // Matriks dapat berbeda dari bawaan, jadi hanya penyetuju tingkat yang sedang berjalan yang memutuskan.
+            if ($requisition->refresh()->status === RequisitionStatus::Submitted && $approver->can('decide', $requisition->approvalRequests()->latest('id')->firstOrFail())) {
                 decide($approver, $requisition);
             }
         }

@@ -1,21 +1,22 @@
 <?php
 
 use App\Domain\Invoicing\Enums\InvoiceStatus;
-use App\Domain\Ordering\Actions\AcknowledgePurchaseOrder;
 use App\Domain\Ordering\Enums\OrderStatus;
+use App\Domain\Performance\Actions\CreateVendorEvaluations;
+use App\Domain\Performance\Enums\EvaluationStatus;
+use App\Domain\Performance\EvaluationPeriod;
 use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
+use App\Filament\Admin\Resources\VendorEvaluations\VendorEvaluationResource;
+use App\Support\Exceptions\ModuleDisabledException;
 use App\Support\Modules\Module;
 use App\Support\Modules\Modules;
 use App\Support\Modules\SetModuleState;
-use Illuminate\Support\Facades\Storage;
-use Tests\Billing;
-use Tests\Depot;
+use Tests\Journey;
 use Tests\Market;
 
 /** PRD 9.4 butir 2. PR bernilai besar dipilih agar jalur pengganti E-Tendering (RFQ) ikut teruji. */
-it('menjalankan alur PR sampai pembayaran', function (?Module $module) {
-    Storage::fake('private');
+it('menjalankan alur PR sampai pembayaran dan penilaian vendor', function (?Module $module) {
     $market = new Market(3);
 
     if ($module !== null) {
@@ -23,30 +24,21 @@ it('menjalankan alur PR sampai pembayaran', function (?Module $module) {
         expect(app(Modules::class)->isEnabled($module))->toBeFalse();
     }
 
-    $isTender = $module !== Module::Tendering;
+    $journey = new Journey($market);
+    $order = $journey->invoice->purchaseOrder;
 
-    if ($isTender) {
-        $award = $market->tenderCompleted()->awards()->sole();
-        $this->travelBack();
-    } else {
-        $requisition = $market->largeRequisition();
-        expect($requisition->method)->toBe(ProcurementMethod::Rfq);
-        $award = $market->awarded(requisition: $requisition);
-        $this->travelBack();
-    }
-
-    $depot = new Depot($market);
-    $depot->vendor = $award->vendor->users()->firstOrFail();
-    $billing = new Billing($depot);
-    $order = app(AcknowledgePurchaseOrder::class)->execute($depot->vendor, $market->sentOrder($market->order($award)))->refresh();
-    $depot->posted($order, $order->items()->pluck('quantity')->all());
-    $billing->verifiedBank();
-    $invoice = $billing->approved($billing->submitted($order, $order->items()->pluck('quantity')->all()));
-    $billing->pay($invoice, $invoice->payable);
-
-    expect($invoice->refresh()->status)->toBe(InvoiceStatus::Paid)->and($order->refresh()->status)->toBe(OrderStatus::Closed)
+    expect($journey->method)->toBe($module === Module::Tendering ? ProcurementMethod::Rfq : ProcurementMethod::Tender)
+        ->and($journey->invoice->status)->toBe(InvoiceStatus::Paid)->and($order->status)->toBe(OrderStatus::Closed)
         ->and($order->items()->firstOrFail()->allocations()->firstOrFail()->requisitionItem->requisition->status)->toBe(RequisitionStatus::Ordered);
     $this->artisan('budget:reconcile')->assertSuccessful();
+
+    if ($module === Module::VendorPerformance) {
+        expect(fn () => app(CreateVendorEvaluations::class)->execute($market->office->officer, ['period' => array_key_first(EvaluationPeriod::options())]))->toThrow(ModuleDisabledException::class);
+        actingInAdmin($market->office->officer);
+        $this->get(VendorEvaluationResource::getUrl())->assertNotFound();
+    } else {
+        expect($journey->evaluation()->status)->toBe(EvaluationStatus::Final);
+    }
 })->with([
     'semua modul aktif' => [null], 'tanpa Perencanaan' => [Module::Planning], 'tanpa E-Tendering' => [Module::Tendering], 'tanpa Kontrak' => [Module::Contract], 'tanpa Kinerja Vendor' => [Module::VendorPerformance], 'tanpa REST API' => [Module::RestApi],
 ]);

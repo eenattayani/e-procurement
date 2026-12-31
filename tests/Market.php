@@ -292,7 +292,7 @@ final class Market
             'evaluator_ids' => [$this->evaluator->id, $this->second->id], 'chair_id' => $this->evaluator->id,
             'registration_deadline' => now()->addDays(4)->toIso8601String(), 'aanwijzing_at' => now()->addDays(2)->toIso8601String(), 'aanwijzing_place' => 'Ruang rapat utama',
             'opening_at' => now()->addDays(7)->addHour()->toIso8601String(), 'announcement_at' => now()->addDays(14)->toIso8601String(), ...$overrides,
-        ], $requisition ?? $this->largeRequisition());
+        ], isset($overrides['pr_item_ids']) ? null : $requisition ?? $this->largeRequisition());
     }
 
     /** @param array<string, mixed> $overrides */
@@ -394,9 +394,9 @@ final class Market
         return app(AnnounceWinner::class)->execute($this->office->officer, $this->tenderAwarded($overrides))->refresh();
     }
 
-    public function tenderCompleted(): SourcingPackage
+    public function tenderCompleted(?PurchaseRequisition $requisition = null): SourcingPackage
     {
-        $package = $this->tenderAnnounced();
+        $package = $this->tenderAnnounced($requisition === null ? [] : ['pr_item_ids' => $requisition->items()->pluck('id')->all()]);
         test()->travelTo($package->tender()->sole()->objection_ends_at->addMinute());
 
         return app(CompleteTender::class)->execute($this->office->officer, $package)->refresh();

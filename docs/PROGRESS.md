@@ -149,13 +149,13 @@ Catatan fase:
 - [x] 7.2 Impor divisi, pengguna, vendor, barang/jasa, anggaran (PRD 9.2)
 - [x] 7.3 Ekspor dan impor profil konfigurasi (PRD 9.2)
 - [x] 7.4 Mekanisme Extensions, versi semantik, CHANGELOG (PRD 9.3)
-- [ ] 7.5 Uji dua instalasi berbeda (PRD 9.4 butir 1)
-- [ ] 7.6 Ulangi uji 5.13 setelah Kinerja Vendor dan REST API jadi (PRD 9.4 butir 2)
-- [ ] 7.7 Uji instalasi bersih tanpa data demo (PRD 9.4 butir 3)
+- [x] 7.5 Uji dua instalasi berbeda (PRD 9.4 butir 1)
+- [x] 7.6 Ulangi uji 5.13 setelah Kinerja Vendor jadi, termasuk penilaian vendornya (PRD 9.4 butir 2). Bagian REST API dipindah ke 8.1 karena API-nya baru dibuat di sana
+- [x] 7.7 Uji instalasi bersih tanpa data demo (PRD 9.4 butir 3)
 
 ## Fase 8 - API, pengerasan, serah terima
 
-- [ ] 8.1 REST API v1: token, cakupan, pembatasan laju (M16)
+- [ ] 8.1 REST API v1: token, cakupan, pembatasan laju (M16). Setelahnya ulangi uji 5.13 untuk modul REST API (PRD 9.4 butir 2)
 - [ ] 8.2 Dokumentasi OpenAPI (M16)
 - [ ] 8.3 Uji keamanan OWASP dan uji akses API (PRD 6)
 - [ ] 8.4 Uji kinerja 10.000 PO dan pemeriksaan N+1 (PRD 6)
