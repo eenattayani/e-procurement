@@ -19,6 +19,8 @@ Schedule::command('budget:reconcile')->dailyAt('18:00')->withoutOverlapping();
 Schedule::command('reports:prune-exports')->dailyAt('18:30')->withoutOverlapping();
 // Reset yang gagal membiarkan aplikasi dalam pemeliharaan, jadi jadwal berikutnya harus tetap berjalan.
 Schedule::command('demo:reset --force')->dailyAt(DemoMode::RESET_AT)->withoutOverlapping()->evenInMaintenanceMode()->when(fn (): bool => app(DemoMode::class)->isEnabled());
+// 02.00 UTC adalah 09.00 WIB, saat administrator dapat menindaklanjuti. Instalasi lokal dan peragaan tidak dibackup.
+Schedule::command('backup:check')->dailyAt('02:00')->environments('production')->when(fn (): bool => ! app(DemoMode::class)->isEnabled());
 Schedule::command('queue:prune-failed --hours=720')->daily();
 // Token kedaluwarsa tetap terlihat 30 hari agar pemiliknya tahu mengapa integrasinya berhenti.
 Schedule::command('sanctum:prune-expired --hours=720')->daily();
