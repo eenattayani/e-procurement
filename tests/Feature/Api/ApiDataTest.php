@@ -205,6 +205,8 @@ describe('menulis', function () {
 });
 
 it('tidak memicu N+1 pada daftar', function () {
+    // last_used_at token hanya ditulis bila detiknya berubah, sehingga jumlah query bergantung jam tanpa ini.
+    $this->freezeSecond();
     app(UpdateSettings::class)->execute(superAdmin(), ['api.rate_limit' => 1000]);
     $office = new Workplace;
     $budget = $office->budget();
