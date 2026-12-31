@@ -10,7 +10,6 @@ use App\Domain\Ordering\Models\PurchaseOrderItem;
 use App\Domain\Receiving\Enums\ReceiptStatus;
 use App\Domain\Receiving\Models\Receipt;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Money\Quantity;
 
@@ -64,7 +63,6 @@ abstract class ReceiptAction extends Action
             throw new BusinessRuleException(__('Status penerimaan tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $receipt->forceFill(['status' => $to])->save();
-        Audit::record($event, $receipt, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($receipt, $from, $to, $event, $properties);
     }
 }

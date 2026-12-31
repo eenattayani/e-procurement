@@ -6,7 +6,6 @@ use App\Domain\Sourcing\Enums\SourcingStatus;
 use App\Domain\Sourcing\Models\SourcingPackage;
 use App\Domain\Sourcing\Models\SourcingRound;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Modules\Module;
 use App\Support\Modules\Modules;
@@ -50,7 +49,6 @@ abstract class SourcingAction extends Action
             throw new BusinessRuleException(__('Status paket tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $package->forceFill(['status' => $to])->save();
-        Audit::record($event, $package, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($package, $from, $to, $event, $properties);
     }
 }

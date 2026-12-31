@@ -12,6 +12,8 @@ enum SettingGroup: string
     case Files = 'files';
     case Reports = 'reports';
     case Mail = 'mail';
+    /** Pengaturan milik kode khusus klien. */
+    case Extension = 'extension';
 
     public function label(): string
     {
@@ -24,6 +26,7 @@ enum SettingGroup: string
             self::Files => __('Berkas'),
             self::Reports => __('Laporan'),
             self::Mail => __('Email'),
+            self::Extension => __('Penyesuaian'),
         };
     }
 }

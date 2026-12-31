@@ -1,8 +1,10 @@
 # Changelog
 
-Mengikuti [Semantic Versioning](https://semver.org/lang/id/).
+Mengikuti [Semantic Versioning](https://semver.org/lang/id/). Versi teratas harus sama dengan `App\Support\Version::CURRENT`.
 
-## [Belum dirilis]
+Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, hanya kenaikan angka pertama. Setiap versi yang memerlukan langkah tambahan saat pembaruan menuliskannya di bagian "Langkah pembaruan".
+
+## [0.7.0] - 2026-12-31
 
 ### Ditambahkan
 
@@ -41,3 +43,14 @@ Mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 ### Diperbaiki
 
 - Email dan notifikasi penerimaan serta invoice menampilkan nama placeholder, bukan isinya
+- Wizard instalasi sekali pakai di `/install`, dilindungi kode instalasi
+- Impor Excel untuk divisi, pengguna, barang/jasa, vendor, dan anggaran, dengan template, pratinjau, dan laporan baris gagal
+- Ekspor dan impor profil konfigurasi dalam JSON berversi
+- Titik sambung untuk kode khusus klien di `app/Extensions`, dijelaskan di `docs/EXTENSIONS.md`
+- Perintah `app:update` untuk memperbarui versi tanpa menimpa data dan pengaturan klien
+- Nomor versi di bagian bawah menu panel internal
+
+### Diubah
+
+- Avatar pengguna dibuat di server. Nama pengguna tidak lagi dikirim ke layanan luar
+- Kelas di `EXTENSION_PROVIDERS` wajib turunan `App\Support\Extensions\ExtensionServiceProvider`

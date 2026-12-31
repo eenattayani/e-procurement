@@ -5,7 +5,6 @@ namespace App\Domain\Ordering\Actions;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 
 /** Urutan kunci: PO, PR dan itemnya, lalu anggaran. */
@@ -31,7 +30,6 @@ abstract class OrderAction extends Action
             throw new BusinessRuleException(__('Status PO tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $order->forceFill(['status' => $to])->save();
-        Audit::record($event, $order, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($order, $from, $to, $event, $properties);
     }
 }

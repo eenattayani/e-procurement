@@ -77,7 +77,7 @@ class ManageSettings extends Page
                         SettingField::make(...),
                         app(SettingsRegistry::class)->inGroup($group),
                     ))),
-                    SettingGroup::cases(),
+                    array_values(array_filter(SettingGroup::cases(), fn (SettingGroup $group): bool => app(SettingsRegistry::class)->inGroup($group) !== [])),
                 )),
             ]);
     }

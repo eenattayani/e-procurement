@@ -116,6 +116,7 @@ use App\Support\Audit\AuditContext;
 use App\Support\Audit\AuditEntry;
 use App\Support\CustomFields\CustomFieldDefinition;
 use App\Support\Demo\DemoMode;
+use App\Support\Extensions\ExtensionServiceProvider;
 use App\Support\Files\PrivateFile;
 use App\Support\Files\PrivateFilePolicy;
 use App\Support\Imports\ImportBatch;
@@ -138,6 +139,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use RuntimeException;
 use Spatie\Activitylog\Support\CauserResolver;
 use Spatie\Permission\Models\Permission;
 
@@ -155,6 +157,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AuditContext::class);
 
         foreach (config('extensions.providers', []) as $provider) {
+            if (! is_subclass_of($provider, ExtensionServiceProvider::class)) {
+                throw new RuntimeException("EXTENSION_PROVIDERS memuat {$provider}, yang tidak ada atau bukan turunan ".ExtensionServiceProvider::class.'.');
+            }
+
             $this->app->register($provider);
         }
     }

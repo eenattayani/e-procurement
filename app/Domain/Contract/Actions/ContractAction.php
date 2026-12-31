@@ -5,7 +5,6 @@ namespace App\Domain\Contract\Actions;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Models\Contract;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Modules\Module;
 
@@ -37,7 +36,6 @@ abstract class ContractAction extends Action
             throw new BusinessRuleException(__('Status kontrak tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $contract->forceFill(['status' => $to])->save();
-        Audit::record($event, $contract, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($contract, $from, $to, $event, $properties);
     }
 }

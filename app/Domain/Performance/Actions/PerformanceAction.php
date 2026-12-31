@@ -5,7 +5,6 @@ namespace App\Domain\Performance\Actions;
 use App\Domain\Performance\Enums\EvaluationStatus;
 use App\Domain\Performance\Models\VendorEvaluation;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Modules\Module;
 
@@ -40,7 +39,6 @@ abstract class PerformanceAction extends Action
             throw new BusinessRuleException(__('Status penilaian tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $evaluation->forceFill(['status' => $to])->save();
-        Audit::record($event, $evaluation, ['status' => $from->value], ['status' => $to->value]);
+        $this->applyStatus($evaluation, $from, $to, $event);
     }
 }

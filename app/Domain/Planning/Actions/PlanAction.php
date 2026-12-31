@@ -6,7 +6,6 @@ use App\Domain\Planning\Enums\PlanStatus;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Requisition\RequisitionUsage;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Modules\Module;
 
@@ -42,8 +41,7 @@ abstract class PlanAction extends Action
             throw new BusinessRuleException(__('Status rencana tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $plan->forceFill(['status' => $to])->save();
-        Audit::record($event, $plan, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($plan, $from, $to, $event, $properties);
     }
 
     /** Item yang sudah dipakai PR tidak boleh hilang dari revisi, karena realisasinya akan ikut hilang. */

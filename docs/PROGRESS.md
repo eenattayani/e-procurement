@@ -148,7 +148,7 @@ Catatan fase:
 - [x] 7.1 Wizard instalasi sekali pakai (PRD 9.2)
 - [x] 7.2 Impor divisi, pengguna, vendor, barang/jasa, anggaran (PRD 9.2)
 - [x] 7.3 Ekspor dan impor profil konfigurasi (PRD 9.2)
-- [ ] 7.4 Mekanisme Extensions, versi semantik, CHANGELOG (PRD 9.3)
+- [x] 7.4 Mekanisme Extensions, versi semantik, CHANGELOG (PRD 9.3)
 - [ ] 7.5 Uji dua instalasi berbeda (PRD 9.4 butir 1)
 - [ ] 7.6 Ulangi uji 5.13 setelah Kinerja Vendor dan REST API jadi (PRD 9.4 butir 2)
 - [ ] 7.7 Uji instalasi bersih tanpa data demo (PRD 9.4 butir 3)

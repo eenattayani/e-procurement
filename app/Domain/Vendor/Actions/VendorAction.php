@@ -6,7 +6,6 @@ use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorUser;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
@@ -34,9 +33,7 @@ abstract class VendorAction extends Action
             throw new BusinessRuleException(__('Status vendor tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $vendor->forceFill(['status' => $to])->save();
-
-        Audit::record($event, $vendor, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($vendor, $from, $to, $event, $properties);
     }
 
     protected function isSubmitter(Authenticatable $actor, ?string $type, ?int $id): bool

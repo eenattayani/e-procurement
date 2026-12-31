@@ -2,9 +2,14 @@
 
 namespace App\Support\Actions;
 
+use App\Support\Audit\Audit;
 use App\Support\Audit\AuditContext;
+use App\Support\Extensions\DocumentStatusChanged;
+use App\Support\Extensions\StatusChange;
+use App\Support\Extensions\TransitionGuard;
 use App\Support\Modules\Module;
 use App\Support\Modules\Modules;
+use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -39,6 +44,26 @@ abstract class Action
             $actor,
             fn (): mixed => DB::transaction($callback, attempts: 3),
         );
+    }
+
+    /**
+     * Satu pintu perubahan status dokumen, dipanggil setelah transisinya dinyatakan sah. Penjaga dari Extensions dapat
+     * menolaknya, dan peristiwanya dikirim setelah transaksi selesai (docs/EXTENSIONS.md).
+     *
+     * @param  array<string, mixed>  $properties
+     */
+    protected function applyStatus(Model $document, BackedEnum $from, BackedEnum $to, string $event, array $properties = []): void
+    {
+        $change = new StatusChange($document, (string) $from->value, (string) $to->value, $event, app(AuditContext::class)->actor());
+
+        /** @var TransitionGuard $guard */
+        foreach (app()->tagged(TransitionGuard::class) as $guard) {
+            $guard->check($change);
+        }
+
+        $document->forceFill(['status' => $to])->save();
+        Audit::record($event, $document, ['status' => $from->value], ['status' => $to->value], $properties);
+        DocumentStatusChanged::dispatch($change);
     }
 
     protected function authorize(Authenticatable $actor, string $ability, mixed $arguments = []): void

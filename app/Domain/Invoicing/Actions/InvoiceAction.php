@@ -6,7 +6,6 @@ use App\Domain\Invoicing\Enums\InvoiceStatus;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 
 /** Urutan kunci: PO, invoice, item PO, lalu anggaran. */
@@ -41,7 +40,6 @@ abstract class InvoiceAction extends Action
             throw new BusinessRuleException(__('Status invoice tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $invoice->forceFill(['status' => $to])->save();
-        Audit::record($event, $invoice, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($invoice, $from, $to, $event, $properties);
     }
 }

@@ -5,7 +5,6 @@ namespace App\Domain\Requisition\Actions;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Support\Actions\Action;
-use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 
 /** Setiap perubahan mengunci baris PR lebih dulu, lalu anggaran. */
@@ -36,7 +35,6 @@ abstract class RequisitionAction extends Action
             throw new BusinessRuleException(__('Status PR tidak dapat diubah dari :from menjadi :to.', ['from' => $from->label(), 'to' => $to->label()]));
         }
 
-        $requisition->forceFill(['status' => $to])->save();
-        Audit::record($event, $requisition, ['status' => $from->value], ['status' => $to->value], $properties);
+        $this->applyStatus($requisition, $from, $to, $event, $properties);
     }
 }
