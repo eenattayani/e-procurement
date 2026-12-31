@@ -28,7 +28,7 @@ PR ditolak sistem bila melebihi sisa anggaran. Hubungi Finance untuk menambah al
 1. Buka **Pengadaan > Persetujuan**.
 2. Periksa dokumennya, lalu pilih setujui, tolak, atau minta revisi. Menolak wajib disertai alasan, dan minta revisi wajib disertai catatan.
 
-Anda tidak dapat menyetujui dokumen yang Anda buat, termasuk lewat delegasi. Sebelum cuti, buat **Delegasi persetujuan** dengan tanggal mulai dan akhir.
+Anda tidak dapat menyetujui dokumen yang Anda buat atau ubah, termasuk lewat delegasi. Sebelum cuti, buat **Delegasi persetujuan** dengan tanggal mulai dan akhir.
 
 ## Procurement: memilih vendor
 
@@ -63,7 +63,7 @@ Buat kontrak dari pemenang, lengkapi termin, kewajiban, dan jaminan, lalu ajukan
 2. **Catat pemeriksaan** untuk jumlah yang baik dan yang tidak sesuai.
 3. **Sahkan**. Hanya jumlah yang baik dan sudah disahkan yang dapat ditagih vendor.
 
-Barang yang dikembalikan setelah disahkan dicatat dengan **Catat retur**. Pembuat PO tidak dapat mencatat penerimaan PO itu.
+Barang yang dikembalikan setelah disahkan dicatat dengan **Catat retur**. Pembuat dan penyunting PO tidak dapat mencatat penerimaan PO itu. Bila semua barang ditolak atau diretur dan tidak akan diganti, petugas pengadaan memakai **Tutup PO**.
 
 ## Finance: anggaran, invoice, pembayaran
 

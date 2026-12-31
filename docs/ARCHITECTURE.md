@@ -246,6 +246,7 @@ Konvensi:
 | `approval_requests` | document_type, approvable morph, cycle, subject, amount, division_id, status, rule_snapshot, excluded_user_ids, submitted_by, active_key (kolom generated) | UQ (approvable, cycle); UQ active_key |
 | `approval_steps` | request_id, sequence, approver_type, role_id, user_id, status, acted_by, on_behalf_of_id, acted_at, sla_days, due_at, reminded_at, note | UQ (request_id, sequence); IX (status, due_at) |
 | `approval_delegations` | delegator_id, delegate_id, starts_at, ends_at, document_type, reason, revoked_at | CK delegator <> delegate; IX (delegate_id, starts_at, ends_at) |
+| `document_contributors` | document_type, document_id, user_id, cycle, created_at | UQ (document_type, document_id, user_id, cycle). Penyusun isi dokumen yang tidak boleh menyetujuinya (K-170) |
 | `purchase_requisitions` | number, division_id, requester_id, title, priority, needed_at, is_unplanned, unplanned_reason, salinan pajak, estimated_subtotal, estimated_tax, estimated_total, is_over_budget, method, method_override_reason, copied_from_id, lock_version, status | UQ number; IX (status, created_at), IX (division_id, status) |
 | `purchase_requisition_items` | requisition_id, sequence, plan_item_id, budget_id, item_id, category_id, description, specification, unit_id, quantity, estimated_price, estimated_subtotal, estimated_tax, estimated_total (dasar anggaran, K-05), sourced_quantity, ordered_quantity | CK quantity > 0; CK ordered_quantity <= quantity |
 | `procurement_method_changes` | requisition_id, from_method, to_method, reason, status, requested_by, open_key | UQ open_key: satu usulan terbuka per PR |
@@ -419,6 +420,7 @@ stateDiagram-v2
   approved --> cancelled
   sent --> cancelled
   acknowledged --> cancelled : belum ada penerimaan
+  acknowledged --> closed : semua barang ditolak atau diretur
   closed --> [*]
   cancelled --> [*]
 ```

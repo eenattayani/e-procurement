@@ -22,10 +22,14 @@ Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, 
 
 ### Diperbaiki
 
+- Penyunting PO, kontrak, paket pengadaan, dan penilaian vendor dapat menyetujui isi yang disusunnya sendiri
+- Penyunting PO dapat mencatat penerimaannya, dan pengubah atau pembatal penerimaan dapat menyetujui invoicenya
+- PO yang semua barangnya ditolak atau diretur tidak dapat ditutup, sehingga komitmen anggarannya tertahan
 - Query berulang di daftar peluang vendor dan laporan rencana, dan perhitungan umur proses yang lambat
 
 ### Langkah pembaruan
 
+- Penyunting dicatat mulai versi ini. Untuk dokumen yang sedang berjalan, periksa audit trail bila perlu memastikan penyetujunya bukan penyunting lama
 - Isi `TRUSTED_PROXIES` bila aplikasi berada di belakang proxy, dan pastikan `APP_URL` sama dengan alamat yang dibuka pengguna. Tanpa itu halaman menjawab 400 atau pengguna tidak dapat masuk
 - Peran buatan sendiri tidak mendapat izin token API. Berikan lewat **Peran dan izin** bila perlu
 - Extension perlu diuji ulang, lalu `coreVersion()` diganti menjadi `1.0.0`

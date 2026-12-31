@@ -213,6 +213,8 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-167 | Data uji kinerja | Data demo digandakan dengan SQL di database `eprocurement_test_*`, bukan lewat Action, karena 10.000 PO lewat Action memerlukan beberapa jam. Database itu hanya untuk mengukur waktu | DEFAULT |
 | K-168 | Image Redis | Memakai Valkey 8 (BSD). Redis versi terbaru tidak lagi berlisensi permisif, sedangkan protokolnya sama | DEFAULT |
 | K-169 | Migrasi di Docker | Dijalankan pengelola lewat `app:update`, tidak otomatis saat container menyala, agar cadangan dapat dibuat lebih dulu | DEFAULT |
+| K-170 | Arti "pembuat dokumen" (PRD 2) | Semua yang mengubah isinya, bukan hanya yang pertama membuka. Mereka tidak dapat menyetujui versi yang disuntingnya. Penyunting PO tidak dapat mencatat penerimaannya, dan siapa pun yang menyentuh penerimaan tidak dapat menyetujui invoicenya, selama umur PO. Dokumen sebelum pembaruan tidak diisi mundur | DEFAULT |
+| K-171 | PO yang semua barangnya ditolak atau diretur | Statusnya kembali dikonfirmasi vendor, sehingga penggantinya dapat dikirim. Bila tidak dilanjutkan, PO ditutup dan komitmennya dilepas. Pembatalan tetap dilarang karena sudah ada penerimaan (M10) | DEFAULT |
 
 ## C. Risiko
 

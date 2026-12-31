@@ -2,6 +2,8 @@
 
 **Status terakhir (31-12-2026):** Fase 0 sampai 7 selesai. Fase 8 selesai kecuali 8.5, karena image Docker belum pernah dijalankan.
 
+**Audit (01-01-2027):** tiga masalah tingkat tinggi ditemukan dan diperbaiki. Satu masalah sedang (A-04) dan dua rendah (A-05, A-06) masih terbuka. Rinciannya di [AUDIT.md](AUDIT.md).
+
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
 Sebuah fitur dicentang bila kodenya, Policy, dan test jalur berhasil, gagal, serta tanpa izin sudah lulus. Sebuah fase selesai bila semua perintah kualitas di CLAUDE.md lulus.
