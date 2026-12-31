@@ -53,3 +53,36 @@ jobs:
       - run: vendor/bin/pint --test
       - run: composer audit
       - run: npm audit --audit-level=high
+
+  # Membangun dan menjalankan pemasangan server yang sebenarnya, termasuk backup dan restore.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: deploy/docker
+    steps:
+      - uses: actions/checkout@v4
+      - name: Siapkan pengaturan uji
+        run: |
+          mkdir -p certs offsite && touch offsite/.tujuan-backup
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -keyout certs/privkey.pem -out certs/fullchain.pem
+          chmod 644 certs/privkey.pem
+          sed -e "s#^APP_KEY=.*#APP_KEY=base64:$(openssl rand -base64 32)#" -e 's#^APP_URL=.*#APP_URL=https://localhost#' -e 's#^SERVER_NAME=.*#SERVER_NAME=localhost#' \
+            -e 's#^\(DB_PASSWORD\|MYSQL_ROOT_PASSWORD\|REDIS_PASSWORD\|BACKUP_PASSPHRASE\)=.*#\1=hanya-untuk-uji-ci-0123#' -e 's#^BACKUP_REMOTE=.*#BACKUP_REMOTE=/offsite#' -e 's#^MYSQL_BUFFER_POOL=.*#MYSQL_BUFFER_POOL=256M#' .env.example > .env
+      - run: docker compose build
+      - run: docker compose run --rm app php artisan app:update
+      - run: docker compose up -d --wait --wait-timeout 180
+      - name: Periksa halaman
+        run: |
+          curl -fsSk https://localhost/up > /dev/null
+          curl -sk -o /dev/null -w '%{redirect_url}' https://localhost/admin | grep -q /install
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/.env)" = 404
+      - name: Backup dan restore
+        run: |
+          docker compose exec -T backup /opt/backup/backup.sh
+          docker compose stop worker scheduler
+          docker compose exec -T backup sh -c '/opt/backup/restore.sh --replace /offsite/2*'
+          docker compose run --rm app php artisan backup:verify-restore
+      - if: failure()
+        run: docker compose logs --tail=80

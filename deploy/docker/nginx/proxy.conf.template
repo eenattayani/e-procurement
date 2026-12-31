@@ -1,0 +1,12 @@
+# Di belakang proxy HTTPS yang sudah ada. Port ini tidak boleh terbuka ke internet, dan TRUSTED_PROXIES harus berisi alamat proxy itu.
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+    include /etc/nginx/app.conf;
+}
+
+server {
+    listen 80 default_server;
+    location = /healthz { access_log off; return 200 "ok"; }
+    location / { return 444; }
+}

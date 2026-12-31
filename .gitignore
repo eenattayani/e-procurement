@@ -29,3 +29,7 @@ Thumbs.db
 /public/fonts/filament
 /public/js/filament
 /storage/framework/phpstan
+
+/deploy/docker/certs
+/deploy/docker/rclone
+/deploy/docker/offsite

@@ -87,6 +87,8 @@ if [ -z "$BACKUP_REMOTE" ]; then
 elif is_path "$BACKUP_REMOTE"; then
     echo "Menyalin ke tujuan luar..."
     [ -d "$BACKUP_REMOTE" ] || fail "Tujuan luar tidak dapat dibuka. Periksa mount-nya"
+    # Folder jaringan yang terlepas tampak sebagai folder kosong, sehingga cadangan diam-diam tersimpan di server ini.
+    [ -f "$BACKUP_REMOTE/.tujuan-backup" ] || fail "Berkas .tujuan-backup tidak ada di tujuan luar. Folder jaringannya mungkin terlepas"
     cp -R "$TARGET" "$BACKUP_REMOTE/" || fail "Penyalinan ke tujuan luar gagal"
     (cd "$BACKUP_REMOTE/$NAME" && sha256sum --quiet -c SHA256SUMS) || fail "Salinan di tujuan luar berbeda dari aslinya"
     prune "$BACKUP_REMOTE"

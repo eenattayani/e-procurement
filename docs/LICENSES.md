@@ -45,3 +45,16 @@ Paket npm hanya dipakai saat build dan tidak ikut dalam aplikasi yang berjalan. 
 |---|---|---|
 | lightningcss 1.33.0 dan biner per platform | MPL-2.0 | Dependensi wajib Vite dan Tailwind. Tidak dimodifikasi. Lihat K-30 |
 | graceful-fs 4.2.12 | BlueOak-1.0.0 | Permisif, setara MIT |
+
+## Image server
+
+Dijalankan sebagai program terpisah oleh Docker dan tidak menjadi bagian dari kode aplikasi.
+
+| Image | Lisensi | Keterangan |
+|---|---|---|
+| php:8.4-fpm-bookworm, dengan ekstensi redis | PHP-3.01 | Permisif |
+| nginx:1.28-alpine | BSD-2-Clause | |
+| valkey/valkey:8-alpine | BSD-3-Clause | Pengganti Redis, lihat K-168 |
+| mysql:8.4 | GPL-2.0 | Server database terpisah, tidak dimodifikasi dan tidak ditautkan ke aplikasi |
+| rclone/rclone:1 | MIT | Hanya di container backup |
+| composer:2, node:22 | MIT | Hanya saat build |
