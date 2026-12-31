@@ -16,7 +16,10 @@ use App\Support\Money\Quantity;
 use App\Support\Templates\TemplateCode;
 use Illuminate\Support\Facades\Validator;
 
-/** Menutup PO yang tidak akan dikirim lagi. Sisa komitmen anggaran dilepas, dan jumlah yang tidak dikirim tidak kembali ke PR. */
+/**
+ * Menutup PO yang tidak akan dikirim lagi. Sisa komitmen anggaran dilepas, dan jumlah yang tidak dikirim tidak kembali ke PR.
+ * PO yang semua barangnya ditolak atau diretur kembali berstatus dikonfirmasi, tetapi tidak boleh dibatalkan (PRD M10), sehingga ditutup di sini.
+ */
 class ClosePurchaseOrder extends OrderAction
 {
     public function __construct(private readonly OrderBudget $budget, private readonly OrderNotifier $notifier) {}
@@ -27,7 +30,12 @@ class ClosePurchaseOrder extends OrderAction
         Validator::make(['reason' => $reason], ['reason' => ['required', 'string', 'max:1000']], attributes: ['reason' => __('Alasan penutupan')])->validate();
 
         return $this->transact($actor, function () use ($order, $reason): PurchaseOrder {
-            $order = $this->lock($order, OrderStatus::PartiallyReceived, OrderStatus::Received);
+            $order = $this->lock($order, OrderStatus::Acknowledged, OrderStatus::PartiallyReceived, OrderStatus::Received);
+
+            if (! $this->isClosable($order)) {
+                throw new BusinessRuleException(__('PO ini belum memiliki penerimaan. Batalkan PO agar jumlahnya kembali ke PR.'));
+            }
+
             $problems = $this->problems($order);
 
             if ($problems !== []) {
@@ -40,6 +48,13 @@ class ClosePurchaseOrder extends OrderAction
 
             return $order;
         });
+    }
+
+    /** Sudah pernah ada penerimaan yang disahkan, walau barangnya kemudian ditolak atau diretur seluruhnya. */
+    public function isClosable(PurchaseOrder $order): bool
+    {
+        return in_array($order->status, [OrderStatus::PartiallyReceived, OrderStatus::Received], true)
+            || ($order->status === OrderStatus::Acknowledged && $order->receipts()->where('status', ReceiptStatus::Posted)->exists());
     }
 
     /** @return list<string> */

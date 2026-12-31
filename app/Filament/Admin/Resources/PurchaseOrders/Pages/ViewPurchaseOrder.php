@@ -51,7 +51,7 @@ class ViewPurchaseOrder extends ViewRecord
                 ->modalDescription(__('Versi baru dibuka sebagai draft dan melewati persetujuan lagi. Komitmen anggaran versi ini dilepas dulu.'))
                 ->schema([Textarea::make('reason')->label(__('Alasan revisi'))->required()->maxLength(1000)])
                 ->action(fn (PurchaseOrder $record, array $data) => $this->perform($record, fn () => app(RevisePurchaseOrder::class)->execute(auth()->user(), $record, $data['reason']), __('Versi baru dibuka'))),
-            Action::make('close')->label(__('Tutup PO'))->color('gray')->authorize('manage')->visible(fn (PurchaseOrder $record): bool => in_array($record->status, [OrderStatus::PartiallyReceived, OrderStatus::Received], true))
+            Action::make('close')->label(__('Tutup PO'))->color('gray')->authorize('manage')->visible(fn (PurchaseOrder $record): bool => app(ClosePurchaseOrder::class)->isClosable($record))
                 ->modalDescription(__('PO tidak menerima pengiriman lagi. Sisa komitmen anggaran dilepas, dan jumlah yang belum dikirim tidak kembali ke PR.'))
                 ->schema([Textarea::make('reason')->label(__('Alasan penutupan'))->required()->maxLength(1000)])
                 ->action(fn (PurchaseOrder $record, array $data) => $this->perform($record, fn () => app(ClosePurchaseOrder::class)->execute(auth()->user(), $record, $data['reason']), __('PO ditutup'))),
