@@ -76,5 +76,15 @@
     @endforeach
 
     <div class="block">{!! nl2br(e($closing)) !!}</div>
+
+    @isset($signatures)
+        <table class="block" style="margin-top: 24px; page-break-inside: avoid;">
+            <tr>
+                @foreach ($signatures as $label => $name)
+                    <td><span class="muted">{{ $label }}</span><br><br><br><br>{{ $name }}</td>
+                @endforeach
+            </tr>
+        </table>
+    @endisset
 </body>
 </html>

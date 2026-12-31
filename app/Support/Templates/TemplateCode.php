@@ -55,6 +55,10 @@ enum TemplateCode: string
     case ContractAmended = 'contract_amended';
     case ContractExpiring = 'contract_expiring';
     case ContractTerminated = 'contract_terminated';
+    case ReceiptPosted = 'receipt_posted';
+    case ReceiptReturned = 'receipt_returned';
+    case ReceiptCancelled = 'receipt_cancelled';
+    case ReceiptMinutes = 'receipt_minutes';
 
     public function label(): string
     {
@@ -110,6 +114,10 @@ enum TemplateCode: string
             self::ContractAmended => __('Addendum kontrak berlaku'),
             self::ContractExpiring => __('Kontrak akan berakhir'),
             self::ContractTerminated => __('Kontrak dihentikan'),
+            self::ReceiptPosted => __('Penerimaan disahkan'),
+            self::ReceiptReturned => __('Retur barang'),
+            self::ReceiptCancelled => __('Penerimaan dibatalkan'),
+            self::ReceiptMinutes => __('PDF BAST'),
         };
     }
 
@@ -171,6 +179,10 @@ enum TemplateCode: string
             self::ContractAmended => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor kontrak'), 'judul' => __('Judul kontrak'), 'berakhir' => __('Tanggal akhir kontrak'), 'addendum' => __('Nomor addendum'), 'nilai' => __('Nilai kontrak setelah addendum')],
             self::ContractExpiring => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor kontrak'), 'judul' => __('Judul kontrak'), 'berakhir' => __('Tanggal akhir kontrak'), 'sisa_hari' => __('Sisa hari')],
             self::ContractTerminated => ['vendor' => __('Nama vendor'), 'nomor' => __('Nomor kontrak'), 'judul' => __('Judul kontrak'), 'berakhir' => __('Tanggal akhir kontrak'), 'alasan' => __('Alasan penghentian')],
+            self::ReceiptPosted => ['nomor' => __('Nomor penerimaan'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'tanggal' => __('Tanggal terima')],
+            self::ReceiptReturned => ['nomor' => __('Nomor penerimaan'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'tanggal' => __('Tanggal terima'), 'rincian' => __('Barang, jumlah, dan alasan')],
+            self::ReceiptCancelled => ['nomor' => __('Nomor penerimaan'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'tanggal' => __('Tanggal terima'), 'alasan' => __('Alasan pembatalan')],
+            self::ReceiptMinutes => ['nomor' => __('Nomor penerimaan'), 'po' => __('Nomor PO'), 'vendor' => __('Nama vendor')],
         };
     }
 
@@ -228,6 +240,10 @@ enum TemplateCode: string
             self::ContractAmended => 'Addendum {{ addendum }} kontrak {{ nomor }} berlaku',
             self::ContractExpiring => 'Kontrak {{ nomor }} berakhir {{ sisa_hari }} hari lagi',
             self::ContractTerminated => 'Kontrak {{ nomor }} dihentikan',
+            self::ReceiptPosted => 'Penerimaan {nomor} untuk PO {po}',
+            self::ReceiptReturned => 'Retur barang PO {po}',
+            self::ReceiptCancelled => 'Penerimaan {nomor} dibatalkan',
+            self::ReceiptMinutes => 'Berita Acara Serah Terima',
         };
     }
 
@@ -285,13 +301,17 @@ enum TemplateCode: string
             self::ContractAmended => "Halo {{ nama }},\n\nAddendum {{ addendum }} untuk kontrak {{ nomor }} ({{ judul }}) sudah berlaku.\n\nNilai kontrak: {{ nilai }}\nBerakhir: {{ berakhir }}",
             self::ContractExpiring => "Halo {{ nama }},\n\nKontrak {{ nomor }} ({{ judul }}) dengan {{ vendor }} berakhir pada {{ berakhir }}, {{ sisa_hari }} hari lagi.\n\nAjukan addendum bila perlu diperpanjang.",
             self::ContractTerminated => "Halo {{ nama }},\n\nKontrak {{ nomor }} ({{ judul }}) dengan {{ vendor }} dihentikan.\n\nAlasan: {{ alasan }}\n\nPO yang sudah berjalan diselesaikan sesuai pemberitahuan masing-masing PO.",
+            self::ReceiptPosted => "Kiriman Anda untuk PO {po} tanggal {tanggal} sudah diperiksa dan diterima.\n\nBuka portal untuk melihat hasil pemeriksaan, mengunduh BAST, dan mengajukan invoice.",
+            self::ReceiptReturned => "Sebagian barang dari penerimaan {nomor} dikembalikan.\n\n{rincian}\n\nJumlah yang dapat ditagih ikut berkurang.",
+            self::ReceiptCancelled => "Penerimaan {nomor} untuk PO {po} dibatalkan.\n\nAlasan: {alasan}",
+            self::ReceiptMinutes => 'Demikian berita acara ini dibuat sebagai bukti serah terima atas {po} dari {vendor}.',
         };
     }
 
     /** Template PDF mengatur judul dan teks penutup dokumen. Isi tabelnya selalu berasal dari data. */
     public function channel(): string
     {
-        return in_array($this, [self::OrderDocument, self::AanwijzingMinutes, self::OpeningMinutes], true) ? 'pdf' : 'email';
+        return in_array($this, [self::OrderDocument, self::AanwijzingMinutes, self::OpeningMinutes, self::ReceiptMinutes], true) ? 'pdf' : 'email';
     }
 
     /** Pesan yang memuat tautan rahasia hanya dikirim lewat email. */

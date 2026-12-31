@@ -3,6 +3,7 @@
 namespace App\Support\Money;
 
 use InvalidArgumentException;
+use RoundingMode;
 
 /** Penulisan kuantitas DECIMAL(15,4) tanpa nol di belakang koma. */
 final class Quantity
@@ -26,6 +27,12 @@ final class Quantity
     public static function subtract(string $a, string $b): string
     {
         return bcsub(self::numeric($a), self::numeric($b), 4);
+    }
+
+    /** Dibulatkan ke empat desimal. */
+    public static function percentage(string $quantity, string $percent): string
+    {
+        return bcround(bcdiv(bcmul(self::numeric($quantity), self::numeric($percent), 12), '100', 12), 4, RoundingMode::HalfAwayFromZero);
     }
 
     public static function compare(string $a, string $b): int

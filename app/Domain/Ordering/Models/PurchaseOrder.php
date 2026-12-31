@@ -15,6 +15,8 @@ use App\Domain\Ordering\Actions\ApprovePurchaseOrder;
 use App\Domain\Ordering\Actions\ReturnPurchaseOrder;
 use App\Domain\Ordering\Enums\OrderSource;
 use App\Domain\Ordering\Enums\OrderStatus;
+use App\Domain\Receiving\Enums\ReceiptStatus;
+use App\Domain\Receiving\Models\Receipt;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Vendor\Models\BelongsToVendor;
 use App\Domain\Vendor\Models\Vendor;
@@ -186,9 +188,16 @@ class PurchaseOrder extends Model implements AcceptsCustomFields, Approvable, Be
         return $this->versions()->whereNotNull('sent_at')->reorder('version', 'desc')->first();
     }
 
+    /** @return HasMany<Receipt, $this> */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(Receipt::class)->orderBy('id');
+    }
+
+    /** Termasuk penerimaan yang masih dicatat, agar jumlahnya tidak kehilangan PO asalnya. */
     public function hasReceipts(): bool
     {
-        return $this->items()->where('received_quantity', '>', 0)->exists();
+        return $this->items()->where('received_quantity', '>', 0)->exists() || $this->receipts()->where('status', '!=', ReceiptStatus::Cancelled)->exists();
     }
 
     public function approvalDocumentType(): ApprovalDocumentType

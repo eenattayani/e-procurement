@@ -77,8 +77,8 @@ enum OrderStatus: string implements Badgeable
             self::Approved => [self::Sent, self::Draft, self::Cancelled],
             self::Sent => [self::Acknowledged, self::Draft, self::Cancelled],
             self::Acknowledged => [self::PartiallyReceived, self::Received, self::Draft, self::Cancelled],
-            self::PartiallyReceived => [self::Received, self::Closed],
-            self::Received => [self::PartiallyReceived, self::Closed],
+            self::PartiallyReceived => [self::Received, self::Acknowledged, self::Closed],
+            self::Received => [self::PartiallyReceived, self::Acknowledged, self::Closed],
             self::Closed, self::Cancelled => [],
         };
     }

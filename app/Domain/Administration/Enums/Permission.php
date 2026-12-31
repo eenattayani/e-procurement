@@ -40,6 +40,8 @@ enum Permission: string
     case ContractsView = 'contracts.view';
     case ContractsManage = 'contracts.manage';
     case ContractsTerminate = 'contracts.terminate';
+    case ReceiptsView = 'receipts.view';
+    case ReceiptsManage = 'receipts.manage';
 
     public function label(): string
     {
@@ -80,6 +82,8 @@ enum Permission: string
             self::ContractsView => __('Melihat semua kontrak'),
             self::ContractsManage => __('Menyusun kontrak, addendum, dan jaminannya'),
             self::ContractsTerminate => __('Menghentikan kontrak'),
+            self::ReceiptsView => __('Melihat semua penerimaan'),
+            self::ReceiptsManage => __('Mencatat, memeriksa, dan mengesahkan penerimaan'),
         };
     }
 
@@ -107,6 +111,8 @@ enum Permission: string
             self::ContractsView => [RoleName::Legal, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Finance, RoleName::Management, RoleName::Auditor],
             self::ContractsManage => [RoleName::Legal, RoleName::ProcurementOfficer],
             self::ContractsTerminate => [RoleName::Legal],
+            self::ReceiptsView => [RoleName::Warehouse, RoleName::ProcurementOfficer, RoleName::ProcurementManager, RoleName::Finance, RoleName::Management, RoleName::Auditor],
+            self::ReceiptsManage => [RoleName::Warehouse],
         };
     }
 }

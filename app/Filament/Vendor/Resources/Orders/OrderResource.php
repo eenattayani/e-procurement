@@ -5,6 +5,7 @@ namespace App\Filament\Vendor\Resources\Orders;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Filament\Shared\Display;
+use App\Filament\Shared\ReceiptSections;
 use App\Filament\Vendor\Resources\Orders\Pages\ListOrders;
 use App\Filament\Vendor\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Vendor\VendorAccount;
@@ -112,6 +113,7 @@ class OrderResource extends Resource
                     ->state(array_map(fn (array $tax): string => $tax['name'].': '.Money::of($tax['amount'])->format(), $content['taxes'] ?? [])),
                 Display::moneyEntry('sent_total', __('Total'))->state($content['total'] ?? null)->weight('bold'),
             ]),
+            ReceiptSections::forOrder($order, true),
         ]);
     }
 

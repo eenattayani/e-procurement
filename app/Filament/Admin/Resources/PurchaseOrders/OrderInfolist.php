@@ -10,12 +10,15 @@ use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Ordering\Models\PurchaseOrderItem;
 use App\Domain\Ordering\Models\PurchaseOrderVersion;
 use App\Domain\Ordering\OrderReadiness;
+use App\Domain\Receiving\Models\Receipt;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Filament\Admin\Approvals\ApprovalSections;
 use App\Filament\Admin\Resources\Contracts\ContractResource;
+use App\Filament\Admin\Resources\Receipts\ReceiptResource;
 use App\Filament\Admin\Resources\Sourcing\SourcingResource;
 use App\Filament\Admin\Resources\Tenders\TenderResource;
 use App\Filament\Shared\Display;
+use App\Filament\Shared\ReceiptSections;
 use App\Support\CustomFields\CustomFieldDisplay;
 use App\Support\Money\Money;
 use App\Support\Money\Quantity;
@@ -58,10 +61,12 @@ final class OrderInfolist
             ]),
             Section::make(__('Item'))->schema([
                 RepeatableEntry::make('item_rows')->hiddenLabel()->state(fn () => $items)
-                    ->table([TableColumn::make(__('Uraian')), TableColumn::make(__('Jumlah')), TableColumn::make(__('Harga satuan')), TableColumn::make(__('Diskon')), TableColumn::make(__('Total'))])
+                    ->table([TableColumn::make(__('Uraian')), TableColumn::make(__('Jumlah')), TableColumn::make(__('Diterima')), TableColumn::make(__('Ditagih')), TableColumn::make(__('Harga satuan')), TableColumn::make(__('Diskon')), TableColumn::make(__('Total'))])
                     ->schema([
                         TextEntry::make('description')->label(__('Uraian'))->helperText(fn (PurchaseOrderItem $record): ?string => $record->specification),
                         TextEntry::make('quantity')->label(__('Jumlah'))->state(fn (PurchaseOrderItem $record): string => Quantity::format($record->quantity).' '.$record->unit?->name),
+                        TextEntry::make('received_quantity')->label(__('Diterima'))->formatStateUsing(fn (string $state): string => Quantity::format($state)),
+                        TextEntry::make('invoiced_quantity')->label(__('Ditagih'))->formatStateUsing(fn (string $state): string => Quantity::format($state)),
                         Display::moneyEntry('unit_price', __('Harga satuan')), Display::moneyEntry('discount', __('Diskon')), Display::moneyEntry('line_total', __('Total')),
                     ]),
             ]),
@@ -72,6 +77,7 @@ final class OrderInfolist
                     ->state($order->taxes()->orderBy('id')->get()->map(fn (DocumentTax $tax): string => $tax->name.': '.Money::of($tax->tax_amount)->format())->all()),
             ]),
             ...self::quotes($order),
+            ...($order->sent_at === null ? [] : [ReceiptSections::forOrder($order, false, fn (Receipt $record): ?string => Gate::allows('view', $record) ? ReceiptResource::getUrl('view', ['record' => $record]) : null)]),
             ...self::versions($order),
             ApprovalSections::steps($order),
             ApprovalSections::timeline($order, ['order', 'approval']),

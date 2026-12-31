@@ -54,6 +54,11 @@ use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Domain\Planning\Policies\PlanChildPolicy;
 use App\Domain\Planning\Policies\ProcurementPlanPolicy;
+use App\Domain\Receiving\Models\Receipt;
+use App\Domain\Receiving\Models\ReceiptItem;
+use App\Domain\Receiving\Models\ReceiptReturn;
+use App\Domain\Receiving\Policies\ReceiptChildPolicy;
+use App\Domain\Receiving\Policies\ReceiptPolicy;
 use App\Domain\Requisition\Models\ProcurementMethodChange;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\Models\PurchaseRequisitionItem;
@@ -198,6 +203,9 @@ class AppServiceProvider extends ServiceProvider
             'purchase_order_item' => PurchaseOrderItem::class,
             'contract' => Contract::class,
             'contract_term' => ContractTerm::class,
+            'receipt' => Receipt::class,
+            'receipt_item' => ReceiptItem::class,
+            'receipt_return' => ReceiptReturn::class,
             'contract_obligation' => ContractObligation::class,
             'contract_amendment' => ContractAmendment::class,
         ]);
@@ -295,6 +303,9 @@ class AppServiceProvider extends ServiceProvider
             ContractTerm::class => ContractChildPolicy::class,
             ContractObligation::class => ContractChildPolicy::class,
             ContractAmendment::class => ContractChildPolicy::class,
+            Receipt::class => ReceiptPolicy::class,
+            ReceiptItem::class => ReceiptChildPolicy::class,
+            ReceiptReturn::class => ReceiptChildPolicy::class,
             AuditEntry::class => AuditPolicy::class,
             LoginLog::class => AuditPolicy::class,
             Setting::class => ConfigurationPolicy::class,

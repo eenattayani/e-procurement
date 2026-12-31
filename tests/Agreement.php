@@ -28,7 +28,7 @@ final class Agreement
     public function data(array $overrides = []): array
     {
         return [
-            'vendor_id' => $this->market->vendors[1]->vendor_id, 'title' => 'Pengadaan perangkat', 'value' => '60000000', 'starts_at' => now()->toDateString(), 'ends_at' => now()->addYear()->toDateString(),
+            'vendor_id' => ($this->market->vendors[1] ?? $this->market->vendors[0])->vendor_id, 'title' => 'Pengadaan perangkat', 'value' => '60000000', 'starts_at' => now()->toDateString(), 'ends_at' => now()->addYear()->toDateString(),
             'description' => null, 'terms' => [['name' => 'Uang muka', 'percentage' => '30'], ['name' => 'Penyerahan', 'percentage' => '70']], 'obligations' => [], ...$overrides,
         ];
     }
