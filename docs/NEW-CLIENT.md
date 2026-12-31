@@ -47,7 +47,7 @@ SSO belum tersedia. Tarif pajak, batas nominal, dan matriks bawaan hanya contoh 
 - [ ] Ikuti [DEPLOYMENT.md](DEPLOYMENT.md#instalasi) dengan `DEMO_MODE=false`
 - [ ] `APP_KEY` dan `BACKUP_PASSPHRASE` disimpan di pengelola kata sandi klien
 - [ ] Wizard selesai. Kata sandi admin pertama dimasukkan sendiri oleh pemiliknya
-- [ ] Jumlah pengguna setelah wizard adalah 1, dan `INSTALL_TOKEN` sudah dikosongkan
+- [ ] Hanya ada satu pengguna setelah wizard, dan `INSTALL_TOKEN` sudah dikosongkan
 - [ ] Admin pertama mengaktifkan 2FA dan menyimpan kode pemulihannya
 
 ## 5. Konfigurasi

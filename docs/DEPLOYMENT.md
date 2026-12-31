@@ -77,13 +77,7 @@ Semua container harus `running`. `web`, `app`, `mysql`, dan `redis` juga harus `
 2. Isi identitas, admin pertama, divisi, modul, matriks persetujuan, dan SMTP. Kata sandi admin Anda tentukan sendiri.
 3. Setelah selesai, wizard terkunci permanen. Kosongkan `INSTALL_TOKEN` di `.env`, lalu jalankan `docker compose up -d`.
 
-Instalasi baru hanya berisi peran, izin, dan pengaturan awal. Tidak ada akun selain admin yang baru dibuat. Untuk memeriksanya:
-
-```bash
-docker compose exec app php artisan tinker --execute='echo App\Domain\Administration\Models\User::count();'
-```
-
-Hasilnya harus `1`.
+Instalasi baru hanya berisi peran, izin, dan pengaturan awal. Tidak ada akun selain admin yang baru dibuat. Periksa di **Organisasi > Pengguna**: daftarnya harus berisi satu orang.
 
 ### 6. Selesaikan pemasangan
 
@@ -115,7 +109,10 @@ Certbot menyimpan ketiga perintah itu dan memakainya lagi di setiap perpanjangan
 
 Setelah mengganti sertifikat secara manual, jalankan `docker compose restart web`.
 
-**Di belakang proxy.** Proxy harus meneruskan header `Host`, `X-Forwarded-For`, dan `X-Forwarded-Proto`. Bila proxy ada di mesin lain, ganti `127.0.0.1` dengan alamat jaringan dalam server ini, dan pastikan port itu tidak terbuka ke internet.
+**Di belakang proxy.** Proxy harus meneruskan header `Host`, `X-Forwarded-For`, dan `X-Forwarded-Proto`.
+
+- **Proxy di server yang sama:** isi `TRUSTED_PROXIES` dengan alamat gateway jaringan Docker, bukan `127.0.0.1`. Alamat itu tersedia setelah langkah 4: `docker network inspect <INSTANCE>_outbound -f '{{(index .IPAM.Config 0).Gateway}}'`. Isi, lalu jalankan `docker compose up -d` lagi. Periksa ulang bila jaringan Docker pernah dibuat ulang.
+- **Proxy di mesin lain:** isi `TRUSTED_PROXIES` dengan alamat mesin itu, ganti `127.0.0.1` pada kedua port dengan alamat jaringan dalam server ini, dan pastikan port itu tidak terbuka ke internet.
 
 ## SMTP
 
