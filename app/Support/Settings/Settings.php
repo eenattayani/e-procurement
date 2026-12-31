@@ -58,6 +58,12 @@ class Settings
         return $this->string('identity.timezone');
     }
 
+    /** Membaca nilai di dalam transaksi berjalan tanpa menulisnya ke cache bersama. */
+    public function reload(): void
+    {
+        $this->overrides = $this->stored();
+    }
+
     public function flush(): void
     {
         $this->overrides = null;
@@ -67,9 +73,12 @@ class Settings
     /** @return array<string, mixed> Nilai rahasia tetap terenkripsi di cache. */
     private function overrides(): array
     {
-        return $this->overrides ??= Cache::rememberForever(
-            self::CACHE_KEY,
-            fn (): array => Setting::query()->get()->pluck('value', 'key')->all(),
-        );
+        return $this->overrides ??= Cache::rememberForever(self::CACHE_KEY, $this->stored(...));
+    }
+
+    /** @return array<string, mixed> */
+    private function stored(): array
+    {
+        return Setting::query()->get()->pluck('value', 'key')->all();
     }
 }

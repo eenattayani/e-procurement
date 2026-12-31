@@ -14,10 +14,7 @@ class Modules
 
     public function isEnabled(Module $module): bool
     {
-        $this->states ??= Cache::rememberForever(
-            self::CACHE_KEY,
-            fn (): array => ModuleState::query()->toBase()->pluck('is_enabled', 'module')->map(fn (mixed $value): bool => (bool) $value)->all(),
-        );
+        $this->states ??= Cache::rememberForever(self::CACHE_KEY, $this->stored(...));
 
         return $this->states[$module->value] ?? true;
     }
@@ -29,9 +26,21 @@ class Modules
         }
     }
 
+    /** Membaca keadaan di dalam transaksi berjalan tanpa menulisnya ke cache bersama. */
+    public function reload(): void
+    {
+        $this->states = $this->stored();
+    }
+
     public function flush(): void
     {
         $this->states = null;
         Cache::forget(self::CACHE_KEY);
+    }
+
+    /** @return array<string, bool> */
+    private function stored(): array
+    {
+        return ModuleState::query()->toBase()->pluck('is_enabled', 'module')->map(fn (mixed $value): bool => (bool) $value)->all();
     }
 }
