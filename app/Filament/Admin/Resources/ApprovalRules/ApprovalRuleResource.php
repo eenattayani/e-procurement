@@ -2,10 +2,7 @@
 
 namespace App\Filament\Admin\Resources\ApprovalRules;
 
-use App\Domain\Administration\Models\Role;
-use App\Domain\Administration\Models\User;
 use App\Domain\Approval\Enums\ApprovalDocumentType;
-use App\Domain\Approval\Enums\ApproverType;
 use App\Domain\Approval\Models\ApprovalRule;
 use App\Domain\Approval\Models\ApprovalRuleStep;
 use App\Filament\Admin\NavigationGroup;
@@ -13,10 +10,8 @@ use App\Filament\Admin\Resources\ApprovalRules\Pages\CreateApprovalRule;
 use App\Filament\Admin\Resources\ApprovalRules\Pages\EditApprovalRule;
 use App\Filament\Admin\Resources\ApprovalRules\Pages\ListApprovalRules;
 use App\Filament\Shared\Fields\MoneyInput;
-use App\Support\Settings\Settings;
 use BackedEnum;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -54,7 +49,7 @@ class ApprovalRuleResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        $type = fn (Get $get, string $path = 'document_type'): ?ApprovalDocumentType => $get($path) instanceof ApprovalDocumentType ? $get($path) : ApprovalDocumentType::tryFrom((string) $get($path));
+        $type = fn (Get $get): ?ApprovalDocumentType => ApprovalStepsField::type($get('document_type'));
 
         return $schema->columns(1)->components([
             Section::make(__('Berlaku untuk'))->columns(2)
@@ -74,21 +69,7 @@ class ApprovalRuleResource extends Resource
                         ->helperText(__('Nominal ini termasuk. Kosongkan bila tanpa batas.')),
                 ]),
             Section::make(__('Tingkat persetujuan'))->description(__('Diputuskan berurutan dari atas.'))->schema([
-                Repeater::make('steps')->label(__('Tingkat persetujuan'))->hiddenLabel()->minItems(1)->maxItems(10)->defaultItems(1)->required()
-                    ->addActionLabel(__('Tambah tingkat'))->columns(3)->reorderableWithButtons()
-                    ->itemLabel(__('Tingkat'))->itemNumbers()
-                    ->schema([
-                        Select::make('approver_type')->label(__('Penyetuju'))->required()->live()
-                            ->options(fn (Get $get): array => $type($get, '../../document_type')?->hasDivision() === false
-                                ? array_diff_key(ApproverType::options(), [ApproverType::DivisionHead->value => true]) : ApproverType::options()),
-                        Select::make('role_id')->label(__('Peran'))->options(fn (): array => Role::query()->orderBy('label')->pluck('label', 'id')->all())
-                            ->visible(fn (Get $get): bool => $get('approver_type') === ApproverType::Role->value)->required(),
-                        Select::make('user_id')->label(__('Pengguna'))->searchable()
-                            ->options(fn (): array => User::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
-                            ->visible(fn (Get $get): bool => $get('approver_type') === ApproverType::User->value)->required(),
-                        TextInput::make('sla_days')->label(__('Batas waktu (hari)'))->integer()->minValue(1)->maxValue(60)
-                            ->placeholder((string) app(Settings::class)->integer('approval.sla_days')),
-                    ]),
+                ApprovalStepsField::make(),
             ]),
         ]);
     }

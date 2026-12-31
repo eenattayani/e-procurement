@@ -6,6 +6,7 @@ use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\EnsureRequiredMfaIsEnabled;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\ResetPassword;
+use App\Filament\Shared\InitialsAvatar;
 use App\Http\Controllers\BrandingController;
 use App\Support\Settings\Settings;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -36,6 +37,7 @@ trait ConfiguresPanel
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
             ->multiFactorAuthenticationRequiredMiddlewareName(EnsureRequiredMfaIsEnabled::class)
             ->strictAuthorization()
+            ->defaultAvatarProvider(InitialsAvatar::class)
             ->databaseNotifications()
             ->databaseTransactions()
             ->brandName(fn (): string => app(Settings::class)->string('identity.product_name'))

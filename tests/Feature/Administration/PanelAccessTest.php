@@ -110,3 +110,9 @@ describe('2FA', function () {
             ->and($user->toArray())->not->toHaveKey('app_authentication_secret');
     });
 });
+
+it('tidak mengirim nama pengguna ke layanan avatar luar', function () {
+    $user = superAdmin();
+    actingInAdmin($user);
+    $this->get('/admin')->assertOk()->assertDontSee('ui-avatars.com')->assertSee('data:image/svg+xml;base64,', false);
+});

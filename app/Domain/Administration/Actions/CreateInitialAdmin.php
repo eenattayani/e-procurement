@@ -5,6 +5,7 @@ namespace App\Domain\Administration\Actions;
 use App\Domain\Administration\Enums\RoleName;
 use App\Domain\Administration\Models\Role;
 use App\Domain\Administration\Models\User;
+use App\Domain\Installation\InstallationState;
 use App\Support\Actions\Action;
 use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
@@ -12,9 +13,11 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use SensitiveParameter;
 
-/** Hanya berlaku selama belum ada Super Administrator. Dipakai perintah artisan dan wizard instalasi. */
+/** Hanya berlaku selama aplikasi belum dipasang. Dipakai perintah artisan dan wizard instalasi, lalu mengunci keduanya. */
 class CreateInitialAdmin extends Action
 {
+    public function __construct(private readonly InstallationState $installation) {}
+
     public function execute(string $name, string $email, #[SensitiveParameter] string $password): User
     {
         $validated = Validator::make(compact('name', 'email', 'password'), [
@@ -32,6 +35,7 @@ class CreateInitialAdmin extends Action
 
             $user = User::query()->create($validated);
             $user->assignRole($role);
+            $this->installation->lock();
             Audit::record('user.initial_admin_created', $user);
 
             return $user;

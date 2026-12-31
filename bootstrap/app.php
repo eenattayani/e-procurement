@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\Modules\EnsureModuleEnabled;
 use Illuminate\Foundation\Application;
@@ -14,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append(SecurityHeaders::class);
+        $middleware->append([SecurityHeaders::class, EnsureInstalled::class]);
         $middleware->alias(['module' => EnsureModuleEnabled::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

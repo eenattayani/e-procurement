@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Http\Middleware\EnsureInstalled;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,6 +18,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+        // Test berjalan seolah aplikasi sudah dipasang. Test wizard menyalakannya kembali.
+        $this->withoutMiddleware(EnsureInstalled::class);
         // Tanpa ini berkas uji tertinggal di penyimpanan aplikasi yang sebenarnya.
         Storage::fake('private');
     }

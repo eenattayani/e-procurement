@@ -145,7 +145,7 @@ Catatan fase:
 
 ## Fase 7 - Instalasi klien
 
-- [ ] 7.1 Wizard instalasi sekali pakai (PRD 9.2)
+- [x] 7.1 Wizard instalasi sekali pakai (PRD 9.2)
 - [ ] 7.2 Impor divisi, pengguna, vendor, barang/jasa, anggaran (PRD 9.2)
 - [ ] 7.3 Ekspor dan impor profil konfigurasi (PRD 9.2)
 - [ ] 7.4 Mekanisme Extensions, versi semantik, CHANGELOG (PRD 9.3)

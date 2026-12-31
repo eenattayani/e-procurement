@@ -4,10 +4,9 @@ namespace App\Filament\Admin\Pages;
 
 use App\Filament\Admin\NavigationGroup;
 use App\Filament\Concerns\RunsActions;
-use App\Filament\Shared\Fields\MoneyInput;
+use App\Filament\Shared\Fields\SettingField;
 use App\Http\Controllers\BrandingController;
 use App\Support\Settings\Setting;
-use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingGroup;
 use App\Support\Settings\Settings;
 use App\Support\Settings\SettingsRegistry;
@@ -15,13 +14,6 @@ use App\Support\Settings\SettingType;
 use App\Support\Settings\UpdateSettings;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\Field;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -34,7 +26,6 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -83,7 +74,7 @@ class ManageSettings extends Page
             ->components([
                 Tabs::make()->persistTabInQueryString()->tabs(array_map(
                     fn (SettingGroup $group): Tab => Tab::make($group->label())->columns(2)->schema(array_values(array_map(
-                        $this->component(...),
+                        SettingField::make(...),
                         app(SettingsRegistry::class)->inGroup($group),
                     ))),
                     SettingGroup::cases(),
@@ -157,37 +148,5 @@ class ManageSettings extends Page
         }
 
         $this->form->fill($state);
-    }
-
-    private function component(SettingDefinition $definition): Field
-    {
-        $name = $definition->field();
-
-        $component = match ($definition->type) {
-            SettingType::String => TextInput::make($name),
-            SettingType::Text => Textarea::make($name)->rows(3),
-            SettingType::Integer => TextInput::make($name)->integer(),
-            SettingType::Money => MoneyInput::make($name),
-            SettingType::Boolean => Toggle::make($name),
-            SettingType::Color => ColorPicker::make($name),
-            SettingType::Select => Select::make($name)->options($definition->optionList())->searchable()->selectablePlaceholder(false),
-            SettingType::MultiSelect => Select::make($name)->multiple()->options($definition->optionList()),
-            SettingType::Secret => TextInput::make($name)->password()->autocomplete('new-password'),
-            SettingType::Image => FileUpload::make($name)->storeFiles(false)->acceptedFileTypes(['image/png', 'image/jpeg'])->maxSize(2048),
-        };
-
-        return $component
-            ->label($definition->label)
-            ->helperText($definition->type === SettingType::Image ? $this->imageHelp($definition) : $definition->help)
-            ->required($definition->isRequired());
-    }
-
-    private function imageHelp(SettingDefinition $definition): string|Htmlable|null
-    {
-        $url = BrandingController::url(str_replace('identity.', '', $definition->key));
-
-        return $url === null ? $definition->help : new HtmlString(
-            '<img src="'.e($url).'" alt="'.e($definition->label).'" style="max-height:3rem">'.e(__('Terpasang saat ini. Unggah gambar baru untuk mengganti.')),
-        );
     }
 }
