@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Tanpa ini Laravel memindahkan pemeriksaan token ke depan status modul dan penahan penebak token.
         $middleware->prependToPriorityList(AuthenticatesRequests::class, LimitFailedApiLogins::class);
         $middleware->prependToPriorityList(LimitFailedApiLogins::class, EnsureModuleEnabled::class);
+        // Tautan di email dibangun dari alamat permintaan, jadi host selain APP_URL ditolak. Tidak berlaku di lokal.
+        $middleware->trustHosts(at: fn (): array => ['^'.preg_quote((string) parse_url((string) config('app.url'), PHP_URL_HOST)).'$'], subdomains: false);
         $middleware->append([SecurityHeaders::class, EnsureInstalled::class]);
         $middleware->alias(['module' => EnsureModuleEnabled::class, 'scope' => EnsureApiAccess::class]);
     })

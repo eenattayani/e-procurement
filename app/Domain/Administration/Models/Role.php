@@ -13,6 +13,8 @@ use Spatie\Permission\Models\Role as SpatieRole;
  */
 class Role extends SpatieRole
 {
+    protected $fillable = ['name', 'guard_name', 'label'];
+
     protected $attributes = ['guard_name' => 'web', 'is_system' => false];
 
     protected function casts(): array
