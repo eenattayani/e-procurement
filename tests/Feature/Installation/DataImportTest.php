@@ -290,3 +290,15 @@ it('menyegarkan daftar baris gagal selama impor berjalan', function () {
     app(ProcessImport::class)->execute($batch);
     $table->call('$refresh')->assertSee('Tanpa kode')->assertDontSeeHtml('wire:poll.5s');
 });
+
+it('hanya menaikkan batas waktu PHP, tidak memasangnya pada proses tanpa batas', function (int $before, int $after) {
+    $original = (int) ini_get('max_execution_time');
+    set_time_limit($before);
+
+    try {
+        app(PreviewImport::class)->execute(superAdmin(), ImportType::Divisions, importSheet(ImportType::Divisions, [['OPS', 'Operasional']]));
+        expect((int) ini_get('max_execution_time'))->toBe($after);
+    } finally {
+        set_time_limit($original);
+    }
+})->with(['web' => [30, 180], 'seeder dan antrean' => [0, 0], 'batas server lebih longgar' => [300, 300]]);

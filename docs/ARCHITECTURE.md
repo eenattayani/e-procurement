@@ -47,13 +47,13 @@ Hanya tiga paket turunan dompdf yang berlisensi di luar MIT/BSD/Apache/ISC. Keti
 ```
 app/
   Domain/<Modul>/{Models,Enums,Actions,Policies,Events}
-  Support/{Money,Files,Settings,Numbering,Modules,CustomFields,Audit}
-  Filament/{Admin,Vendor}
+  Support/{Money,Files,Settings,Numbering,Modules,CustomFields,Audit,Imports,Extensions}
+  Filament/{Admin,Vendor,Install}
   Http/Controllers/{Api/V1,Files}
   Extensions/<Klien>/
 ```
 
-Modul domain: `Administration, Master, Vendor, Planning, Budget, Approval, Requisition, Sourcing, Evaluation, Ordering, Contract, Receiving, Invoicing, Performance, Reporting`.
+Modul domain: `Administration, Master, Vendor, Planning, Budget, Approval, Requisition, Sourcing, Evaluation, Ordering, Contract, Receiving, Invoicing, Performance, Reporting, Installation`.
 
 ```mermaid
 flowchart LR
@@ -208,6 +208,7 @@ Konvensi:
 | `document_sequences` | document_type, period_key, last_number | UQ (document_type, period_key) |
 | `issued_document_numbers` | document_type, number, issued_at | UQ (document_type, number); nomor terbit tidak pernah dipakai ulang (K-33) |
 | `private_files` | uuid, disk, path, original_name, mime, size, sha256, collection, owner morph, sealed_package_id, is_content_encrypted, uploader morph | UQ uuid; UQ path; IX owner |
+| `installations` (Fase 7) | singleton, version, completed_at | UQ singleton, sehingga hanya ada satu baris |
 | `document_templates` | code, channel (pdf/email), subject, body, version, is_active | UQ (code, channel, version) |
 | `notifications`, `jobs`, `failed_jobs`, `cache`, `sessions` | bawaan Laravel | bawaan |
 
@@ -239,7 +240,7 @@ Konvensi:
 | `budget_entries` | budget_id, type, delta_allocated, delta_reserved, delta_committed, delta_realized, source morph, source_line_id, idempotency_key, reason, causer_id | UQ idempotency_key; IX (budget_id, id), IX source; hanya tambah |
 | `procurement_plans` | number, fiscal_year, division_id, revision, status, revision_reason, created_by, open_key | UQ (fiscal_year, division_id, revision); UQ open_key: satu revisi terbuka per divisi dan tahun |
 | `procurement_plan_items` | plan_id, lineage (tetap sama antar revisi), category_id, budget_id, name, funding_source, estimated_amount, planned_month | UQ (plan_id, lineage); CK planned_month 1-12, estimated_amount > 0 |
-| `import_batches`, `import_failures` | type, target morph, total, success, failed, created_by; row_number, payload, errors. Berkas lewat owner morph `private_files` | IX (batch_id, row_number) |
+| `import_batches`, `import_failures` | type, target morph (kosong untuk impor data awal), status, total, success, failed, processed_row, error, created_by, started_by, completed_at; row_number, payload, errors. Berkas lewat owner morph `private_files` | IX (batch_id, row_number), IX (type, status) |
 | `approval_rules` | document_type, division_id, min_amount (eksklusif), max_amount (inklusif), is_active | IX (document_type, division_id, is_active); tumpang tindih rentang ditolak Action |
 | `approval_rule_steps` | rule_id, sequence, approver_type (division_head/role/user), role_id, user_id, sla_days | UQ (rule_id, sequence) |
 | `approval_requests` | document_type, approvable morph, cycle, subject, amount, division_id, status, rule_snapshot, excluded_user_ids, submitted_by, active_key (kolom generated) | UQ (approvable, cycle); UQ active_key |
@@ -666,6 +667,35 @@ sequenceDiagram
 - **Sakelar modul:** `Modules::isEnabled()` untuk Planning, E-Tendering, Kontrak, Kinerja Vendor, dan REST API. Sebelum E-Tendering atau Kontrak dimatikan, layar menampilkan tender atau kontrak yang masih berjalan. Peringatan serupa untuk modul lain dibuat bersama modulnya.
 - **Field tambahan:** nilai disimpan bertipe agar dapat diurutkan dan diekspor.
 - **Template:** hanya mengganti placeholder dari daftar yang diizinkan, dengan escape HTML. Blade tidak pernah dijalankan dari isi database.
-- **Extensions:** penyedia layanan klien didaftarkan lewat konfigurasi `.env`. Kode inti hanya menyediakan event dan interface.
+- **Extensions:** penyedia layanan klien didaftarkan lewat `EXTENSION_PROVIDERS` di `.env`. Kode inti hanya menyediakan event dan interface, dan `Action::applyStatus()` menjadi satu-satunya tempat keduanya dipanggil. Kontraknya ada di [EXTENSIONS.md](EXTENSIONS.md).
 - **Mode demo:** `DemoMode` mengunci kredensial akun demo, menampilkan banner, dan mematikan email. `demo:reset` hanya berjalan bila `demo_markers` terisi atau database belum berisi akun.
-- **Akun pertama:** sampai wizard selesai di Fase 7, admin dibuat lewat perintah artisan interaktif. Seeder referensi tidak pernah membuat akun, dan seeder demo terpisah.
+- **Akun pertama:** dibuat lewat wizard `/install` atau perintah `app:create-admin`. Seeder referensi tidak pernah membuat akun, dan seeder demo terpisah.
+
+### 10.1 Wizard instalasi
+
+`InstallationState` adalah satu-satunya jawaban apakah aplikasi sudah dipasang. `CompleteInstallation` menyimpan identitas, divisi, modul, matriks, SMTP, dan admin pertama dalam satu transaksi, lalu mengunci wizard. Bila satu bagian gagal, tidak ada yang tersimpan dan wizard tetap terbuka.
+
+### 10.2 Impor data awal
+
+`PreviewImport` menyimpan berkas di disk privat dan mencoba setiap baris. `StartImport` mengantrekan `RunImport`, lalu `ProcessImport` menyimpan baris satu per satu dan mencatat `processed_row`. Setiap jenis data adalah turunan `Importer` yang memanggil Action modulnya, sehingga validasinya sama dengan layar.
+
+### 10.3 Berkas profil konfigurasi
+
+```json
+{
+  "format": "eprocurement-profile",
+  "schema_version": 1,
+  "app_version": "0.7.0",
+  "exported_at": "2026-12-31T14:35:00+07:00",
+  "sections": { "modules": { "planning": true }, "units": [ { "code": "PCS" } ] }
+}
+```
+
+- Nama bagian mengikuti `ProfileSection`. Bagian `identity`, `settings`, `mail`, dan `modules` berisi pasangan kunci dan nilai, sisanya daftar baris. Contoh di atas hanya memuat sebagian isi.
+- Data dirujuk dengan kode atau nama, bukan ID, sehingga dapat dibaca instalasi lain.
+- `schema_version` naik hanya bila susunannya berubah. Berkas dengan versi susunan yang lebih baru ditolak.
+- Penerapan berjalan dalam satu transaksi. Tombol "Periksa berkas" menjalankan proses yang sama lalu membatalkannya.
+
+### 10.4 Pembaruan versi
+
+`app:update` menolak penurunan versi, menjalankan migrasi, menambah data referensi baru, mencatat versi di `installations` dan audit, lalu memulai ulang worker.

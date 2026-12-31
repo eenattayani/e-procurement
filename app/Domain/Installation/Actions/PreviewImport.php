@@ -74,7 +74,10 @@ class PreviewImport extends Action
         $isBcrypt = config('hashing.driver', 'bcrypt') === 'bcrypt';
 
         // Berkas maksimum memerlukan belasan detik, sedangkan batas bawaan PHP di web hanya 30 detik.
-        set_time_limit(180);
+        // Seeder dan antrean berjalan tanpa batas, dan batasnya tidak boleh dipasang di sana.
+        if (($limit = (int) ini_get('max_execution_time')) > 0 && $limit < 180) {
+            set_time_limit(180);
+        }
         DB::beginTransaction();
 
         try {

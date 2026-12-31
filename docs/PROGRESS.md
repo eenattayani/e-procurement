@@ -140,7 +140,6 @@ Catatan fase:
 
 - Segel penawaran lewat ekspor sudah diuji. Uji lewat API dibuat bersama API (8.1).
 - Kurung placeholder pada template penerimaan dan invoice dari Fase 5 salah, sehingga email dan notifikasinya menampilkan `{nomor}`. Sudah diperbaiki, dan semua template bawaan kini diuji.
-- Avatar inisial masih memakai bawaan Filament, yang meminta gambar ke ui-avatars.com dengan nama pengguna. Perlu diganti gambar lokal sebelum pemasangan di klien.
 - Worker antrean memerlukan `memory_limit` minimal 512 MB untuk ekspor PDF terbesar. Diatur saat menyusun Docker di Fase 8.
 
 ## Fase 7 - Instalasi klien
@@ -152,6 +151,13 @@ Catatan fase:
 - [x] 7.5 Uji dua instalasi berbeda (PRD 9.4 butir 1)
 - [x] 7.6 Ulangi uji 5.13 setelah Kinerja Vendor jadi, termasuk penilaian vendornya (PRD 9.4 butir 2). Bagian REST API dipindah ke 8.1 karena API-nya baru dibuat di sana
 - [x] 7.7 Uji instalasi bersih tanpa data demo (PRD 9.4 butir 3)
+
+Catatan fase:
+
+- Wizard, impor, dan profil juga dicoba di browser pada dua instalasi terpisah dari kode yang sama, dan `app:update` dicoba pada database demo Fase 6 tanpa perubahan data.
+- Modul REST API belum dapat diuji karena API-nya dibuat di 8.1. PRD 9.4 butir 2 baru terpenuhi untuk empat modul lainnya.
+- Avatar inisial kini dibuat di server, sehingga nama pengguna tidak lagi dikirim ke ui-avatars.com.
+- Langkah pembaruan di README belum dicoba di Linux atau Docker. Dicek bersama 8.5.
 
 ## Fase 8 - API, pengerasan, serah terima
 

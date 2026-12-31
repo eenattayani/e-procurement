@@ -6,6 +6,8 @@ Produk e-procurement untuk perusahaan swasta. Satu basis kode, satu instalasi da
 - Rancangan: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Status: [docs/PROGRESS.md](docs/PROGRESS.md)
 - Keputusan: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Kode khusus klien: [docs/EXTENSIONS.md](docs/EXTENSIONS.md)
+- Perubahan tiap versi: [CHANGELOG.md](CHANGELOG.md)
 - Lisensi dependensi: [docs/LICENSES.md](docs/LICENSES.md)
 
 ## Kebutuhan
@@ -23,15 +25,42 @@ npm install
 cp .env.example .env        # isi DB_PASSWORD
 php artisan key:generate
 php artisan migrate --seed  # hanya data referensi, tanpa akun
-php artisan app:create-admin
 npm run build
 php artisan serve
 php artisan queue:work --timeout=600   # terminal terpisah, untuk email, notifikasi, dan ekspor besar
 ```
 
+Lalu buat admin pertama lewat wizard instalasi (bagian berikutnya) atau `php artisan app:create-admin`.
+
 Panel internal ada di `/admin` dan portal vendor di `/vendor`. Super Administrator wajib mengaktifkan 2FA saat pertama masuk.
 
 Selama `MAIL_MAILER=log`, email ditulis ke `storage/logs/laravel.log`.
+
+## Instalasi klien baru
+
+1. Siapkan aplikasi seperti di atas dengan database kosong. Jangan jalankan DemoSeeder.
+2. Isi `INSTALL_TOKEN` di `.env` dengan kode acak: `php -r "echo bin2hex(random_bytes(16));"`. Bila konfigurasi di-cache, jalankan `php artisan config:clear`.
+3. Buka `/install`, masukkan kodenya, lalu isi identitas, divisi, modul, matriks persetujuan, email, dan admin pertama. Setelah selesai halaman ini terkunci permanen, dan `INSTALL_TOKEN` dapat dikosongkan.
+4. Bila sudah punya profil konfigurasi dari instalasi lain, terapkan di **Konfigurasi > Profil konfigurasi** sebelum data mulai masuk.
+5. Isi data awal di **Master data > Impor data awal**. Urutannya: divisi, pengguna, barang dan jasa, vendor, anggaran. Super Administrator mengimpor tiga yang pertama, Procurement vendor, dan Finance anggaran. Worker antrean harus berjalan.
+
+Kode yang sudah ada dianggap baris gagal, sehingga impor tidak menimpa data. Baris gagal dapat diunduh, diperbaiki, lalu diunggah lagi. Undangan akun dikirim lewat email, jadi atur dan uji SMTP sebelum mengimpor pengguna.
+
+## Memperbarui versi
+
+Baca "Langkah pembaruan" di [CHANGELOG.md](CHANGELOG.md), lalu cadangkan database, folder `storage/app`, dan `.env`.
+
+```bash
+php artisan down
+# pasang kode versi baru
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan optimize:clear
+php artisan app:update   # migrasi dan data referensi baru
+php artisan up
+```
+
+`app:update` mempertahankan data dan pengaturan klien, dan menolak kode yang lebih lama daripada database. Untuk kembali ke versi lama, pulihkan cadangannya.
 
 ## Data demo
 
@@ -82,7 +111,7 @@ Test memakai database MySQL terpisah, `eprocurement_test`.
 
 ```bash
 php artisan test
-php artisan test --parallel --processes=4
+php artisan test --parallel --processes=4 --max-batch-size=25   # batas ini mencegah worker kehabisan memori
 TEST_REUSE_SCHEMA=1 php artisan test   # lebih cepat, memakai ulang skema bila migrasi tidak berubah
 vendor/bin/phpstan analyse --memory-limit=1G
 vendor/bin/pint --test

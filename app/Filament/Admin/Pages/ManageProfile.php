@@ -66,7 +66,7 @@ class ManageProfile extends Page
 
     public function getSubheading(): string
     {
-        return __('Memindahkan konfigurasi ke instalasi lain. Berkas tidak memuat kata sandi, token, akun, atau data transaksi.');
+        return __('Memindahkan konfigurasi ke instalasi lain. Berkas tidak memuat kata sandi, token, atau data transaksi. Penyetuju perorangan di matriks ditulis dengan alamat emailnya.');
     }
 
     public function mount(): void

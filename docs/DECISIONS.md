@@ -188,6 +188,19 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-142 | Akses hasil ekspor | Hanya pemohon yang dapat mengunduh, dan hanya selama masih berhak atas laporannya. Berkas dihapus setelah 7 hari (dapat diatur). Jejak ekspor tetap ada di audit | DEFAULT |
 | K-143 | Kredensial akun demo | Selama DEMO_MODE menyala, kata sandi dan 2FA akun `@demo.test` terkunci karena dipakai bersama. Akun yang dibuat pengunjung tidak dibatasi | DEFAULT |
 | K-144 | Reset demo | Setiap hari pukul 02.00 WIB, menghapus semua data dan berkas lalu menjalankan seeder. Ditolak bila DEMO_MODE mati di lingkungan mana pun, atau bila database berisi akun yang tidak dibuat DemoSeeder | DEFAULT |
+| K-145 | Siapa yang boleh membuka wizard instalasi | Hanya pemegang `INSTALL_TOKEN` di `.env` (minimal 16 karakter). Lima kali salah mengunci alamat IP selama 15 menit. Tanpa kode ini, orang pertama yang menemukan alamat server dapat mengambil alih instalasi | DEFAULT |
+| K-146 | Kapan wizard terkunci | Sejak ada akun atau catatan di `installations`, dan `/install` menjawab 404. Instalasi yang sudah berjalan sebelum versi 0.7 langsung terkunci. `app:create-admin` tetap tersedia sebagai jalan lain | DEFAULT |
+| K-147 | Data impor yang kodenya sudah ada | Menjadi baris gagal, tidak menimpa. Impor hanya untuk menambah data awal | DEFAULT |
+| K-148 | Vendor hasil impor | Masuk sebagai pendaftar dan tetap harus melengkapi dokumen serta diverifikasi. Impor tidak melewati verifikasi vendor | DEFAULT |
+| K-149 | Batas baris impor | 500 untuk pengguna dan vendor karena setiap akun memerlukan hash kata sandi, 1.000 untuk jenis lain. Data yang lebih besar dibagi ke beberapa berkas | DEFAULT |
+| K-150 | Cara kerja pratinjau | Menjalankan Action yang sama lalu membatalkan transaksinya, sehingga hasilnya sama dengan impor sebenarnya. Saat impor, setiap baris memakai transaksi sendiri. Baris yang gagal tidak membatalkan yang lain, dan impor yang terhenti dilanjutkan dari baris berikutnya | DEFAULT |
+| K-151 | Hak impor | Sama dengan hak membuat datanya satu per satu, dan diperiksa lagi saat antrean berjalan. Super Administrator mengimpor divisi, pengguna, dan barang, Procurement vendor, Finance anggaran | DEFAULT |
+| K-152 | Bagian profil yang diterapkan | Identitas dan server email tidak dipilih dari awal karena milik satu perusahaan. Logo dan kata sandi SMTP tidak pernah ikut | DEFAULT |
+| K-153 | Data yang sudah ada saat profil diterapkan | Kode yang sama diperbarui dan yang tidak disebut dibiarkan. Matriks persetujuan dan kriteria kinerja diganti seluruhnya, karena campuran dua matriks atau dua susunan bobot tidak bermakna | DEFAULT |
+| K-154 | Penyetuju perorangan di profil | Ditulis dengan alamat email. Profil ditolak bila email itu tidak ada di instalasi tujuan. Karena itu berkas profil dapat memuat email pegawai | DEFAULT |
+| K-155 | Penomoran versi | Versi semantik. Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions, dan Extension yang tidak cocok menghentikan aplikasi dengan pesan jelas. Rilis serah terima menjadi 1.0.0 | DEFAULT |
+| K-156 | Kembali ke versi lama | `app:update` menolak kode yang lebih lama daripada database. Jalan kembalinya adalah memulihkan cadangan | DEFAULT |
+| K-157 | Data referensi saat pembaruan | Hanya ditambah, tidak menimpa. Jenis dokumen yang semua aturan matriksnya dihapus mendapat aturan bawaan lagi, karena tanpa aturan dokumennya tidak dapat diajukan | DEFAULT |
 
 ## C. Risiko
 

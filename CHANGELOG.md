@@ -39,16 +39,16 @@ Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, 
 - Ekspor laporan ke Excel dan PDF. Ekspor besar dibuat di latar belakang
 - Data demo lewat seeder terpisah, termasuk riwayat 12 bulan
 - Mode demo dengan banner, email mati, kredensial akun demo terkunci, dan reset harian
-
-### Diperbaiki
-
-- Email dan notifikasi penerimaan serta invoice menampilkan nama placeholder, bukan isinya
 - Wizard instalasi sekali pakai di `/install`, dilindungi kode instalasi
 - Impor Excel untuk divisi, pengguna, barang/jasa, vendor, dan anggaran, dengan template, pratinjau, dan laporan baris gagal
 - Ekspor dan impor profil konfigurasi dalam JSON berversi
 - Titik sambung untuk kode khusus klien di `app/Extensions`, dijelaskan di `docs/EXTENSIONS.md`
 - Perintah `app:update` untuk memperbarui versi tanpa menimpa data dan pengaturan klien
 - Nomor versi di bagian bawah menu panel internal
+
+### Diperbaiki
+
+- Email dan notifikasi penerimaan serta invoice menampilkan nama placeholder, bukan isinya
 
 ### Diubah
 
