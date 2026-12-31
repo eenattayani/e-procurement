@@ -11,7 +11,7 @@ Diperiksa 31-12-2026 dari `composer.lock` (173 paket) dan `package-lock.json` (7
 | filament/filament | 5.12.7 | MIT |
 | laravel/framework | 13.50.0 | MIT |
 | laravel/tinker | 3.2.0 | MIT |
-| openspout/openspout | 4.33.2 | MIT |
+| openspout/openspout | 4.33.3 | MIT |
 | spatie/laravel-activitylog | 5.1.9 | MIT |
 | spatie/laravel-permission | 8.6.7 | MIT |
 | fakerphp/faker (dev) | 1.24.1 | MIT |

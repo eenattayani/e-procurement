@@ -29,7 +29,7 @@ Diuji dengan menyelesaikan seluruh dependensi sekaligus lewat Composer (tanpa in
 | spatie/laravel-activitylog | 5.1.9 | MIT | **PHP 8.4+**. Di PHP 8.3 turun ke 4.12.3 yang skemanya berbeda |
 | laravel/sanctum | 4.5.0 | MIT | |
 | barryvdh/laravel-dompdf | 3.1.2 | MIT | Membawa `dompdf` (LGPL-2.1), `php-font-lib` (LGPL-2.1+), `php-svg-lib` (LGPL-3.0+) |
-| openspout/openspout | 4.33.2 | MIT | Dependensi langsung sejak Fase 2, untuk impor dan ekspor Excel |
+| openspout/openspout | 4.33.3 | MIT | Dependensi langsung sejak Fase 2, untuk impor dan ekspor Excel |
 | brick/money | 0.15.2 | MIT | Belum versi 1.0 |
 | bacon/bacon-qr-code | 3.1.1 | BSD-2-Clause | QR pada PDF |
 | dedoc/scramble | 0.13.55 | MIT | OpenAPI (Fase 8). Belum versi 1.0 |
