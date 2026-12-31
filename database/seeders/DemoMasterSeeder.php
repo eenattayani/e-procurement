@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Installation\Actions\PreviewImport;
+use App\Domain\Installation\Enums\ImportType;
 use App\Domain\Master\Actions\SaveCategory;
 use App\Domain\Master\Actions\SaveHoliday;
 use App\Domain\Master\Actions\SaveItem;
@@ -10,7 +12,9 @@ use App\Domain\Master\Actions\SavePaymentTerm;
 use App\Domain\Master\Actions\SaveTax;
 use App\Domain\Master\Actions\SaveUnit;
 use App\Domain\Vendor\Actions\SaveVendorDocumentType;
+use App\Support\Spreadsheets\XlsxFile;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 
 /** Dipanggil DemoSeeder. Tarif pajak dan harga hanya contoh. */
 class DemoMasterSeeder extends Seeder
@@ -82,6 +86,25 @@ class DemoMasterSeeder extends Seeder
 
         foreach (['SBU' => ['Sertifikat Badan Usaha', true], 'ISO9001' => ['Sertifikat ISO 9001', false]] as $code => [$name, $required]) {
             app(SaveVendorDocumentType::class)->execute($admin, ['code' => $code, 'name' => $name, 'is_required' => $required, 'has_expiry' => true, 'is_active' => true]);
+        }
+
+        $this->importPreview($admin);
+    }
+
+    /** Impor yang menunggu konfirmasi, agar pratinjau dan laporan baris gagal dapat diperagakan. */
+    private function importPreview(User $admin): void
+    {
+        $path = app(XlsxFile::class)->write(array_values(ImportType::Items->importer()->headers()), [
+            ['ATK-101', 'Stapler besar', 'ATK', '', '', 'PCS', '', 'Isi staples 24/6', '65000'],
+            ['ATK-102', 'Papan tulis kecil', 'ATK', '', '', 'PCS', '', '60 x 90 cm', '145000'],
+            ['ATK-001', 'Kertas A4 70 gsm', 'ATK', '', '', 'RIM', '', '', '49000'],
+            ['KTR-001', 'Dispenser air', 'PANTRI', '', '', 'UNIT', '', '', '1250000'],
+        ]);
+
+        try {
+            app(PreviewImport::class)->execute($admin, ImportType::Items, new UploadedFile($path, 'barang-tambahan.xlsx', test: true));
+        } finally {
+            @unlink($path);
         }
     }
 }

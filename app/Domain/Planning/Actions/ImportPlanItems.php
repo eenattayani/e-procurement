@@ -4,7 +4,6 @@ namespace App\Domain\Planning\Actions;
 
 use App\Domain\Administration\Models\User;
 use App\Domain\Master\Models\Category;
-use App\Domain\Planning\Models\ImportBatch;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Domain\Planning\PlanItemRules;
@@ -13,6 +12,7 @@ use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Files\FileType;
 use App\Support\Files\StorePrivateFile;
+use App\Support\Imports\ImportBatch;
 use App\Support\Money\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;

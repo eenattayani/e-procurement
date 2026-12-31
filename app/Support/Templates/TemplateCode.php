@@ -67,6 +67,8 @@ enum TemplateCode: string
     case OrderClosed = 'order_closed';
     case ReportExportReady = 'report_export_ready';
     case ReportExportFailed = 'report_export_failed';
+    case ImportCompleted = 'import_completed';
+    case ImportFailed = 'import_failed';
 
     public function label(): string
     {
@@ -134,6 +136,8 @@ enum TemplateCode: string
             self::OrderClosed => __('PO ditutup'),
             self::ReportExportReady => __('Ekspor laporan siap'),
             self::ReportExportFailed => __('Ekspor laporan gagal'),
+            self::ImportCompleted => __('Impor data selesai'),
+            self::ImportFailed => __('Impor data terhenti'),
         };
     }
 
@@ -207,6 +211,8 @@ enum TemplateCode: string
             self::OrderClosed => ['nomor' => __('Nomor PO'), 'vendor' => __('Nama vendor'), 'alasan' => __('Alasan penutupan')],
             self::ReportExportReady => ['laporan' => __('Nama laporan'), 'format' => __('Excel atau PDF'), 'baris' => __('Jumlah baris')],
             self::ReportExportFailed => ['laporan' => __('Nama laporan'), 'alasan' => __('Penyebab')],
+            self::ImportCompleted => ['jenis' => __('Jenis data'), 'masuk' => __('Jumlah baris masuk'), 'gagal' => __('Jumlah baris gagal')],
+            self::ImportFailed => ['jenis' => __('Jenis data'), 'masuk' => __('Jumlah baris masuk'), 'alasan' => __('Penyebab')],
         };
     }
 
@@ -276,6 +282,8 @@ enum TemplateCode: string
             self::OrderClosed => 'PO {{ nomor }} ditutup',
             self::ReportExportReady => 'Ekspor {{ laporan }} siap diunduh',
             self::ReportExportFailed => 'Ekspor {{ laporan }} gagal',
+            self::ImportCompleted => 'Impor {{ jenis }} selesai',
+            self::ImportFailed => 'Impor {{ jenis }} terhenti',
         };
     }
 
@@ -345,6 +353,8 @@ enum TemplateCode: string
             self::OrderClosed => "PO {{ nomor }} ditutup, sehingga tidak menerima pengiriman lagi. Invoice yang sudah disetujui tetap dibayar.\n\nAlasan: {{ alasan }}",
             self::ReportExportReady => "Berkas {{ format }} untuk laporan {{ laporan }} sudah selesai dengan {{ baris }} baris.\n\nBuka halaman Ekspor saya untuk mengunduhnya. Berkas dihapus otomatis setelah masa simpan habis.",
             self::ReportExportFailed => "Laporan {{ laporan }} tidak dapat diekspor.\n\nPenyebab: {{ alasan }}",
+            self::ImportCompleted => "Impor {{ jenis }} sudah selesai. {{ masuk }} baris masuk dan {{ gagal }} baris gagal.\n\nBuka halaman impor untuk melihat alasannya dan mengunduh baris yang gagal.",
+            self::ImportFailed => "Impor {{ jenis }} terhenti setelah {{ masuk }} baris masuk.\n\nPenyebab: {{ alasan }}",
         };
     }
 

@@ -3,11 +3,9 @@
 namespace App\Domain\Planning;
 
 use App\Domain\Master\Models\Category;
-use App\Domain\Planning\Models\ImportBatch;
-use App\Domain\Planning\Models\ImportFailure;
-use App\Support\Exceptions\BusinessRuleException;
+use App\Support\Imports\ImportBatch;
+use App\Support\Imports\ImportFailure;
 use App\Support\Spreadsheets\XlsxFile;
-use Illuminate\Support\Str;
 
 /** Susunan kolom Excel rencana. Dipakai template, impor, dan laporan baris gagal. */
 class PlanItemSheet
@@ -31,22 +29,7 @@ class PlanItemSheet
     /** @return array<int, array<string, string>> Berindeks nomor baris di Excel */
     public function read(string $path): array
     {
-        $rows = $this->xlsx->read($path, self::MAX_ROWS + 1);
-        $header = $rows[array_key_first($rows) ?? 0] ?? [];
-        $columns = self::columns();
-        $normalize = fn (string $text): string => Str::lower(Str::squish($text));
-
-        if (array_map($normalize, array_slice($header, 0, count($columns))) !== array_values(array_map($normalize, $columns))) {
-            throw new BusinessRuleException(__('Judul kolom tidak sesuai template. Unduh template, lalu isi tanpa mengubah baris pertama.'));
-        }
-
-        // Bukan array_shift, karena indeksnya adalah nomor baris di Excel.
-        unset($rows[array_key_first($rows)]);
-
-        return array_map(
-            fn (array $row): array => array_combine(array_keys($columns), array_slice(array_pad($row, count($columns), ''), 0, count($columns))),
-            $rows,
-        );
+        return $this->xlsx->readTable($path, self::columns(), self::MAX_ROWS);
     }
 
     public function template(): string

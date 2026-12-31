@@ -2,9 +2,10 @@
 
 namespace App\Filament\Admin\Resources\ProcurementPlans\RelationManagers;
 
-use App\Domain\Planning\Models\ImportBatch;
-use App\Domain\Planning\Models\ImportFailure;
 use App\Domain\Planning\PlanItemSheet;
+use App\Filament\Shared\ExcelDownload;
+use App\Support\Imports\ImportBatch;
+use App\Support\Imports\ImportFailure;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
@@ -68,7 +69,7 @@ class ImportsRelationManager extends RelationManager
                     ]),
                 Action::make('download')->label(__('Unduh baris gagal'))->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
                     ->visible(fn (ImportBatch $record): bool => $record->failed > 0)
-                    ->action(fn (ImportBatch $record): StreamedResponse => PlanItemsRelationManager::download(app(PlanItemSheet::class)->failures($record), "baris-gagal-{$record->id}.xlsx")),
+                    ->action(fn (ImportBatch $record): StreamedResponse => ExcelDownload::make(app(PlanItemSheet::class)->failures($record), "baris-gagal-{$record->id}.xlsx")),
             ])
             ->emptyStateHeading(__('Belum ada impor'));
     }

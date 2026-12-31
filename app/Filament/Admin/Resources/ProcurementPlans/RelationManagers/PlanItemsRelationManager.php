@@ -6,14 +6,15 @@ use App\Domain\Master\Models\Category;
 use App\Domain\Planning\Actions\DeletePlanItem;
 use App\Domain\Planning\Actions\ImportPlanItems;
 use App\Domain\Planning\Actions\SavePlanItem;
-use App\Domain\Planning\Models\ImportBatch;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Domain\Planning\PlanItemSheet;
 use App\Filament\Concerns\RunsActions;
 use App\Filament\Shared\Display;
+use App\Filament\Shared\ExcelDownload;
 use App\Filament\Shared\Fields\MoneyInput;
 use App\Support\Files\FileType;
+use App\Support\Imports\ImportBatch;
 use App\Support\Settings\Settings;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -86,7 +87,7 @@ class PlanItemsRelationManager extends RelationManager
                     ->using(fn (array $data): Model => self::runInModal(fn (): Model => app(SavePlanItem::class)->execute(auth()->user(), $this->plan(), $data))),
                 $this->importAction(),
                 Action::make('template')->label(__('Unduh template Excel'))->color('gray')->icon(Heroicon::OutlinedArrowDownTray)->visible(fn (): bool => $this->canChange())
-                    ->action(fn (): StreamedResponse => self::download(app(PlanItemSheet::class)->template(), 'template-rencana.xlsx')),
+                    ->action(fn (): StreamedResponse => ExcelDownload::make(app(PlanItemSheet::class)->template(), 'template-rencana.xlsx')),
             ])
             ->recordActions([
                 EditAction::make()->visible(fn (): bool => $this->canChange())
@@ -100,14 +101,6 @@ class PlanItemsRelationManager extends RelationManager
             ])
             ->emptyStateHeading(__('Belum ada item'))
             ->emptyStateDescription(__('Tambahkan satu per satu atau impor dari Excel.'));
-    }
-
-    public static function download(string $path, string $name): StreamedResponse
-    {
-        return response()->streamDownload(function () use ($path): void {
-            readfile($path);
-            @unlink($path);
-        }, $name, ['Content-Type' => FileType::Xlsx->mime()]);
     }
 
     private function importAction(): Action

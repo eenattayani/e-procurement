@@ -3,14 +3,13 @@
 namespace App\Domain\Planning\Policies;
 
 use App\Domain\Administration\Enums\Permission;
-use App\Domain\Planning\Models\ImportBatch;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Support\Policies\InternalPolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Gate;
 
-/** Item dan hasil impor mengikuti hak atas rencananya. */
+/** Item mengikuti hak atas rencananya. */
 class PlanChildPolicy extends InternalPolicy
 {
     protected function viewPermission(): Permission
@@ -45,11 +44,7 @@ class PlanChildPolicy extends InternalPolicy
 
     private function onPlan(Authenticatable $actor, string $ability, ?Model $record): bool
     {
-        $plan = match (true) {
-            $record instanceof ProcurementPlanItem => $record->plan,
-            $record instanceof ImportBatch => $record->target,
-            default => null,
-        };
+        $plan = $record instanceof ProcurementPlanItem ? $record->plan : null;
 
         return $plan !== null && Gate::forUser($actor)->allows($ability, $plan);
     }

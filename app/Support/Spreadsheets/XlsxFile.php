@@ -6,6 +6,7 @@ use App\Support\Exceptions\BusinessRuleException;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\FormulaCell;
@@ -40,7 +41,7 @@ class XlsxFile
             foreach ($reader->getSheetIterator() as $sheet) {
                 foreach ($sheet->getRowIterator() as $row) {
                     $number = ++$scanned;
-                    $values = array_values(array_map($this->text(...), $row->getCells()));
+                    $values = array_values(array_map($this->cellText(...), $row->getCells()));
 
                     if (implode('', $values) !== '') {
                         $rows[$number] = $values;
@@ -61,6 +62,31 @@ class XlsxFile
         }
 
         return $rows;
+    }
+
+    /**
+     * Isi lembar yang baris pertamanya adalah judul kolom template.
+     *
+     * @param  array<string, string>  $columns  Nama field dan judul kolomnya
+     * @return array<int, array<string, string>> Berindeks nomor baris di Excel
+     */
+    public function readTable(string $path, array $columns, int $maxRows): array
+    {
+        $rows = $this->read($path, $maxRows + 1);
+        $header = $rows[array_key_first($rows) ?? 0] ?? [];
+        $normalize = fn (string $text): string => Str::lower(Str::squish($text));
+
+        if (array_map($normalize, array_slice($header, 0, count($columns))) !== array_values(array_map($normalize, $columns))) {
+            throw new BusinessRuleException(__('Judul kolom tidak sesuai template. Unduh template, lalu isi tanpa mengubah baris pertama.'));
+        }
+
+        // Bukan array_shift, karena indeksnya adalah nomor baris di Excel.
+        unset($rows[array_key_first($rows)]);
+
+        return array_filter(array_map(
+            fn (array $row): array => array_combine(array_keys($columns), array_slice(array_pad($row, count($columns), ''), 0, count($columns))),
+            $rows,
+        ), fn (array $row): bool => implode('', $row) !== '');
     }
 
     /**
@@ -103,6 +129,12 @@ class XlsxFile
         return Cell::fromValue($value + 0, (new Style)->setFormat($format));
     }
 
+    /** Sel berformat teks, agar Excel tidak membuang angka nol di depan atau membulatkan nomor panjang seperti NPWP. */
+    public static function text(string $value = ''): Cell
+    {
+        return new StringCell($value, (new Style)->setFormat('@'));
+    }
+
     public static function date(string $value): Cell
     {
         return Cell::fromValue(new DateTimeImmutable($value, new DateTimeZone('UTC')), (new Style)->setFormat('dd/mm/yyyy'));
@@ -119,13 +151,15 @@ class XlsxFile
         }, $row));
     }
 
-    private function text(Cell $cell): string
+    private function cellText(Cell $cell): string
     {
         $value = $cell instanceof FormulaCell ? $cell->getComputedValue() ?? $cell->getValue() : $cell->getValue();
 
         return trim(match (true) {
             $value instanceof DateTimeInterface => $value->format('Y-m-d'),
             is_bool($value) => $value ? '1' : '0',
+            // Excel hanya menyimpan 15 angka. Digit berikutnya sudah hilang, jadi ditulis seperti yang tampil di Excel agar ditolak validasi.
+            ! is_string($value) && is_numeric($value) && abs($value) >= 1e15 => sprintf('%.14E', $value),
             is_int($value), is_string($value) => (string) $value,
             // Angka pecahan dari Excel ditulis sebagai desimal, bukan notasi ilmiah.
             is_numeric($value) => rtrim(rtrim(sprintf('%.4F', $value), '0'), '.'),

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Planning\Models;
+namespace App\Support\Imports;
 
 use App\Domain\Administration\Models\User;
 use App\Support\Files\PrivateFile;
@@ -17,14 +17,24 @@ use Illuminate\Support\Carbon;
  * @property int $total
  * @property int $success
  * @property int $failed
+ * @property ImportStatus $status
+ * @property int $processed_row Nomor baris terakhir yang sudah diproses
+ * @property string|null $error
  * @property int $created_by
+ * @property int|null $started_by
+ * @property Carbon|null $completed_at
  * @property Carbon $created_at
  */
 class ImportBatch extends Model
 {
     protected $guarded = ['*'];
 
-    protected $attributes = ['total' => 0, 'success' => 0, 'failed' => 0];
+    protected $attributes = ['status' => 'completed', 'total' => 0, 'success' => 0, 'failed' => 0, 'processed_row' => 0, 'error' => null, 'started_by' => null, 'completed_at' => null];
+
+    protected function casts(): array
+    {
+        return ['status' => ImportStatus::class, 'completed_at' => 'datetime'];
+    }
 
     /** @return MorphTo<Model, $this> */
     public function target(): MorphTo
@@ -48,5 +58,11 @@ class ImportBatch extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> Pelaku yang tercatat sebagai pembuat datanya */
+    public function starter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'started_by');
     }
 }

@@ -29,6 +29,7 @@ use App\Domain\Vendor\Models\Vendor;
 use App\Domain\Vendor\Models\VendorUser;
 use App\Domain\Vendor\VendorEligibility;
 use App\Domain\Vendor\VendorReadiness;
+use App\Support\Imports\ImportBatch;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Hash;
@@ -45,6 +46,7 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
 
     expect(Date::hasTestNow())->toBeFalse()
         ->and(Division::query()->count())->toBe(5)->and(User::query()->count())->toBe(15)
+        ->and(ImportBatch::query()->whereNull('target_type')->sole()->only(['success', 'failed']))->toBe(['success' => 2, 'failed' => 2])
         ->and(Item::query()->count())->toBe(60)->and(Vendor::query()->count())->toBe(15)
         ->and(User::query()->get()->every(fn (User $user) => $user->hasAnyRole($user->getRoleNames()->all()) && Hash::check('KataSandi12345', $user->password)))->toBeTrue()
         ->and(Vendor::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([

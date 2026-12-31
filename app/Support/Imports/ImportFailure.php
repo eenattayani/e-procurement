@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Planning\Models;
+namespace App\Support\Imports;
 
 use Illuminate\Database\Eloquent\Model;
 

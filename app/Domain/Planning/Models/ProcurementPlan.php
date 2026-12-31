@@ -13,6 +13,7 @@ use App\Domain\Planning\Actions\ActivatePlan;
 use App\Domain\Planning\Actions\ReturnPlanToDraft;
 use App\Domain\Planning\Enums\PlanStatus;
 use App\Support\Audit\Auditable;
+use App\Support\Imports\ImportBatch;
 use App\Support\Money\Money;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

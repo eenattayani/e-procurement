@@ -34,6 +34,7 @@ use App\Domain\Evaluation\Models\EvaluationCriterion;
 use App\Domain\Evaluation\Models\EvaluationResult;
 use App\Domain\Evaluation\Models\EvaluationScore;
 use App\Domain\Evaluation\Policies\EvaluationScorePolicy;
+use App\Domain\Installation\Policies\ImportBatchPolicy;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Invoicing\Models\InvoiceItem;
 use App\Domain\Invoicing\Models\InvoiceMatchResult;
@@ -59,7 +60,6 @@ use App\Domain\Performance\Models\PerformanceCriterion;
 use App\Domain\Performance\Models\VendorEvaluation;
 use App\Domain\Performance\Policies\PerformanceCriterionPolicy;
 use App\Domain\Performance\Policies\VendorEvaluationPolicy;
-use App\Domain\Planning\Models\ImportBatch;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Domain\Planning\Policies\PlanChildPolicy;
@@ -118,6 +118,7 @@ use App\Support\CustomFields\CustomFieldDefinition;
 use App\Support\Demo\DemoMode;
 use App\Support\Files\PrivateFile;
 use App\Support\Files\PrivateFilePolicy;
+use App\Support\Imports\ImportBatch;
 use App\Support\Modules\Module;
 use App\Support\Modules\Modules;
 use App\Support\Modules\ModuleState;
@@ -293,7 +294,7 @@ class AppServiceProvider extends ServiceProvider
             BudgetEntry::class => BudgetEntryPolicy::class,
             ProcurementPlan::class => ProcurementPlanPolicy::class,
             ProcurementPlanItem::class => PlanChildPolicy::class,
-            ImportBatch::class => PlanChildPolicy::class,
+            ImportBatch::class => ImportBatchPolicy::class,
             PurchaseRequisition::class => PurchaseRequisitionPolicy::class,
             PurchaseRequisitionItem::class => RequisitionChildPolicy::class,
             ProcurementMethodChange::class => RequisitionChildPolicy::class,
