@@ -5,6 +5,7 @@ namespace App\Domain\Approval\Actions;
 use App\Domain\Administration\Models\User;
 use App\Domain\Approval\ApprovalNotifier;
 use App\Domain\Approval\ApproverDirectory;
+use App\Domain\Approval\DocumentContributors;
 use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Enums\ApprovalStepStatus;
 use App\Domain\Approval\Models\Approvable;
@@ -29,11 +30,12 @@ class SubmitForApproval extends Action
         private readonly ApproverDirectory $directory,
         private readonly ApprovalNotifier $notifier,
         private readonly Settings $settings,
+        private readonly DocumentContributors $contributors,
     ) {}
 
     /**
      * @param  list<ApprovalRuleStep>  $extraSteps  Tingkat tambahan setelah matriks, misalnya Finance saat anggaran terlampaui
-     * @param  list<int>|null  $excluded  Yang tidak boleh memutuskan. Null berarti pembuat dan pengajunya. Invoice dibuat vendor, sehingga daftarnya ditentukan modulnya
+     * @param  list<int>|null  $excluded  Yang tidak boleh memutuskan. Null berarti pembuat, penyunting, dan pengajunya. Invoice dibuat vendor, sehingga daftarnya ditentukan modulnya
      */
     public function execute(User $actor, Model&Approvable $document, array $extraSteps = [], ?array $excluded = null): ApprovalRequest
     {
@@ -44,7 +46,7 @@ class SubmitForApproval extends Action
         return $this->transact($actor, function () use ($actor, $document, $extraSteps, $excluded): ApprovalRequest {
             $rule = $this->rule($document);
             $steps = $this->steps($rule, $extraSteps);
-            $excluded ??= array_values(array_unique([...$document->approvalCreatorIds(), $actor->id]));
+            $excluded ??= array_values(array_unique([...$document->approvalCreatorIds(), ...$this->contributors->pending($document), $actor->id]));
 
             $this->directory->ensureAssignable($steps, $document->approvalDivisionId(), $excluded);
 

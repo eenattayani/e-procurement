@@ -3,6 +3,7 @@
 namespace App\Domain\Contract\Actions;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\DocumentContributors;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Models\Contract;
 use App\Support\Exceptions\BusinessRuleException;
@@ -16,7 +17,7 @@ class AttachContractFile extends ContractAction
 {
     private const int MAX_FILES = 30;
 
-    public function __construct(private readonly StorePrivateFile $files) {}
+    public function __construct(private readonly StorePrivateFile $files, private readonly DocumentContributors $contributors) {}
 
     public function execute(User $actor, Contract $contract, mixed $file): PrivateFile
     {
@@ -31,6 +32,11 @@ class AttachContractFile extends ContractAction
 
             if ($contract->attachments()->count() >= self::MAX_FILES) {
                 throw new BusinessRuleException(__('Paling banyak :max dokumen per kontrak.', ['max' => self::MAX_FILES]));
+            }
+
+            // Salinan bertanda tangan setelah kontrak berlaku bukan isi yang disetujui.
+            if ($contract->status === ContractStatus::Draft) {
+                $this->contributors->record($actor, $contract);
             }
 
             return $this->files->execute($actor, $file, 'contract', $contract);

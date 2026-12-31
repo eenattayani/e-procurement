@@ -3,6 +3,7 @@
 namespace App\Domain\Performance\Actions;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\DocumentContributors;
 use App\Domain\Performance\Enums\Grade;
 use App\Domain\Performance\Models\VendorEvaluation;
 use App\Support\Audit\Audit;
@@ -13,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 /** Nilai yang berbeda dari usulan sistem wajib beralasan. Kriteria yang belum dinilai boleh kosong selama draft. */
 class SaveVendorEvaluation extends PerformanceAction
 {
+    public function __construct(private readonly DocumentContributors $contributors) {}
+
     /** @param array<string, mixed> $data scores berindeks ID baris nilai */
     public function execute(User $actor, VendorEvaluation $evaluation, array $data): VendorEvaluation
     {
@@ -53,6 +56,8 @@ class SaveVendorEvaluation extends PerformanceAction
                 'recommendation' => $validated['recommendation'] ?? null, 'assessed_by' => $actor->id,
                 'total_score' => $total, 'grade' => $total === null ? null : Grade::fromScore($total),
             ])->save();
+
+            $this->contributors->record($actor, $evaluation);
 
             if ($old !== $new) {
                 Audit::record('evaluation.scored', $evaluation, ['scores' => $old], ['scores' => $new]);

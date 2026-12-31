@@ -3,6 +3,7 @@
 namespace App\Domain\Receiving\Actions;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\DocumentContributors;
 use App\Domain\Approval\SegregationOfDuties;
 use App\Domain\Contract\Models\Contract;
 use App\Domain\Ordering\Models\PurchaseOrder;
@@ -40,6 +41,9 @@ abstract class ReceiptAction extends Action
         if ($allowed !== [] && ! in_array($receipt->status, $allowed, true)) {
             throw new BusinessRuleException(__('Aksi ini tidak tersedia untuk penerimaan berstatus :status.', ['status' => $receipt->status->label()]));
         }
+
+        // Penerimaan yang sudah ada selalu melewati kunci ini, termasuk pemeriksaan yang kemudian diulang dan pembatalan.
+        app(DocumentContributors::class)->record($actor, $receipt);
 
         return [$order, $receipt];
     }

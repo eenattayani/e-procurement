@@ -3,6 +3,7 @@
 namespace App\Domain\Ordering\Actions;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\DocumentContributors;
 use App\Domain\Contract\ContractCeiling;
 use App\Domain\Evaluation\Enums\AwardStatus;
 use App\Domain\Evaluation\Models\Award;
@@ -60,6 +61,7 @@ class SavePurchaseOrder extends OrderAction
         private readonly SaveCustomFieldValues $saveCustomFields,
         private readonly DocumentNumberGenerator $numbers,
         private readonly Settings $settings,
+        private readonly DocumentContributors $contributors,
     ) {}
 
     /** @param array<string, mixed> $data `lines` merujuk ID item pemenang atau ID item PR sesuai sumbernya */
@@ -115,6 +117,7 @@ class SavePurchaseOrder extends OrderAction
                 Audit::record('order.created', $order);
             }
 
+            $this->contributors->record($actor, $order);
             $existing->whereNotIn('id', $items->pluck('id')->filter()->all())->each(fn (PurchaseOrderItem $removed) => $removed->delete());
             $lines->each(fn (array $line) => $this->storeLine($order, $line));
             $this->storeTaxes($order, array_values(array_filter([$tax, $withholding])));

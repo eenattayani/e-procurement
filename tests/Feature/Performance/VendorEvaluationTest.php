@@ -134,7 +134,9 @@ it('melewati persetujuan, dan penilai tidak dapat menyetujui sendiri', function 
     decide($other, $evaluation, ApprovalDecision::Revise, 'Tinjau pelayanan');
     expect($evaluation->refresh()->status)->toBe(EvaluationStatus::Draft);
     app(SubmitVendorEvaluation::class)->execute($this->officer, assess($evaluation, ['Pelayanan' => '60']));
-    decide($manager, $evaluation);
+    // Nilainya masih terpakai walau petugas yang terakhir menyimpan (AUDIT A-02).
+    expect(fn () => decide($manager, $evaluation))->toThrow(AuthorizationException::class);
+    decide($other, $evaluation);
     expect($evaluation->refresh()->status)->toBe(EvaluationStatus::Final)->and($evaluation->finalized_at)->not->toBeNull()
         ->and(fn () => app(SubmitVendorEvaluation::class)->execute($this->officer, $evaluation))->toThrow(AuthorizationException::class);
 });

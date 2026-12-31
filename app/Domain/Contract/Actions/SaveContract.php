@@ -3,6 +3,7 @@
 namespace App\Domain\Contract\Actions;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\DocumentContributors;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Enums\TermStatus;
 use App\Domain\Contract\Models\Contract;
@@ -30,6 +31,7 @@ class SaveContract extends ContractAction
         private readonly TermAmounts $amounts,
         private readonly SaveCustomFieldValues $saveCustomFields,
         private readonly DocumentNumberGenerator $numbers,
+        private readonly DocumentContributors $contributors,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -59,6 +61,8 @@ class SaveContract extends ContractAction
                 $contract->forceFill(['number' => $this->numbers->next(DocumentType::Contract)])->save();
                 Audit::record('contract.created', $contract);
             }
+
+            $this->contributors->record($actor, $contract);
 
             return $contract->unsetRelations();
         });

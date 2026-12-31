@@ -3,6 +3,7 @@
 namespace App\Domain\Sourcing\Actions;
 
 use App\Domain\Administration\Models\User;
+use App\Domain\Approval\DocumentContributors;
 use App\Domain\Evaluation\Actions\AssignEvaluators;
 use App\Domain\Evaluation\Enums\AwardMode;
 use App\Domain\Evaluation\Enums\CriterionStage;
@@ -30,6 +31,7 @@ class SavePackage extends SourcingAction
         private readonly VendorInvitation $invitation,
         private readonly AssignEvaluators $assignEvaluators,
         private readonly DocumentNumberGenerator $numbers,
+        private readonly DocumentContributors $contributors,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -73,6 +75,8 @@ class SavePackage extends SourcingAction
             $this->syncParticipants($package, array_values(array_map(intval(...), $validated['vendor_ids'] ?? [])));
             $this->assignEvaluators->execute($actor, $package, array_values(array_map(intval(...), $validated['evaluator_ids'] ?? [])), isset($validated['chair_id']) ? (int) $validated['chair_id'] : null);
             $this->saveDetails($package, $validated);
+
+            $this->contributors->record($actor, $package);
 
             return $package->unsetRelations();
         });

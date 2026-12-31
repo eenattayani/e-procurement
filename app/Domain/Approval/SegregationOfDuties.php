@@ -18,11 +18,14 @@ use Illuminate\Database\Eloquent\Builder;
 /** Pemisahan wewenang antar dokumen (PRD 2 butir 2 dan 3). Butir 1 dijaga mesin approval lewat `excluded_user_ids`. */
 class SegregationOfDuties
 {
+    public function __construct(private readonly DocumentContributors $contributors) {}
+
     /** @return string|null Alasan pengguna ini tidak boleh mencatat penerimaan PO tersebut */
     public function receivingProblem(User $user, PurchaseOrder $order): ?string
     {
-        if ($order->created_by === $user->id || $order->approvalRequests()->where('submitted_by', $user->id)->exists()) {
-            return __('Pembuat PO tidak boleh mencatat penerimaan PO tersebut.');
+        if ($order->created_by === $user->id || in_array($user->id, $this->contributors->ever($order->getMorphClass(), [$order->id]), true)
+            || $order->approvalRequests()->where('submitted_by', $user->id)->exists()) {
+            return __('Pembuat PO dan penyuntingnya tidak boleh mencatat penerimaan PO tersebut.');
         }
 
         $hasApproved = ApprovalStep::query()->where('status', ApprovalStepStatus::Approved)->where(fn (Builder $query) => $query->where('acted_by', $user->id)->orWhere('on_behalf_of_id', $user->id))
@@ -31,13 +34,14 @@ class SegregationOfDuties
         return $hasApproved ? __('Penyetuju invoice atas PO ini tidak boleh mencatat penerimaannya.') : null;
     }
 
-    /** @return list<int> Semua yang pernah mencatat, memeriksa, mengesahkan, atau meretur penerimaan PO ini */
+    /** @return list<int> Semua yang pernah mencatat, mengubah, memeriksa, mengesahkan, meretur, atau membatalkan penerimaan PO ini */
     public function receiverIds(PurchaseOrder $order): array
     {
         $receipts = Receipt::query()->where('purchase_order_id', $order->id)->get();
         $returners = ReceiptReturn::query()->whereHas('item.receipt', fn (Builder $receipt) => $receipt->where('purchase_order_id', $order->id))->pluck('recorded_by');
 
-        return $receipts->flatMap(fn (Receipt $receipt): array => [$receipt->created_by, $receipt->inspected_by, $receipt->posted_by])->concat($returners)->filter()->unique()->map(intval(...))->values()->all();
+        return $receipts->flatMap(fn (Receipt $receipt): array => [$receipt->created_by, $receipt->inspected_by, $receipt->posted_by])->concat($returners)
+            ->concat($this->contributors->ever((new Receipt)->getMorphClass(), array_values($receipts->modelKeys())))->filter()->unique()->map(intval(...))->values()->all();
     }
 
     /** Pencatat baru juga dikecualikan dari persetujuan invoice PO ini yang sedang berjalan. */
