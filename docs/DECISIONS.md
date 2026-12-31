@@ -177,6 +177,17 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-131 | Penetapan PPh | Oleh Finance saat mengajukan persetujuan. PPh yang sama dengan PO memakai tarif PO | DEFAULT |
 | K-132 | Koreksi pembayaran | Belum ada pembatalan pembayaran. Pembayaran hanya ke rekening vendor yang terverifikasi, dan bukti bayarnya hanya terlihat di panel internal | DEFAULT |
 | K-133 | Kapan PO ditutup | Otomatis saat diterima penuh dan lunas, atau oleh petugas dengan alasan. Jumlah yang tidak dikirim tidak kembali ke PR. Barang pengganti sesudahnya memerlukan PO baru | DEFAULT |
+| K-134 | Periode dan grade kinerja | Penilaian per triwulan, dapat diganti semester atau tahun. Grade A mulai 85, B 70, C 55, di bawahnya D. Semuanya diatur dari pengaturan. Hanya periode yang sudah berakhir yang dapat dinilai | DEFAULT |
+| K-135 | Usulan nilai otomatis | Kualitas = rata-rata bagian yang diterima baik per baris penerimaan, dan retur dihitung tidak sesuai. Ketepatan waktu = penerimaan sampai jadwal kirim dibagi semua penerimaan. PO yang lewat jadwal tanpa pengiriman dihitung satu kali terlambat. Nilai yang berbeda dari usulan wajib beralasan | DEFAULT |
+| K-136 | Persetujuan penilaian | Penilaian final setelah disetujui Procurement Manager. Penilai tidak dapat menyetujui penilaiannya sendiri. Hasilnya tidak tampil di portal vendor. Kriteria dan bobot diatur Super Administrator | DEFAULT |
+| K-137 | Tanggal acuan laporan | PR, paket, dan PO memakai tanggal dibuat. Umur proses memakai tanggal pertama diajukan. Invoice memakai tanggal invoice, pembayaran memakai tanggal bayar, anggaran memakai tahun, dan kontrak dihitung bila masa berlakunya mengenai periode. Batas hari mengikuti zona waktu perusahaan | DEFAULT |
+| K-138 | Nominal saat disaring | Bila laporan disaring per divisi atau kategori, hanya bagian yang cocok yang dijumlah. Kategori induk mencakup turunannya. Nilai kontrak tidak dibagi | DEFAULT |
+| K-139 | Penghematan dan umur proses | Penghematan membandingkan estimasi PR dan nilai PO, keduanya sebelum pajak, dan hanya untuk PO yang sudah disetujui. Umur proses dihitung dalam hari kalender dari pengajuan pertama sampai PO pertama disetujui. Revisi PR tidak mengulang hitungan | DEFAULT |
+| K-140 | Angka saat ini di dashboard | Tender aktif, kontrak akan berakhir, vendor aktif, dan daftar "Perlu ditindak" mengabaikan saringan tahun. "Akan berakhir" memakai pengingat kontrak terjauh | DEFAULT |
+| K-141 | Ekspor lewat antrean | Excel di atas 1.000 baris (dapat diatur) dan PDF di atas 100 baris dibuat di latar belakang. PDF dibatasi 1.000 baris karena memori, sedangkan Excel tidak. Maksimal tiga ekspor antrean per pengguna | DEFAULT |
+| K-142 | Akses hasil ekspor | Hanya pemohon yang dapat mengunduh, dan hanya selama masih berhak atas laporannya. Berkas dihapus setelah 7 hari (dapat diatur). Jejak ekspor tetap ada di audit | DEFAULT |
+| K-143 | Kredensial akun demo | Selama DEMO_MODE menyala, kata sandi dan 2FA akun `@demo.test` terkunci karena dipakai bersama. Akun yang dibuat pengunjung tidak dibatasi | DEFAULT |
+| K-144 | Reset demo | Setiap hari pukul 02.00 WIB, menghapus semua data dan berkas lalu menjalankan seeder. Ditolak bila DEMO_MODE mati di lingkungan mana pun, atau bila database berisi akun yang tidak dibuat DemoSeeder | DEFAULT |
 
 ## C. Risiko
 

@@ -54,7 +54,7 @@
                     <tr>@foreach ($row as $index => $cell)<td @class(['number' => $columns[$index]->type->isNumeric()])>{{ $cell }}</td>@endforeach</tr>
                 @endforeach
                 @if (array_filter($totals, fn ($total) => $total !== null) !== [])
-                    <tr class="total">@foreach ($totals as $index => $total)<td class="number">{{ $index === 0 ? __('Total') : $total }}</td>@endforeach</tr>
+                    <tr class="total">@foreach ($totals as $index => $total)<td @class(['number' => $index > 0])>{{ $index === 0 ? __('Total') : $total }}</td>@endforeach</tr>
                 @endif
             </tbody>
         </table>

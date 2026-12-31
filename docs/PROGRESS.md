@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0 sampai 5 selesai. Berikutnya Fase 6.
+**Status terakhir (31-12-2026):** Fase 0 sampai 6 selesai. Berikutnya Fase 7.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -133,8 +133,15 @@ Bagian yang mengikuti fase lain:
 - [x] 6.3 Dashboard per peran dengan filter dan tautan sumber (M01)
 - [x] 6.4 Laporan, umur proses, penghematan (M15)
 - [x] 6.5 Ekspor Excel dan PDF, ekspor besar lewat antrean (M15)
-- [ ] 6.6 Data demo 12 bulan lewat Action (PRD 7)
-- [ ] 6.7 Mode demo dan reset terjadwal (PRD 7)
+- [x] 6.6 Data demo 12 bulan lewat Action (PRD 7)
+- [x] 6.7 Mode demo dan reset terjadwal (PRD 7)
+
+Catatan fase:
+
+- Segel penawaran lewat ekspor sudah diuji. Uji lewat API dibuat bersama API (8.1).
+- Kurung placeholder pada template penerimaan dan invoice dari Fase 5 salah, sehingga email dan notifikasinya menampilkan `{nomor}`. Sudah diperbaiki, dan semua template bawaan kini diuji.
+- Avatar inisial masih memakai bawaan Filament, yang meminta gambar ke ui-avatars.com dengan nama pengguna. Perlu diganti gambar lokal sebelum pemasangan di klien.
+- Worker antrean memerlukan `memory_limit` minimal 512 MB untuk ekspor PDF terbesar. Diatur saat menyusun Docker di Fase 8.
 
 ## Fase 7 - Instalasi klien
 

@@ -30,4 +30,14 @@ Mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - Penerimaan barang dan jasa: parsial, pemeriksaan mutu, retur, progres per termin, dan BAST PDF
 - Invoice dari portal vendor dengan pencocokan terhadap PO dan penerimaan, toleransi, persetujuan khusus, PPh, pembayaran sebagian atau penuh, dan laporan umur utang
 - Penutupan PO, otomatis saat lunas atau oleh petugas
-- Data demo lewat seeder terpisah
+- Riwayat transaksi di halaman vendor
+- Penilaian kinerja vendor per periode dengan usulan nilai dari penerimaan, persetujuan, grade, dan tren
+- Dashboard per peran dengan saringan tahun dan divisi. Setiap angka membuka laporan sumbernya
+- Laporan PR, RFQ/tender, PO, kontrak, anggaran, vendor, invoice, umur proses, dan penghematan
+- Ekspor laporan ke Excel dan PDF. Ekspor besar dibuat di latar belakang
+- Data demo lewat seeder terpisah, termasuk riwayat 12 bulan
+- Mode demo dengan banner, email mati, kredensial akun demo terkunci, dan reset harian
+
+### Diperbaiki
+
+- Email dan notifikasi penerimaan serta invoice menampilkan nama placeholder, bukan isinya

@@ -298,8 +298,10 @@ Konvensi:
 | `invoice_items` | invoice_id, po_item_id, quantity, unit_price, discount, line_total, tax_amount | UQ (invoice_id, po_item_id) |
 | `invoice_match_results` | invoice_item_id, quantity_billable, quantity_variance, price_variance, is_matched, checked_at | UQ invoice_item_id. Hanya hasil terakhir, riwayatnya di audit |
 | `invoice_payments` | invoice_id, amount, paid_at, reference, bank_account_id, recorded_by. Bukti disimpan sebagai berkas privat | UQ (invoice_id, reference); CK amount > 0 |
-| `performance_criteria` | code, name, weight, is_active | UQ code |
-| `vendor_evaluations`, `vendor_evaluation_scores` | vendor_id, period, total, grade; criterion_id, weight, suggested_score, score | UQ (vendor_id, period); UQ (evaluation_id, criterion_id) |
+| `performance_criteria` | name, weight, source (quality/timeliness/manual), sequence, is_active | UQ name; total bobot 100 diperiksa Action |
+| `vendor_evaluations`, `vendor_evaluation_scores` | vendor_id, period, period_start, period_end, status, total_score, grade, recommendation; criterion_id, salinan nama dan bobot, suggested_score, suggestion_basis, score, note | UQ (vendor_id, period); UQ (evaluation_id, criterion_id) |
+| `report_exports` | user_id, report, format, filters, status (queued/completed/failed), row_count, error, completed_at. Hasilnya berkas privat | IX (user_id, status), IX created_at |
+| `demo_markers` | created_at. Hanya terisi di instalasi peragaan | - |
 
 ## 5. Diagram status
 
@@ -497,6 +499,17 @@ stateDiagram-v2
   blacklisted --> inactive : masa habis atau dicabut
 ```
 
+### 5.9 Penilaian vendor
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft : dibuat dengan usulan sistem
+  draft --> submitted : semua kriteria dinilai
+  submitted --> draft : ditolak atau diminta revisi
+  submitted --> final : disetujui
+  final --> [*]
+```
+
 ## 6. Mesin approval
 
 Satu mesin untuk semua dokumen, lewat kontrak berikut:
@@ -640,6 +653,13 @@ sequenceDiagram
 | Audit | Hanya tambah, dijaga di aplikasi dan trigger database |
 | Modul mati | Middleware route, pemeriksaan di Action, API, dan jadwal |
 
+### 9.1 Laporan, dashboard, dan ekspor
+
+- **Satu sumber angka:** setiap laporan adalah turunan `App\Domain\Reporting\Report`. Layar, ekspor, dan dashboard memakai query-nya, sehingga angkanya selalu sama. Dashboard hanya menyimpan nama laporan dan saringannya, dan tautan membawa saringan yang sama.
+- **Hak:** `Report::query()` memeriksa status modul, izin, dan batas divisi. Kelompok yang tidak dikenal menghasilkan laporan kosong.
+- **Ekspor:** `RequestReportExport` membuat berkas langsung atau lewat `GenerateReportExport`. Hak diperiksa lagi saat berkas dibuat dan saat diunduh. `retry_after` antrean (660 detik) harus lebih lama daripada batas waktu job (600 detik).
+- **Laporan klien:** Extensions menambah laporan lewat `ReportRegistry::register()`.
+
 ## 10. Produk untuk banyak klien
 
 - **Pengaturan bertipe:** definisi (kunci, tipe, default, validasi, grup) ada di kode, dan hanya nilai yang berbeda disimpan di `settings`. Kunci tak dikenal ditolak. Nilai rahasia seperti kata sandi SMTP dienkripsi dan tidak ikut ekspor profil.
@@ -647,4 +667,5 @@ sequenceDiagram
 - **Field tambahan:** nilai disimpan bertipe agar dapat diurutkan dan diekspor.
 - **Template:** hanya mengganti placeholder dari daftar yang diizinkan, dengan escape HTML. Blade tidak pernah dijalankan dari isi database.
 - **Extensions:** penyedia layanan klien didaftarkan lewat konfigurasi `.env`. Kode inti hanya menyediakan event dan interface.
+- **Mode demo:** `DemoMode` mengunci kredensial akun demo, menampilkan banner, dan mematikan email. `demo:reset` hanya berjalan bila `demo_markers` terisi atau database belum berisi akun.
 - **Akun pertama:** sampai wizard selesai di Fase 7, admin dibuat lewat perintah artisan interaktif. Seeder referensi tidak pernah membuat akun, dan seeder demo terpisah.

@@ -26,7 +26,7 @@ php artisan migrate --seed  # hanya data referensi, tanpa akun
 php artisan app:create-admin
 npm run build
 php artisan serve
-php artisan queue:work      # terminal terpisah, untuk email dan notifikasi
+php artisan queue:work --timeout=600   # terminal terpisah, untuk email, notifikasi, dan ekspor besar
 ```
 
 Panel internal ada di `/admin` dan portal vendor di `/vendor`. Super Administrator wajib mengaktifkan 2FA saat pertama masuk.
@@ -46,7 +46,18 @@ Akun internal: `admin`, `requester`, `head`, `requester2`, `head2`, `officer`, `
 
 `requester` dan `head` berada di divisi Teknologi Informasi, sedangkan `requester2` dan `head2` di divisi Operasional.
 
-Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, PO, kontrak, penerimaan, dan invoice di setiap tahap yang tersedia. Tender aktif, kontrak yang hampir berakhir, penerimaan yang menunggu pengesahan, dan invoice yang tidak cocok dapat langsung dicoba.
+Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, PO, kontrak, penerimaan, dan invoice di setiap tahap yang tersedia. Tender aktif, kontrak yang hampir berakhir, penerimaan yang menunggu pengesahan, dan invoice yang tidak cocok dapat langsung dicoba. Riwayat 12 bulan mengisi dashboard, laporan, dan penilaian vendor. Seeder berjalan sekitar 2 sampai 3 menit.
+
+### Instalasi peragaan
+
+Dengan `DEMO_MODE=true`:
+
+- Banner "Data Demo" tampil di semua halaman.
+- Email tidak pernah dikirim, apa pun pengaturan SMTP-nya.
+- Kata sandi dan 2FA akun `@demo.test` tidak dapat diubah.
+- `php artisan demo:reset` berjalan setiap hari pukul 02.00 WIB. Perintah ini **menghapus semua data dan berkas**, lalu mengisinya lagi. Aplikasi dalam mode pemeliharaan selama proses itu.
+
+Reset ditolak bila mode demo mati atau database berisi akun yang tidak dibuat DemoSeeder. Jangan menyalakan `DEMO_MODE` di instalasi klien.
 
 ## Jadwal
 
@@ -62,6 +73,8 @@ Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender,
 | `contracts:remind` | Mengingatkan kontrak yang akan berakhir, default 90, 30, dan 7 hari sebelumnya |
 | `approvals:remind` | Mengingatkan persetujuan yang lewat batas waktu |
 | `budget:reconcile` | Membandingkan saldo anggaran dengan mutasinya. Selisih dilaporkan, tidak diperbaiki otomatis |
+| `reports:prune-exports` | Menghapus hasil ekspor yang melewati masa simpan, default 7 hari |
+| `demo:reset` | Mengembalikan data demo. Hanya berjalan bila `DEMO_MODE=true` |
 
 ## Test
 
