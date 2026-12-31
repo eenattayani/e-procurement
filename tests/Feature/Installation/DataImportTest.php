@@ -277,3 +277,16 @@ it('berjalan dari layar', function () {
     livewire(ViewDataImport::class, ['record' => $batch->id])->assertActionHidden('start')->assertActionHidden('cancel')->assertActionHidden('resume');
     livewire(ListDataImports::class)->assertCanSeeTableRecords([$batch]);
 });
+
+it('menyegarkan daftar baris gagal selama impor berjalan', function () {
+    $admin = actingInAdmin(superAdmin());
+    $batch = app(PreviewImport::class)->execute($admin, ImportType::Divisions, importSheet(ImportType::Divisions, [['OPS', 'Operasional'], ['', 'Tanpa kode']]));
+    Queue::fake();
+    app(StartImport::class)->execute($admin, $batch);
+
+    $table = livewire(FailuresRelationManager::class, ['ownerRecord' => $batch->refresh(), 'pageClass' => ViewDataImport::class])
+        ->assertSee('Impor masih berjalan')->assertDontSee('Tidak ada baris yang salah')->assertSeeHtml('wire:poll.5s');
+
+    app(ProcessImport::class)->execute($batch);
+    $table->call('$refresh')->assertSee('Tanpa kode')->assertDontSeeHtml('wire:poll.5s');
+});

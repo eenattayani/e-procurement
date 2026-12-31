@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\DataImports\RelationManagers;
 use App\Domain\Installation\Enums\ImportType;
 use App\Support\Imports\ImportBatch;
 use App\Support\Imports\ImportFailure;
+use App\Support\Imports\ImportStatus;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -47,6 +48,16 @@ class FailuresRelationManager extends RelationManager
                         array_keys($columns), $columns,
                     )))->limit(200)->extraCellAttributes(['style' => 'min-width: 22rem']),
             ])
-            ->emptyStateHeading(__('Tidak ada baris yang salah'));
+            // Tabel ini komponen terpisah, jadi pemantauan di halaman induk tidak ikut menyegarkannya.
+            ->poll(fn (): ?string => $this->isRunning() ? '5s' : null)
+            ->emptyStateHeading(fn (): string => $this->isRunning() ? __('Impor masih berjalan') : __('Tidak ada baris yang salah'));
+    }
+
+    private function isRunning(): bool
+    {
+        /** @var ImportBatch $batch */
+        $batch = $this->getOwnerRecord();
+
+        return ImportBatch::query()->whereKey($batch->getKey())->where('status', ImportStatus::Queued)->exists();
     }
 }
