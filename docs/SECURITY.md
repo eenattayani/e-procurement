@@ -30,7 +30,7 @@ Harga dan dokumen penawaran dienkripsi sampai waktu pembukaan. Tidak ada orang y
 | Akses tidak sah | Setiap data diperiksa haknya di server. Panel internal dan vendor memakai akun terpisah. Data vendor lain menjawab 404 |
 | Kegagalan kriptografi | HTTPS, sesi terenkripsi, kata sandi di-hash, nomor rekening dan 2FA terenkripsi |
 | Injeksi | Isian selalu diperlakukan sebagai teks. Template tidak dapat menjalankan kode |
-| Rancangan tidak aman | Pembuat tidak dapat menyetujui dokumennya sendiri. Penerima barang tidak dapat menyetujui invoicenya. Tender dibuka dua orang |
+| Rancangan tidak aman | Pembuat dan penyunting tidak dapat menyetujui dokumennya sendiri, termasuk lewat delegasi. Penerima barang tidak dapat menyetujui invoicenya. Tender dibuka dua orang |
 | Salah konfigurasi | Rincian galat disembunyikan, header keamanan dan Content-Security-Policy aktif, host lain ditolak |
 | Komponen usang | `composer audit` dan `npm audit` dijalankan di setiap perubahan kode |
 | Kegagalan autentikasi | 2FA wajib per peran, penguncian setelah percobaan gagal, sesi vendor dan internal terpisah |
@@ -41,6 +41,18 @@ Harga dan dokumen penawaran dienkripsi sampai waktu pembukaan. Tidak ada orang y
 Content-Security-Policy masih mengizinkan skrip sebaris karena dibutuhkan Livewire dan Filament. Kebijakan ini mencegah kode dan data dikirim ke server lain, tetapi bukan satu-satunya pelindung terhadap skrip berbahaya.
 
 Pengujian dilakukan tim pengembang lewat test otomatis. Uji penetrasi oleh pihak ketiga belum pernah dilakukan dan disarankan sebelum aplikasi dibuka ke internet.
+
+## Pemeriksaan kredensial
+
+Pada 01-01-2027 seluruh riwayat Git dipindai dengan gitleaks 8.28.0. Tidak ada kredensial sebenarnya yang tersimpan. Delapan temuan gitleaks adalah kata sandi dan kode contoh di berkas test. Nilai rahasia dari `.env` pengembangan juga dicari langsung dan tidak ditemukan.
+
+Hanya `.env.example` yang boleh ada di repositori. `.env`, sertifikat, dan `rclone.conf` tidak boleh di-commit. Ulangi pemindaian sebelum kode diserahkan:
+
+```bash
+gitleaks git --redact --log-opts=--all .
+```
+
+Riwayat commit memuat nama dan email pengembang. Bila hal itu tidak diinginkan, serahkan arsip kode (`git archive`) tanpa riwayat.
 
 ## Yang dilakukan administrator
 

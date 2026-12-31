@@ -215,6 +215,7 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-169 | Migrasi di Docker | Dijalankan pengelola lewat `app:update`, tidak otomatis saat container menyala, agar cadangan dapat dibuat lebih dulu | DEFAULT |
 | K-170 | Arti "pembuat dokumen" (PRD 2) | Semua yang mengubah isinya, bukan hanya yang pertama membuka. Mereka tidak dapat menyetujui versi yang disuntingnya. Penyunting PO tidak dapat mencatat penerimaannya, dan siapa pun yang menyentuh penerimaan tidak dapat menyetujui invoicenya, selama umur PO. Dokumen sebelum pembaruan tidak diisi mundur | DEFAULT |
 | K-171 | PO yang semua barangnya ditolak atau diretur | Statusnya kembali dikonfirmasi vendor, sehingga penggantinya dapat dikirim. Bila tidak dilanjutkan, PO ditutup dan komitmennya dilepas. Pembatalan tetap dilarang karena sudah ada penerimaan (M10) | DEFAULT |
+| K-172 | Font Inter bawaan Filament berlisensi OFL-1.1, di luar daftar lisensi CLAUDE.md | Diterima. Lisensinya mengizinkan pemakaian komersial dan penyertaan, dan font tidak diubah. Dicatat di LICENSES.md | DEFAULT |
 
 ## C. Risiko
 

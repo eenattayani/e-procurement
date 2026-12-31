@@ -68,7 +68,7 @@ class BackupStatus extends Page
                     : View::make('filament.backup-history')->viewData(['rows' => $rows]),
             ]),
             Section::make(__('Memulihkan data'))->schema([
-                Text::make(__('Pemulihan hanya dapat dilakukan di server oleh pengelolanya, mengikuti bagian Restore di panduan instalasi. Kunci APP_KEY dan kata sandi backup harus disimpan terpisah dari cadangannya.')),
+                Text::make(__('Pemulihan hanya dapat dilakukan di server oleh pengelolanya, mengikuti docs/BACKUP-RESTORE.md. Kunci APP_KEY dan kata sandi backup harus disimpan terpisah dari cadangannya.')),
             ]),
         ]);
     }

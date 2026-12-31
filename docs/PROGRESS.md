@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0 sampai 7 selesai. Fase 8 selesai kecuali 8.5, karena image Docker belum pernah dijalankan.
+**Status terakhir (01-01-2027):** Fase 0 sampai 8 selesai. Rilis 1.0.0 belum di-push, belum diberi tag, dan belum dipasang di server mana pun.
 
 **Audit (01-01-2027):** tiga masalah tingkat tinggi ditemukan dan diperbaiki. Satu masalah sedang (A-04) dan dua rendah (A-05, A-06) masih terbuka. Rinciannya di [AUDIT.md](AUDIT.md).
 
@@ -167,14 +167,15 @@ Catatan fase:
 - [x] 8.2 Dokumentasi OpenAPI (M16)
 - [x] 8.3 Uji keamanan OWASP dan uji akses API (PRD 6)
 - [x] 8.4 Uji kinerja 10.000 PO dan pemeriksaan N+1 (PRD 6)
-- [ ] 8.5 Docker Compose (CLAUDE.md). Berkasnya selesai, tetapi image belum pernah dibangun atau dijalankan
+- [x] 8.5 Docker Compose (CLAUDE.md). Dibangun dan dijalankan dari kondisi bersih di Docker lokal
 - [x] 8.6 Backup di luar server, layar status, uji restore (PRD 6, M16)
-- [x] 8.7 Panduan admin, pengguna, vendor, instalasi, keamanan (PRD 5)
+- [x] 8.7 Panduan pengguna, vendor, administrator, keamanan (PRD 5)
+- [x] 8.8 Serah terima: DEPLOYMENT, BACKUP-RESTORE, USER-GUIDE, DEMO-SCRIPT, SECURITY, LICENSES, dan NEW-CLIENT
 
 Catatan fase:
 
-- **Docker:** komputer pengembangan tidak punya Docker. Yang sudah diperiksa: `docker compose config`, hadolint (tiga saran soal mengunci versi paket), konfigurasi nginx, dan kode versi produksi (`composer --no-dev`, `php artisan optimize`) yang dijalankan dengan nginx dan PHP-CGI di Windows lewat HTTPS. 8.5 selesai setelah job `docker` di CI lulus atau stack dijalankan di server.
+- **Docker (01-01-2027):** image dibangun dari kondisi bersih di Ubuntu 24.04 lokal (WSL2) dalam sekitar 7 menit. Wizard, alur PR sampai pembayaran, email, mode demo, backup, restore, pembaruan, dan rollback dijalankan di sana. CI belum pernah berjalan, dan belum ada pemasangan di server sebenarnya.
 - **Kinerja (31-12-2026):** 10.011 PO, 14.271 PR, 8.307 invoice, 1.005 vendor, dan sekitar 980 ribu catatan audit. Semua halaman daftar di bawah 0,5 detik, dashboard paling lama 1,6 detik bila semua widget dijumlah, dan laporan umur proses 1 detik. Diukur satu pengguna di laptop pengembang, belum dengan 50 pengguna bersamaan.
-- **Restore:** backup dan restore data demo berhasil, termasuk jalur gagalnya. Pengiriman lewat rclone belum pernah dicoba.
+- **Backup dan restore:** pengiriman lewat rclone dan folder jaringan, restore ke instalasi kosong, pembaruan, dan rollback sudah dicoba di Docker lokal. Rinciannya di [BACKUP-RESTORE.md](BACKUP-RESTORE.md). Tujuan rclone adalah server S3 lokal, bukan layanan cloud.
 - **Browser:** layar baru dicek di Chrome, lebar 1280 dan 360 px. Firefox, Safari, dan Edge belum.
 - Uji penetrasi pihak ketiga belum dilakukan.

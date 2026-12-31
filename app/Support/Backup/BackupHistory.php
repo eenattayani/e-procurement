@@ -34,7 +34,7 @@ class BackupHistory
         $latest = $this->runs()[0] ?? null;
 
         if ($latest === null) {
-            return __('Belum ada backup yang tercatat. Pasang jadwal backup menurut panduan instalasi.');
+            return __('Belum ada backup yang tercatat. Pasang jadwal backup menurut docs/BACKUP-RESTORE.md.');
         }
 
         if ($latest->state !== BackupState::Success) {

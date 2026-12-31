@@ -12,7 +12,7 @@ Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, 
 - Dokumentasi API di panel dan berkas OpenAPI 3.1
 - Backup harian terenkripsi ke luar server, skrip restore, perintah `backup:verify-restore`, dan layar Status backup
 - Docker Compose untuk pemasangan di server
-- Panduan administrator, pengguna, vendor, instalasi, dan keamanan di `docs/panduan`
+- Panduan pemasangan, backup dan restore, pengguna per peran, keamanan, klien baru, dan skenario peragaan di `docs`
 
 ### Keamanan
 
@@ -25,6 +25,7 @@ Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, 
 - Penyunting PO, kontrak, paket pengadaan, dan penilaian vendor dapat menyetujui isi yang disusunnya sendiri
 - Penyunting PO dapat mencatat penerimaannya, dan pengubah atau pembatal penerimaan dapat menyetujui invoicenya
 - PO yang semua barangnya ditolak atau diretur tidak dapat ditutup, sehingga komitmen anggarannya tertahan
+- Email reset kata sandi, email verifikasi, dan halaman galat masih berbahasa Inggris
 - Query berulang di daftar peluang vendor dan laporan rencana, dan perhitungan umur proses yang lambat
 
 ### Langkah pembaruan
@@ -33,7 +34,7 @@ Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, 
 - Isi `TRUSTED_PROXIES` bila aplikasi berada di belakang proxy, dan pastikan `APP_URL` sama dengan alamat yang dibuka pengguna. Tanpa itu halaman menjawab 400 atau pengguna tidak dapat masuk
 - Peran buatan sendiri tidak mendapat izin token API. Berikan lewat **Peran dan izin** bila perlu
 - Extension perlu diuji ulang, lalu `coreVersion()` diganti menjadi `1.0.0`
-- Pasang backup sesuai [panduan instalasi](docs/panduan/instalasi.md#backup). Administrator akan diberi tahu setiap hari selama backup belum berjalan
+- Pasang backup sesuai [BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md). Administrator akan diberi tahu setiap hari selama backup belum berjalan
 
 ## [0.7.0] - 2026-12-31
 

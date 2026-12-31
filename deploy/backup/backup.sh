@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Mencadangkan database dan berkas, mengenkripsinya, menyalinnya ke luar server, lalu menghapus cadangan lama.
-# Petunjuk dan daftar variabelnya ada di docs/panduan/instalasi.md bagian Backup.
+# Petunjuk dan daftar variabelnya ada di docs/BACKUP-RESTORE.md.
 set -Eeuo pipefail
 cd "$(dirname "$0")"
 . ./lib.sh

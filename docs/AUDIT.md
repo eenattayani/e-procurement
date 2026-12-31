@@ -7,7 +7,7 @@ Tanggal 1 Januari 2027, branch `fase-8`, versi 1.0.0. Pemeriksaan membaca seluru
 - Ditemukan tiga masalah tingkat tinggi. Ketiganya sudah diperbaiki dan punya test yang gagal sebelum perbaikan.
 - Tidak ditemukan kebocoran harga penawaran atau data antar vendor, dan pada uji akses bersamaan tidak ada pemakaian ganda.
 - Tersisa satu masalah sedang dan dua rendah. Ketiganya belum diperbaiki.
-- Docker, pengiriman backup ke luar server, 50 pengguna bersamaan, dan browser selain Chrome belum pernah dibuktikan.
+- 50 pengguna bersamaan, dan browser selain Chrome belum pernah dibuktikan.
 
 ## Temuan
 
@@ -115,8 +115,8 @@ Invoice yang totalnya melebihi penerimaan ditandai tidak cocok dan dapat disetuj
 | Keamanan aplikasi | Lengkap | [OwaspTest](../tests/Feature/Security/OwaspTest.php), [LoginTest](../tests/Feature/Administration/LoginTest.php). Uji penetrasi pihak ketiga belum dilakukan |
 | Bahasa dan format | Lengkap | [id](../lang/id), [MoneyTest](../tests/Unit/MoneyTest.php) |
 | Browser dan layar 360 px | Sebagian | Tidak ada test browser. Firefox, Safari, dan Edge belum dicoba |
-| Backup harian di luar server | Sebagian | Pemeriksaan status dan hasil restore diuji di [BackupTest](../tests/Feature/Support/BackupTest.php). Pengiriman lewat rclone belum pernah dicoba |
-| Docker Compose (CLAUDE.md) | Sebagian | Berkasnya ada, tetapi image belum pernah dibangun atau dijalankan. CI juga belum pernah berjalan |
+| Backup harian di luar server | Lengkap | [BackupTest](../tests/Feature/Support/BackupTest.php). Pengiriman dan restore dicoba di Docker lokal sesudah audit, lihat [BACKUP-RESTORE.md](BACKUP-RESTORE.md) |
+| Docker Compose (CLAUDE.md) | Lengkap | Dibangun dan dijalankan di Docker lokal sesudah audit, lihat [PROGRESS.md](PROGRESS.md). CI belum pernah berjalan |
 
 ### Data demo dan produk untuk banyak klien (PRD 7 dan 9)
 
@@ -146,7 +146,6 @@ Sebelum perubahan, 996 test yang ada juga lulus. Masalah A-01 sampai A-03 tidak 
 
 1. **A-04:** sediakan penutupan sisa PR yang melepas cadangannya. Perlu keputusan siapa yang berwenang dan status akhirnya.
 2. **A-05 dan A-06:** samakan tanggal dengan zona waktu perusahaan, dan saringan kategori dengan laporan lain.
-3. Bangun dan jalankan image Docker, lalu jalankan CI.
-4. Coba pengiriman backup lewat rclone dan restore dari salinan di luar server.
-5. Uji 50 pengguna bersamaan, serta Firefox, Safari, dan Edge.
-6. Uji penetrasi pihak ketiga sebelum dipakai dengan data asli.
+3. Jalankan CI setelah repositori punya remote.
+4. Uji 50 pengguna bersamaan, serta Firefox, Safari, dan Edge.
+5. Uji penetrasi pihak ketiga sebelum dipakai dengan data asli.

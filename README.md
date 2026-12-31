@@ -6,7 +6,8 @@ Produk e-procurement untuk perusahaan swasta. Satu basis kode, satu instalasi da
 - Rancangan: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Status: [docs/PROGRESS.md](docs/PROGRESS.md)
 - Keputusan: [docs/DECISIONS.md](docs/DECISIONS.md)
-- Panduan: [instalasi dan server](docs/panduan/instalasi.md), [administrator](docs/panduan/admin.md), [pengguna](docs/panduan/pengguna.md), [vendor](docs/panduan/vendor.md), [keamanan](docs/panduan/keamanan.md)
+- Panduan: [pemasangan server](docs/DEPLOYMENT.md), [backup dan restore](docs/BACKUP-RESTORE.md), [pengguna, vendor, dan administrator](docs/USER-GUIDE.md), [keamanan](docs/SECURITY.md)
+- Klien baru dan peragaan: [checklist klien baru](docs/NEW-CLIENT.md), [skenario peragaan](docs/DEMO-SCRIPT.md)
 - Kode khusus klien: [docs/EXTENSIONS.md](docs/EXTENSIONS.md)
 - Perubahan tiap versi: [CHANGELOG.md](CHANGELOG.md)
 - Lisensi dependensi: [docs/LICENSES.md](docs/LICENSES.md)
@@ -39,7 +40,7 @@ Selama `MAIL_MAILER=log`, email ditulis ke `storage/logs/laravel.log`.
 
 ## Instalasi klien baru
 
-Di server, pakai Docker Compose sesuai [panduan instalasi](docs/panduan/instalasi.md). Langkah berikut berlaku untuk pemasangan tanpa Docker.
+Di server, pakai Docker Compose sesuai [DEPLOYMENT.md](docs/DEPLOYMENT.md). Langkah berikut berlaku untuk pemasangan tanpa Docker.
 
 1. Siapkan aplikasi seperti di atas dengan database kosong. Jangan jalankan DemoSeeder.
 2. Isi `INSTALL_TOKEN` di `.env` dengan kode acak: `php -r "echo bin2hex(random_bytes(16));"`. Bila konfigurasi di-cache, jalankan `php artisan config:clear`.
@@ -78,7 +79,7 @@ Akun internal: `admin`, `requester`, `head`, `requester2`, `head2`, `officer`, `
 
 `requester` dan `head` berada di divisi Teknologi Informasi, sedangkan `requester2` dan `head2` di divisi Operasional.
 
-Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, PO, kontrak, penerimaan, dan invoice di setiap tahap yang tersedia. Tender aktif, kontrak yang hampir berakhir, penerimaan yang menunggu pengesahan, dan invoice yang tidak cocok dapat langsung dicoba. Riwayat 12 bulan mengisi dashboard, laporan, dan penilaian vendor. Seeder berjalan sekitar 2 sampai 4 menit.
+Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, PO, kontrak, penerimaan, dan invoice di setiap tahap yang tersedia. Tender aktif, kontrak yang hampir berakhir, penerimaan yang menunggu pengesahan, dan invoice yang tidak cocok dapat langsung dicoba. Riwayat 12 bulan mengisi dashboard, laporan, dan penilaian vendor. Seeder berjalan sekitar 2 sampai 5 menit.
 
 ### Instalasi peragaan
 
@@ -124,7 +125,7 @@ vendor/bin/pint --test
 
 ### Uji kinerja
 
-Mengukur setiap halaman daftar, laporan, dan API dengan 10.000 PO, serta mencari query berulang. Salin database demo ke database baru bernama `eprocurement_test_load`, misalnya dengan [skrip restore](docs/panduan/instalasi.md#restore), lalu:
+Mengukur setiap halaman daftar, laporan, dan API dengan 10.000 PO, serta mencari query berulang. Salin database demo ke database baru bernama `eprocurement_test_load`, misalnya dengan [skrip restore](docs/BACKUP-RESTORE.md), lalu:
 
 ```bash
 DB_DATABASE=eprocurement_test_load php tests/Load/fill.php      # sekitar 2 menit

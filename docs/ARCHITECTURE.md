@@ -672,7 +672,7 @@ sequenceDiagram
 
 ### 9.3 Backup
 
-`deploy/backup/backup.sh` berjalan di luar aplikasi dan menulis satu baris JSON per proses. `BackupHistory` membacanya untuk layar dan `backup:check`. `RestoreVerifier` memeriksa hasil pemulihan tanpa mengubah data. Langkahnya ada di [panduan instalasi](panduan/instalasi.md).
+`deploy/backup/backup.sh` berjalan di luar aplikasi dan menulis satu baris JSON per proses. `BackupHistory` membacanya untuk layar dan `backup:check`. `RestoreVerifier` memeriksa hasil pemulihan tanpa mengubah data. Langkahnya ada di [BACKUP-RESTORE.md](BACKUP-RESTORE.md).
 
 ## 10. Produk untuk banyak klien
 

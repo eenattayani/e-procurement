@@ -1,4 +1,4 @@
-# Petunjuk pemasangan ada di docs/panduan/instalasi.md.
+# Petunjuk pemasangan ada di docs/DEPLOYMENT.md.
 name: ${INSTANCE:-eprocurement}
 
 x-app: &app
