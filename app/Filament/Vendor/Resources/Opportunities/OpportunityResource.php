@@ -69,7 +69,9 @@ class OpportunityResource extends Resource
                 TextColumn::make('submission_deadline')->label(__('Batas penawaran'))->dateTime('d/m/Y H:i')->sortable(),
                 Display::badgeColumn('status')->state(fn (SourcingPackage $record) => $record->vendorStatus()),
             ])
-            ->recordActions([ViewAction::make()])
+            // Query di atas sudah memakai aturan akses yang sama dengan Policy, jadi hak setiap baris tidak ditanyakan lagi. Halaman detail tetap memeriksanya.
+            ->recordUrl(fn (SourcingPackage $record): string => self::getUrl('view', ['record' => $record]))
+            ->recordActions([ViewAction::make()->authorize(true)])
             ->emptyStateHeading(__('Belum ada RFQ atau tender'))
             ->emptyStateDescription(__('Undangan dan tender terbuka tampil untuk vendor aktif sesuai bidang usahanya.'));
     }

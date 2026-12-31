@@ -17,6 +17,7 @@ use App\Domain\Performance\Enums\EvaluationStatus;
 use App\Domain\Performance\Models\VendorEvaluation;
 use App\Domain\Receiving\Enums\ReceiptStatus;
 use App\Domain\Receiving\Models\Receipt;
+use App\Domain\Reporting\Report;
 use App\Domain\Reporting\ReportFilter;
 use App\Domain\Reporting\ReportRegistry;
 use App\Domain\Requisition\Enums\ProcurementMethod;
@@ -32,9 +33,12 @@ use App\Domain\Vendor\VendorEligibility;
 use App\Domain\Vendor\VendorReadiness;
 use App\Support\Imports\ImportBatch;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 
 beforeEach(function () {
     Storage::fake('private');
@@ -115,6 +119,33 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
     }
 
     expect(ApiToken::query()->sole()->tokenable->email)->toBe('finance@demo.test');
+
+    // Halaman daftar dan laporan tidak boleh menjalankan query yang sama untuk setiap baris (PRD 6).
+    Livewire::withoutLazyLoading();
+    $reports = array_map(fn (Report $report): string => "reports/{$report->key()}", $registry->visibleTo($manager));
+    $lists = [
+        'manager' => ['', 'plans', 'requisitions', 'sourcing', 'tenders', 'purchase-orders', 'contracts', 'receipts', 'vendors', 'vendor-evaluations', 'approvals', ...$reports],
+        'finance' => ['', 'budgets', 'invoices', 'payables-aging', 'plan-realization'],
+        'admin' => ['', 'users', 'divisions', 'roles', 'items', 'categories', 'audit-trail', 'login-logs', 'api-tokens', 'data-imports'],
+        'vendor01' => ['', 'opportunities', 'orders', 'contracts', 'invoices'],
+    ];
+
+    foreach ($lists as $name => $paths) {
+        $isVendor = $name === 'vendor01';
+        $account = $isVendor ? VendorUser::query()->where('email', 'vendor01@demo.test')->sole() : User::query()->where('email', "{$name}@demo.test")->sole();
+
+        foreach ($paths as $path) {
+            $this->flushSession();
+            Auth::forgetGuards();
+            $this->actingAs($account, $isVendor ? 'vendor' : 'web');
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->get(rtrim(($isVendor ? '/vendor/' : '/admin/').$path, '/'))->assertOk();
+            $repeats = array_filter(array_count_values(array_map(fn (array $query): string => (string) preg_replace('/\bin \([\d?, ]+\)/', 'in (?)', $query['query']), DB::getQueryLog())), fn (int $count): bool => $count > 5);
+            DB::disableQueryLog();
+            expect($repeats)->toBe([], "{$name}: {$path}");
+        }
+    }
 
     // Dijalankan dua kali pada database yang sama harus ditolak.
     expect(fn () => $this->seed(DemoSeeder::class))->toThrow(RuntimeException::class, 'sudah berisi');

@@ -41,6 +41,9 @@ class PlanRealizationReport extends Page implements HasTable
     }
     use InteractsWithTable;
 
+    /** @var array<string, list<array<string, string>>> Tabelnya membaca data ini beberapa kali dalam satu tampilan */
+    private array $months = [];
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Budgeting;
@@ -139,9 +142,11 @@ class PlanRealizationReport extends Page implements HasTable
     {
         $filter = fn (string $name): ?int => ($this->getTableFilterState($name)['value'] ?? null) === null ? null : (int) $this->getTableFilterState($name)['value'];
 
-        return array_map(
+        $selected = [$filter('fiscal_year') ?? self::currentYear(), $filter('division_id') ?: null, $filter('category_id') ?: null];
+
+        return $this->months[json_encode($selected)] ??= array_map(
             fn (array $row): array => ['month' => $row['month'], 'planned' => $row['planned']->format(), 'approved' => $row['approved']->format(), 'unplanned' => $row['unplanned']->format(), 'ordered' => $row['ordered']->format(), 'realized' => $row['realized']->format(), 'difference' => $row['difference']->format()],
-            app(PlanRealization::class)->monthly(auth()->user(), $filter('fiscal_year') ?? self::currentYear(), $filter('division_id') ?: null, $filter('category_id') ?: null),
+            app(PlanRealization::class)->monthly(auth()->user(), ...$selected),
         );
     }
 
