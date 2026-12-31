@@ -129,9 +129,9 @@ Bagian yang mengikuti fase lain:
 
 - [x] 6.0 Riwayat transaksi di halaman detail vendor (M05)
 - [x] 6.1 Kriteria, usulan nilai otomatis, grade, tren (M14)
-- [ ] 6.2 Query metrik bersama untuk dashboard dan laporan (M01, M15)
-- [ ] 6.3 Dashboard per peran dengan filter dan tautan sumber (M01)
-- [ ] 6.4 Laporan, umur proses, penghematan (M15)
+- [x] 6.2 Query metrik bersama untuk dashboard dan laporan (M01, M15)
+- [x] 6.3 Dashboard per peran dengan filter dan tautan sumber (M01)
+- [x] 6.4 Laporan, umur proses, penghematan (M15)
 - [ ] 6.5 Ekspor Excel dan PDF, ekspor besar lewat antrean (M15)
 - [ ] 6.6 Data demo 12 bulan lewat Action (PRD 7)
 - [ ] 6.7 Mode demo dan reset terjadwal (PRD 7)

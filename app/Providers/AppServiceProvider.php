@@ -69,6 +69,7 @@ use App\Domain\Receiving\Models\ReceiptItem;
 use App\Domain\Receiving\Models\ReceiptReturn;
 use App\Domain\Receiving\Policies\ReceiptChildPolicy;
 use App\Domain\Receiving\Policies\ReceiptPolicy;
+use App\Domain\Reporting\ReportRegistry;
 use App\Domain\Requisition\Models\ProcurementMethodChange;
 use App\Domain\Requisition\Models\PurchaseRequisition;
 use App\Domain\Requisition\Models\PurchaseRequisitionItem;
@@ -141,6 +142,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SettingsRegistry::class);
+        $this->app->singleton(ReportRegistry::class);
 
         // Scoped agar worker antrean membaca nilai terbaru di setiap job.
         $this->app->scoped(Settings::class);
