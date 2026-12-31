@@ -27,11 +27,11 @@ trait RunsSourcing
     private Budget $budget;
 
     /** @param list<array{string, string}> $items Kode barang dan jumlah */
-    private function need(string $title, array $items): PurchaseRequisition
+    private function need(string $title, array $items, string $requester = 'requester2'): PurchaseRequisition
     {
-        $requisition = $this->requisition($this->users['requester2'], $title, array_map(fn (array $item): array => [...$item, $this->budget], $items), ['unplanned_reason' => 'Kebutuhan operasional tambahan (contoh).']);
+        $requisition = $this->requisition($this->users[$requester], $title, array_map(fn (array $item): array => [...$item, $this->budget], $items), ['unplanned_reason' => 'Kebutuhan operasional tambahan (contoh).']);
         $this->submit($requisition);
-        $this->approve($requisition, ['head2', 'manager', 'management']);
+        $this->approve($requisition, ['head', 'head2', 'manager', 'management']);
 
         return $requisition->refresh();
     }

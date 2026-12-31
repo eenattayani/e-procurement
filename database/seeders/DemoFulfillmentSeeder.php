@@ -13,32 +13,15 @@ use App\Domain\Contract\Models\Contract;
 use App\Domain\Evaluation\Models\Award;
 use App\Domain\Evaluation\Models\AwardItem;
 use App\Domain\Invoicing\Actions\MatchInvoice;
-use App\Domain\Invoicing\Actions\RecordInvoicePayment;
 use App\Domain\Invoicing\Actions\ReturnInvoice;
-use App\Domain\Invoicing\Actions\SaveInvoice;
-use App\Domain\Invoicing\Actions\SubmitInvoice;
 use App\Domain\Invoicing\Actions\SubmitInvoiceApproval;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Master\Models\PaymentTerm;
-use App\Domain\Master\Models\Tax;
-use App\Domain\Ordering\Actions\AcknowledgePurchaseOrder;
 use App\Domain\Ordering\Actions\ClosePurchaseOrder;
-use App\Domain\Ordering\Actions\RecordDirectQuote;
 use App\Domain\Ordering\Actions\SavePurchaseOrder;
-use App\Domain\Ordering\Actions\SendPurchaseOrder;
-use App\Domain\Ordering\Models\PurchaseOrder;
-use App\Domain\Ordering\Models\PurchaseOrderItem;
-use App\Domain\Receiving\Actions\AttachReceiptFile;
-use App\Domain\Receiving\Actions\InspectReceipt;
-use App\Domain\Receiving\Actions\PostReceipt;
 use App\Domain\Receiving\Actions\ReturnReceivedItem;
-use App\Domain\Receiving\Actions\SaveReceipt;
-use App\Domain\Receiving\Enums\ReceiptFileKind;
-use App\Domain\Receiving\Models\Receipt;
-use App\Domain\Receiving\Models\ReceiptItem;
-use App\Domain\Requisition\Models\PurchaseRequisitionItem;
-use App\Domain\Vendor\Models\VendorUser;
 use Database\Seeders\Concerns\BuildsDocuments;
+use Database\Seeders\Concerns\FulfillsOrders;
 use Database\Seeders\Concerns\RunsSourcing;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Date;
@@ -46,7 +29,7 @@ use Illuminate\Support\Facades\Date;
 /** Dipanggil DemoSeeder setelah tender ada. Kontrak, penerimaan, invoice, dan pembayaran pada setiap tahap. */
 class DemoFulfillmentSeeder extends Seeder
 {
-    use BuildsDocuments, RunsSourcing;
+    use BuildsDocuments, FulfillsOrders, RunsSourcing;
 
     /** @param array<string, User> $users */
     public function run(array $users): void
@@ -70,7 +53,7 @@ class DemoFulfillmentSeeder extends Seeder
             $this->receiving();
             $this->pendingContract();
         } finally {
-            Date::setTestNow();
+            $this->finish();
         }
     }
 
@@ -217,93 +200,5 @@ class DemoFulfillmentSeeder extends Seeder
         app(AttachContractFile::class)->execute($this->users['legal1'], $contract, DemoPdf::make("Kontrak {$contract->number}"));
 
         return app(SubmitContract::class)->execute($this->users['legal1'], $contract->refresh());
-    }
-
-    /** Pembelian langsung dari PR sampai PO dikonfirmasi vendor. */
-    private function purchase(string $title, string $item, string $quantity, int $vendor, string $price, int $daysAgo, string $term = 'NET30'): PurchaseOrder
-    {
-        $this->daysAgo($daysAgo);
-        $requisition = $this->need($title, [[$item, $quantity]]);
-        app(RecordDirectQuote::class)->execute($this->users['officer'], $requisition, [
-            'vendor_id' => $this->vendor($vendor)->vendor_id, 'amount' => bcmul($price, $quantity, 2), 'quoted_at' => Date::now()->toDateString(), 'file' => DemoPdf::make("Penawaran {$title}"),
-        ]);
-        $order = app(SavePurchaseOrder::class)->execute($this->users['officer'], [
-            ...$this->terms(), 'payment_term_id' => PaymentTerm::query()->where('code', $term)->firstOrFail()->id, 'vendor_id' => $this->vendor($vendor)->vendor_id,
-            'delivery_at' => $this->now->copy()->subDays(max(0, $daysAgo - 10))->toDateString(),
-            'lines' => $requisition->items()->get()->map(fn (PurchaseRequisitionItem $line): array => ['id' => $line->id, 'quantity' => $line->quantity, 'unit_price' => $price, 'discount' => '0'])->all(),
-        ], $requisition);
-
-        return $this->acknowledge($this->approvedOrder($order, $daysAgo - 1), $daysAgo - 2);
-    }
-
-    private function acknowledge(PurchaseOrder $order, int $daysAgo): PurchaseOrder
-    {
-        app(SendPurchaseOrder::class)->execute($this->users['officer'], $order);
-        $this->daysAgo($daysAgo);
-
-        return app(AcknowledgePurchaseOrder::class)->execute($this->supplier($order), $order->refresh(), 'Pesanan kami proses (contoh).')->refresh();
-    }
-
-    private function draftReceipt(PurchaseOrder $order, string $quantity, int $daysAgo, ?int $term = null, string $type = 'goods'): Receipt
-    {
-        $this->daysAgo($daysAgo);
-        $receipt = app(SaveReceipt::class)->execute($this->users['warehouse'], [
-            'type' => $type, 'received_at' => Date::now()->toDateString(), 'delivery_note_number' => "SJ-CONTOH-{$order->id}", 'note' => null, 'contract_term_id' => $term,
-            'lines' => $order->items()->get()->map(fn (PurchaseOrderItem $item): array => ['id' => $item->id, 'quantity' => $quantity])->all(),
-        ], $order->refresh());
-        app(AttachReceiptFile::class)->execute($this->users['warehouse'], $receipt, DemoPdf::make("Surat jalan {$order->number}"), ReceiptFileKind::DeliveryNote);
-
-        return $receipt->refresh();
-    }
-
-    private function inspect(Receipt $receipt, ?string $accepted = null): Receipt
-    {
-        return app(InspectReceipt::class)->execute($this->users['warehouse'], $receipt, [
-            'items' => $receipt->items()->get()->mapWithKeys(fn (ReceiptItem $item): array => [$item->id => ['accepted' => $accepted ?? $item->quantity_received, 'nonconformity' => $accepted === null ? null : 'Rusak saat pengiriman (contoh).']])->all(),
-        ]);
-    }
-
-    private function receive(PurchaseOrder $order, string $quantity, int $daysAgo, ?string $accepted = null, ?int $term = null, string $type = 'goods'): Receipt
-    {
-        return app(PostReceipt::class)->execute($this->users['warehouse'], $this->inspect($this->draftReceipt($order, $quantity, $daysAgo, $term, $type), $accepted))->refresh();
-    }
-
-    private function invoice(PurchaseOrder $order, string $quantity, int $daysAgo, ?string $price = null, ?int $term = null): Invoice
-    {
-        $this->daysAgo($daysAgo);
-        $supplier = $this->supplier($order);
-        $number = sprintf('INV-CONTOH-%03d', $order->id);
-        $invoice = app(SaveInvoice::class)->execute($supplier, [
-            'vendor_invoice_number' => $number, 'invoice_date' => Date::now()->toDateString(), 'tax_invoice_number' => sprintf('010.000-00.%08d', $order->id), 'note' => null, 'contract_term_id' => $term,
-            'file' => DemoPdf::make("Invoice {$number}"), 'tax_file' => DemoPdf::make("Faktur pajak {$number}"),
-            'lines' => $order->items()->get()->map(fn (PurchaseOrderItem $item): array => ['id' => $item->id, 'quantity' => $quantity, 'unit_price' => $price ?? $item->unit_price])->all(),
-        ], $order->refresh());
-
-        return app(SubmitInvoice::class)->execute($supplier, $invoice->refresh())->refresh();
-    }
-
-    private function approvedInvoice(PurchaseOrder $order, string $quantity, int $daysAgo, bool $withholding = false, ?int $term = null): Invoice
-    {
-        $invoice = $this->invoice($order, $quantity, $daysAgo, term: $term);
-        $this->daysAgo($daysAgo - 1);
-        app(MatchInvoice::class)->execute($this->users['finance'], $invoice);
-        app(SubmitInvoiceApproval::class)->execute($this->users['finance'], $invoice->refresh(), ['withholding_tax_id' => $withholding ? Tax::query()->where('code', 'PPH23')->firstOrFail()->id : null]);
-        $this->approve($invoice, ['finance']);
-
-        return $invoice->refresh();
-    }
-
-    /** Tanpa nominal berarti melunasi sisanya. */
-    private function pay(Invoice $invoice, int $daysAgo, ?string $amount = null): void
-    {
-        $this->daysAgo($daysAgo);
-        app(RecordInvoicePayment::class)->execute($this->users['finance'], $invoice, [
-            'amount' => $amount ?? $invoice->outstanding()->amount, 'paid_at' => Date::now()->toDateString(), 'reference' => sprintf('TRF-CONTOH-%03d', $invoice->id), 'file' => DemoPdf::make("Bukti transfer {$invoice->number}"),
-        ]);
-    }
-
-    private function supplier(PurchaseOrder $order): VendorUser
-    {
-        return VendorUser::query()->where('vendor_id', $order->vendor_id)->orderBy('id')->firstOrFail();
     }
 }

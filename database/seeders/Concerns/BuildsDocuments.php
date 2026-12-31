@@ -30,13 +30,22 @@ trait BuildsDocuments
 
     private CarbonInterface $needed;
 
+    private ?CarbonInterface $clock = null;
+
     /** @param array<string, User> $users */
     private function begin(array $users): void
     {
         $this->users = $users;
+        $this->clock = Date::getTestNow();
         $this->now = Date::now();
         // Semua kebutuhan jatuh pada satu tahun anggaran, juga bila data demo dibuat pada akhir tahun.
         $this->needed = $this->now->copy()->addDays(45);
+    }
+
+    /** Mengembalikan jam seperti sebelum seeder berjalan. */
+    private function finish(): void
+    {
+        Date::setTestNow($this->clock);
     }
 
     private function daysAgo(int $days): void

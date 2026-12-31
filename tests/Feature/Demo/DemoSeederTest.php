@@ -3,6 +3,7 @@
 use App\Domain\Administration\Models\Division;
 use App\Domain\Administration\Models\User;
 use App\Domain\Approval\ApprovalInbox;
+use App\Domain\Budget\Models\Budget;
 use App\Domain\Contract\Enums\ContractStatus;
 use App\Domain\Contract\Models\Contract;
 use App\Domain\Invoicing\Enums\InvoiceStatus;
@@ -11,8 +12,12 @@ use App\Domain\Invoicing\PayablesAging;
 use App\Domain\Master\Models\Item;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Ordering\Models\PurchaseOrder;
+use App\Domain\Performance\Enums\EvaluationStatus;
+use App\Domain\Performance\Models\VendorEvaluation;
 use App\Domain\Receiving\Enums\ReceiptStatus;
 use App\Domain\Receiving\Models\Receipt;
+use App\Domain\Reporting\ReportFilter;
+use App\Domain\Reporting\ReportRegistry;
 use App\Domain\Requisition\Enums\ProcurementMethod;
 use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Domain\Requisition\Models\PurchaseRequisition;
@@ -79,6 +84,27 @@ it('membuat data peragaan yang konsisten lewat Action', function () {
         ->and(Invoice::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing([
             InvoiceStatus::Draft, InvoiceStatus::Submitted, InvoiceStatus::Verification, InvoiceStatus::Mismatch, InvoiceStatus::Approved, InvoiceStatus::PartiallyPaid, InvoiceStatus::Paid,
         ])->and(app(PayablesAging::class)->summary()['d30']['count'])->toBeGreaterThan(0);
+
+    // Riwayat 12 bulan: setiap bulan punya PO disetujui, dan penghematan serta umur proses terhitung (PRD 7, M15).
+    $manager = User::query()->where('email', 'manager@demo.test')->sole();
+    $registry = app(ReportRegistry::class);
+
+    foreach (range(0, 11) as $month) {
+        $start = now('Asia/Jakarta')->startOfMonth()->subMonths($month);
+        $filter = (new ReportFilter(segment: 'committing'))->forMonth($start->year, $start->month);
+        expect($registry->find('orders')->totals($manager, $filter)['rows'])->toBeGreaterThan(0, $start->format('Y-m'));
+    }
+
+    expect($registry->find('savings')->totals($manager, new ReportFilter)['columns']['amount'])->toBeGreaterThan('0')
+        ->and((int) $registry->find('cycle-time')->totals($manager, new ReportFilter)['columns']['completed_days'])->toBeBetween(1, 60)
+        ->and(PurchaseOrder::query()->oldest('id')->value('created_at')->isBefore(now()->subMonths(11)))->toBeTrue()
+        ->and(User::query()->max('created_at'))->toBeLessThan((string) PurchaseRequisition::query()->min('created_at'))
+        ->and(Budget::query()->get()->every(fn (Budget $budget): bool => ! $budget->available()->isNegative()))->toBeTrue();
+
+    // Penilaian vendor pada setiap status, dengan grade yang bervariasi dan tren lebih dari satu periode.
+    $final = VendorEvaluation::query()->where('status', EvaluationStatus::Final)->get();
+    expect(VendorEvaluation::query()->distinct()->pluck('status')->all())->toEqualCanonicalizing(EvaluationStatus::cases())
+        ->and($final->pluck('grade')->unique()->count())->toBeGreaterThan(1)->and($final->groupBy('vendor_id')->max(fn ($group): int => $group->count()))->toBeGreaterThan(2);
 
     // Setiap penyetuju punya antrean.
     foreach (['head', 'head2', 'manager', 'management', 'finance', 'legal2'] as $approver) {

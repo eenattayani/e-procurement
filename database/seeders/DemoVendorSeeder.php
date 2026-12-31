@@ -57,12 +57,13 @@ class DemoVendorSeeder extends Seeder
     {
         $this->officer = $officer;
         $this->finance = $finance;
+        $clock = Date::getTestNow();
         $now = Date::now();
 
         try {
             foreach (self::VENDORS as $index => [$name, $categories, $city, $scenario]) {
                 $isNew = in_array($scenario, ['verification', 'ready', 'revision', 'complete_draft', 'registered'], true);
-                $this->at($now->copy()->subDays($isNew ? 15 - $index : 330 - $index * 20));
+                $this->at($now->copy()->subDays($isNew ? 15 - $index : 460 - $index * 10));
 
                 $owner = $this->register($index + 1, $name, $password);
 
@@ -81,10 +82,10 @@ class DemoVendorSeeder extends Seeder
                 $this->finish($owner->vendor, $owner, $scenario, $manager, $now);
             }
 
-            Date::setTestNow();
+            Date::setTestNow($clock);
             $this->staffAccount($password);
         } finally {
-            Date::setTestNow();
+            Date::setTestNow($clock);
         }
     }
 

@@ -12,6 +12,7 @@ use App\Domain\Administration\Models\User;
 use App\Domain\Vendor\Models\Vendor;
 use App\Support\Settings\UpdateSettings;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use RuntimeException;
@@ -32,16 +33,27 @@ class DemoSeeder extends Seeder
         // Email demo tidak pernah keluar. Notifikasi di aplikasi tetap dibuat.
         config(['mail.default' => 'array', 'queue.default' => 'sync']);
 
-        $this->accounts($password);
+        $clock = Date::getTestNow();
+
+        try {
+            // Akun lebih tua daripada dokumen pertama yang dibuatnya.
+            Date::setTestNow(now()->subDays(480));
+            $this->accounts($password);
+        } finally {
+            Date::setTestNow($clock);
+        }
 
         $this->callWith(DemoMasterSeeder::class, ['admin' => $this->users['admin']]);
         $this->callWith(DemoVendorSeeder::class, [
             'officer' => $this->users['officer'], 'manager' => $this->users['manager'], 'finance' => $this->users['finance'], 'password' => $password,
         ]);
+        // Riwayat lebih dulu agar nomor dokumennya berurutan menurut waktu.
+        $this->callWith(DemoHistorySeeder::class, ['users' => $this->users]);
         $this->callWith(DemoProcurementSeeder::class, ['users' => $this->users]);
         $this->callWith(DemoSourcingSeeder::class, ['users' => $this->users]);
         $this->callWith(DemoTenderSeeder::class, ['users' => $this->users]);
         $this->callWith(DemoFulfillmentSeeder::class, ['users' => $this->users]);
+        $this->callWith(DemoPerformanceSeeder::class, ['users' => $this->users]);
     }
 
     private function guard(): string

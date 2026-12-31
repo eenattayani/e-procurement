@@ -16,7 +16,6 @@ use App\Domain\Requisition\Actions\CancelRequisition;
 use App\Domain\Requisition\Actions\RequestMethodChange;
 use Database\Seeders\Concerns\BuildsDocuments;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Date;
 
 /** Dipanggil DemoSeeder. Rencana, anggaran, dan PR dalam berbagai status, termasuk yang menunggu persetujuan. */
 class DemoProcurementSeeder extends Seeder
@@ -33,7 +32,7 @@ class DemoProcurementSeeder extends Seeder
             $this->technologyRequisitions($plan);
             $this->operations();
         } finally {
-            Date::setTestNow();
+            $this->finish();
         }
 
         app(CreateApprovalDelegation::class)->execute($this->users['head'], [

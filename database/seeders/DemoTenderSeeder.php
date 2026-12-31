@@ -54,7 +54,7 @@ class DemoTenderSeeder extends Seeder
             $this->waitingToOpen();
             $this->receivingBids();
         } finally {
-            Date::setTestNow();
+            $this->finish();
         }
     }
 
