@@ -37,7 +37,7 @@ final class InvoiceInfolist
                 TextEntry::make('submitted_at')->label(__('Diajukan'))->dateTime('d/m/Y H:i')->helperText($invoice->creator?->name),
                 TextEntry::make('verifier.name')->label(__('Diperiksa oleh'))->placeholder(__('Belum')),
                 TextEntry::make('due_at')->label(__('Jatuh tempo'))->date('d/m/Y', 'UTC')->placeholder(__('Setelah disetujui'))->color($invoice->isOverdue() ? 'danger' : null)->helperText($invoice->isOverdue() ? __('Lewat jatuh tempo') : null),
-                Display::files('file_links', fn (Invoice $record) => $record->files()->orderBy('id')->get()),
+                ...InvoiceSections::files(),
                 TextEntry::make('note')->label(__('Catatan vendor'))->placeholder('-')->columnSpanFull(),
             ]),
             InvoiceSections::items($invoice, false),

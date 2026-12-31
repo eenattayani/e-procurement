@@ -97,7 +97,7 @@ class InvoiceResource extends Resource
                 TextEntry::make('term.name')->label(__('Termin'))->visible($invoice->contract_term_id !== null),
                 TextEntry::make('submitted_at')->label(__('Diajukan'))->dateTime('d/m/Y H:i')->placeholder(__('Belum')),
                 TextEntry::make('due_at')->label(__('Jatuh tempo'))->date('d/m/Y', 'UTC')->placeholder(__('Setelah disetujui')),
-                Display::files('file_links', fn (Invoice $record) => $record->files()->orderBy('id')->get()),
+                ...InvoiceSections::files(),
                 TextEntry::make('note')->label(__('Catatan'))->placeholder('-')->columnSpanFull(),
             ]),
             InvoiceSections::items($invoice, true),

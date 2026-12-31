@@ -111,7 +111,7 @@ class ContractResource extends Resource
             ]),
             Section::make(__('Addendum'))->schema([
                 RepeatableEntry::make('amendment_rows')->hiddenLabel()->state(fn () => $contract->amendments()->with('files')->where('status', AmendmentStatus::Approved)->get())->placeholder(__('Belum ada addendum.'))
-                    ->table([TableColumn::make(__('Nomor')), TableColumn::make(__('Perubahan nilai')), TableColumn::make(__('Tanggal akhir baru')), TableColumn::make(__('Berkas'))])
+                    ->table([TableColumn::make(__('Nomor')), TableColumn::make(__('Selisih nilai')), TableColumn::make(__('Akhir baru'))->width('7.5rem'), TableColumn::make(__('Berkas'))])
                     ->schema([
                         TextEntry::make('number')->label(__('Nomor')), Display::moneyEntry('value_change', __('Perubahan nilai')), TextEntry::make('new_ends_at')->label(__('Tanggal akhir baru'))->date('d/m/Y', 'UTC')->placeholder('-'),
                         Display::files('file_links', fn (ContractAmendment $record) => $record->files),

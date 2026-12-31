@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (31-12-2026):** Fase 0 sampai 4 selesai. Fase 5 sedang dikerjakan.
+**Status terakhir (31-12-2026):** Fase 0 sampai 5 selesai. Berikutnya Fase 6.
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -83,8 +83,7 @@ Bagian M04 yang mengikuti fase lain: larangan menyetujui dokumen sendiri lewat A
 
 Bagian M06, M07, M09, dan M10 yang mengikuti fase lain:
 
-- Status PO diterima dan ditutup dibuat di Fase 5. Larangan membatalkan PO yang sudah ada penerimaan sudah berlaku dan diuji dengan jumlah diterima yang diisi langsung oleh test.
-- Kontrak, invoice, dan status bayar di portal vendor dibuat di Fase 5.
+- Status PO diterima dan ditutup, serta kontrak, invoice, dan status bayar di portal vendor, selesai di Fase 5.
 - Evaluasi untuk tender dibuat di Fase 4. Segel lewat API dan ekspor diuji saat keduanya dibuat (6.5, 8.1).
 - PO di atas nilai kontrak payung ditolak saat disimpan, diajukan, dan disetujui (5.2).
 
@@ -112,11 +111,19 @@ Bagian M08 dan PRD 4.6 yang mengikuti fase lain:
 - [x] 5.3 Pengingat kontrak 90, 30, dan 7 hari (M11)
 - [x] 5.4 Penerimaan parsial, pemeriksaan kualitas, foto, surat jalan (M12)
 - [x] 5.5 Retur, BAST PDF, progres jasa per termin (M12)
-- [ ] 5.6 Pengajuan invoice vendor dan faktur pajak (M06, M13)
-- [ ] 5.7 Three-way matching dan toleransi (M13, PRD 4.7)
-- [ ] 5.8 Approval invoice, termasuk mismatch, dan realized (M13, PRD 4.3)
-- [ ] 5.9 PPh, jatuh tempo, pembayaran, bukti, umur utang (M13)
-- [ ] 5.10 Uji pemisahan wewenang butir 2 dan 3 (PRD 2)
+- [x] 5.6 Pengajuan invoice vendor dan faktur pajak (M06, M13)
+- [x] 5.7 Three-way matching dan toleransi (M13, PRD 4.7)
+- [x] 5.8 Approval invoice, termasuk mismatch, dan realized (M13, PRD 4.3)
+- [x] 5.9 PPh, jatuh tempo, pembayaran, bukti, umur utang (M13)
+- [x] 5.10 Uji pemisahan wewenang butir 2 dan 3 (PRD 2)
+- [x] 5.11 Penutupan PO, invoice dan status bayar di portal, nilai invoice di laporan rencana (M02, M06, M10)
+- [x] 5.12 Data demo: kontrak hampir berakhir, penerimaan, invoice tidak cocok, dan pembayaran (PRD 7)
+- [x] 5.13 Uji alur PR sampai pembayaran dengan tiap modul opsional dimatikan (PRD 9.4 butir 2)
+
+Bagian yang mengikuti fase lain:
+
+- Ekspor umur utang dan laporan lain dibuat di 6.5. Penilaian vendor dari ketepatan kirim dan mutu dibuat di 6.1.
+- Nota kredit tidak termasuk versi 1 (K-20). Pembatalan pembayaran belum ada (K-132).
 
 ## Fase 6 - Kinerja, dashboard, laporan, demo
 
@@ -136,7 +143,7 @@ Bagian M08 dan PRD 4.6 yang mengikuti fase lain:
 - [ ] 7.3 Ekspor dan impor profil konfigurasi (PRD 9.2)
 - [ ] 7.4 Mekanisme Extensions, versi semantik, CHANGELOG (PRD 9.3)
 - [ ] 7.5 Uji dua instalasi berbeda (PRD 9.4 butir 1)
-- [ ] 7.6 Uji alur PR sampai bayar dengan tiap modul dimatikan (PRD 9.4 butir 2)
+- [ ] 7.6 Ulangi uji 5.13 setelah Kinerja Vendor dan REST API jadi (PRD 9.4 butir 2)
 - [ ] 7.7 Uji instalasi bersih tanpa data demo (PRD 9.4 butir 3)
 
 ## Fase 8 - API, pengerasan, serah terima

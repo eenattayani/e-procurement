@@ -26,4 +26,8 @@ Mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - Tender terbuka dan terbatas dengan jadwal, pendaftaran, aanwijzing, addendum, dan berita acara PDF
 - Penawaran satu atau dua sampul, dibuka oleh dua anggota panitia. Sampul harga hanya terbuka untuk peserta yang lulus evaluasi teknis
 - Pengumuman pemenang, masa sanggah dalam hari kerja, tender gagal dan ulang, serta pencatatan jaminan
+- Kontrak dengan termin, kewajiban, jaminan, addendum, penghentian, batas nilai PO, dan pengingat
+- Penerimaan barang dan jasa: parsial, pemeriksaan mutu, retur, progres per termin, dan BAST PDF
+- Invoice dari portal vendor dengan pencocokan terhadap PO dan penerimaan, toleransi, persetujuan khusus, PPh, pembayaran sebagian atau penuh, dan laporan umur utang
+- Penutupan PO, otomatis saat lunas atau oleh petugas
 - Data demo lewat seeder terpisah

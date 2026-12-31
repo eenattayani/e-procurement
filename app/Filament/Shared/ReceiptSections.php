@@ -23,7 +23,7 @@ final class ReceiptSections
 
         return Section::make(__('Penerimaan'))->schema([
             RepeatableEntry::make('receipt_rows')->hiddenLabel()->state(fn () => $receipts)->placeholder(__('Belum ada penerimaan.'))
-                ->table([TableColumn::make(__('Nomor')), TableColumn::make(__('Tanggal')), TableColumn::make(__('Hasil')), TableColumn::make(__('Berkas')), TableColumn::make(__('Status'))])
+                ->table([TableColumn::make(__('Nomor'))->width('10.5rem'), TableColumn::make(__('Tanggal'))->width('7.5rem'), TableColumn::make(__('Hasil')), TableColumn::make(__('Berkas')), TableColumn::make(__('Status'))->width('8rem')])
                 ->schema([
                     TextEntry::make('number')->label(__('Nomor'))->color($url === null ? null : 'primary')->url($url)->helperText(fn (Receipt $record): ?string => $record->term?->name),
                     TextEntry::make('received_at')->label(__('Tanggal'))->date('d/m/Y', 'UTC'),

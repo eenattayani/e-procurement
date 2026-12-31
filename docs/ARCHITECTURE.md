@@ -275,28 +275,29 @@ Konvensi:
 | `evaluation_results` | package_id, participant_id, sourcing_item_id, administrative_passed, technical_score, price, price_score, final_score, rank | UQ (package_id, participant_id, scope_key) |
 | `awards`, `award_items` | package_id, vendor_id, proposal (urutan usulan), total, reason_not_first, status; sourcing_item_id, quantity, unit_price, discount, total, rank | UQ (package_id, vendor_id, proposal); UQ (award_id, sourcing_item_id) |
 | `tender_objections` | package_id, participant_id, content, response, status, submitted_at, responded_at | IX (package_id, status) |
-| `guarantees` | package_id, owner morph (peserta atau pemenang; kontrak di Fase 5), type (bid/performance), issuer, number, amount, valid_until, status | IX valid_until |
+| `guarantees` | package_id, contract_id, owner morph (peserta, pemenang, atau kontrak), type (bid/performance), issuer, number, amount, valid_until, status | IX valid_until |
 
 ### 4.5 PO sampai kinerja vendor (Fase 3, 5, 6)
 
 | Tabel | Kolom penting | Constraint |
 |---|---|---|
 | `direct_quotes` | requisition_id, vendor_id, amount, quoted_at, recorded_by. Bukti disimpan sebagai berkas privat | CK amount > 0; jumlah minimal diperiksa Action |
-| `purchase_orders` | number, version, vendor_id, source (award/direct), award_id atau requisition_id, subtotal, discount, tax_base, tax_total, total, payment_term_id, delivery_at, is_over_budget, verification_token, status, created_by. Fase 5 menambah contract_id | UQ number, verification_token; CK sumber sesuai source; IX (status, created_at), IX (vendor_id, status) |
+| `purchase_orders` | number, version, vendor_id, source (award/direct), award_id atau requisition_id, subtotal, discount, tax_base, tax_total, total, payment_term_id, delivery_at, is_over_budget, verification_token, status, created_by, contract_id | UQ number, verification_token; CK sumber sesuai source; IX (status, created_at), IX (vendor_id, status) |
 | `purchase_order_versions` | purchase_order_id, version, snapshot (JSON), reason, approved_at, sent_at | UQ (purchase_order_id, version). Vendor dan PDF membaca snapshot |
 | `purchase_order_items` | purchase_order_id, award_item_id, item_id, description, unit_id, quantity, unit_price, discount, line_total, tax_amount, received_quantity, invoiced_quantity | CK quantity > 0 |
-| `purchase_order_item_allocations` | po_item_id, pr_item_id, budget_id, quantity, amount, committed_amount, released_reserve_amount | UQ (po_item_id, pr_item_id) |
+| `purchase_order_item_allocations` | po_item_id, pr_item_id, budget_id, quantity, amount, committed_amount, released_reserve_amount, invoiced_quantity, realized_amount | UQ (po_item_id, pr_item_id) |
 | `document_taxes` | document morph (PO/invoice), tax_id, code, name, rate, base_numerator, base_denominator, kind, base_amount, tax_amount | UQ (document, tax_id); salinan tarif |
 | `contracts` | number, vendor_id, award_id, title, value, current_value, starts_at, ends_at, status | UQ number; IX (status, ends_at); CK ends_at >= starts_at |
 | `contract_terms` | contract_id, sequence, name, percentage, amount, status | UQ (contract_id, sequence); total 100% diperiksa Action |
-| `contract_amendments`, `contract_obligations` | contract_id, number, value_change, new_end_date, status; uraian, due_at | UQ (contract_id, number) |
-| `receipts` | number, po_id, contract_term_id, type (goods/service), delivery_note_number, received_by, received_at, status | UQ number; IX (po_id, status) |
-| `receipt_items` | receipt_id, po_item_id, quantity_received, quantity_accepted, quantity_rejected, nonconformity | UQ (receipt_id, po_item_id); CK accepted + rejected = received |
+| `contract_amendments` | contract_id, number, value_change, new_ends_at, previous_value, previous_ends_at, reason, status, open_key (kolom generated) | UQ (contract_id, number); UQ open_key, satu addendum terbuka per kontrak |
+| `contract_obligations`, `contract_reminders` | sequence, description, due_at, completed_at, completed_by; ends_at, days_before, sent_at | UQ (contract_id, sequence); UQ (contract_id, ends_at, days_before) |
+| `receipts` | number, purchase_order_id, contract_term_id, type (goods/service), delivery_note_number, received_at, inspected_by, posted_by, status, created_by, active_term_key (kolom generated) | UQ number; UQ active_term_key, satu penerimaan berlaku per termin; IX (purchase_order_id, status) |
+| `receipt_items` | receipt_id, po_item_id, quantity_received, quantity_accepted, quantity_rejected, quantity_returned, nonconformity | UQ (receipt_id, po_item_id); CK accepted + rejected = received |
 | `receipt_returns` | receipt_item_id, quantity, reason, returned_at | CK quantity > 0 |
-| `invoices` | number (internal), vendor_invoice_number, vendor_id, po_id, contract_term_id, invoice_date, due_at, tax_base, tax_total, total, withholding_total, payable, paid_total, status | UQ (vendor_id, vendor_invoice_number); IX (status, due_at) |
-| `invoice_items` | invoice_id, po_item_id, quantity, unit_price, line_total | UQ (invoice_id, po_item_id) |
-| `invoice_match_results` | invoice_item_id, quantity_billable, quantity_variance, price_variance, is_matched, checked_at | IX invoice_item_id |
-| `invoice_payments` | invoice_id, amount, paid_at, reference, proof_file_id, recorded_by | UQ (invoice_id, reference); CK amount > 0 |
+| `invoices` | number (internal, saat diajukan), vendor_invoice_number, vendor_id, purchase_order_id, contract_term_id, invoice_date, tax_invoice_number, due_at, tax_base, tax_total, total, withholding_total, payable, paid_total, mismatch_reason, return_reason, status, active_term_key (kolom generated) | UQ number; UQ (vendor_id, vendor_invoice_number); UQ active_term_key; IX (status, due_at); CK paid_total <= payable |
+| `invoice_items` | invoice_id, po_item_id, quantity, unit_price, discount, line_total, tax_amount | UQ (invoice_id, po_item_id) |
+| `invoice_match_results` | invoice_item_id, quantity_billable, quantity_variance, price_variance, is_matched, checked_at | UQ invoice_item_id. Hanya hasil terakhir, riwayatnya di audit |
+| `invoice_payments` | invoice_id, amount, paid_at, reference, bank_account_id, recorded_by. Bukti disimpan sebagai berkas privat | UQ (invoice_id, reference); CK amount > 0 |
 | `performance_criteria` | code, name, weight, is_active | UQ code |
 | `vendor_evaluations`, `vendor_evaluation_scores` | vendor_id, period, total, grade; criterion_id, weight, suggested_score, score | UQ (vendor_id, period); UQ (evaluation_id, criterion_id) |
 
@@ -404,11 +405,13 @@ stateDiagram-v2
   acknowledged --> received
   partially_received --> received
   received --> partially_received : retur
+  partially_received --> acknowledged : semua penerimaan dibatalkan
+  received --> acknowledged : semua penerimaan dibatalkan
   approved --> draft : revisi versi baru
   sent --> draft : revisi versi baru
   acknowledged --> draft : revisi versi baru
   partially_received --> closed : tutup, sisa committed dilepas
-  received --> closed : tagihan selesai
+  received --> closed : lunas, atau ditutup petugas
   draft --> cancelled
   approved --> cancelled
   sent --> cancelled
@@ -423,11 +426,13 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> draft
   draft --> pending_approval
+  draft --> cancelled
   pending_approval --> draft : tolak atau revisi
   pending_approval --> active : Legal lalu Management setuju
   active --> expired : lewat tanggal akhir
   expired --> active : addendum perpanjangan disetujui
   active --> terminated : penghentian
+  expired --> terminated : penghentian
   active --> completed : semua termin selesai
   expired --> completed
   terminated --> [*]
@@ -456,7 +461,11 @@ stateDiagram-v2
   [*] --> draft
   draft --> submitted
   submitted --> verification : Finance mulai memeriksa
-  verification --> mismatch : matching gagal
+  submitted --> mismatch : matching gagal
+  submitted --> draft : dikembalikan
+  submitted --> rejected
+  verification --> mismatch : dicocokkan ulang
+  mismatch --> verification : dicocokkan ulang
   verification --> approved : cocok dan disetujui
   mismatch --> approved : disetujui khusus dengan alasan
   verification --> draft : minta revisi
@@ -469,6 +478,8 @@ stateDiagram-v2
   paid --> [*]
   rejected --> [*]
 ```
+
+Finance memulai verifikasi dan pencocokan dalam satu langkah. Pencocokan diulang di dalam transaksi persetujuan terakhir. Bila penerimaan berubah sehingga hasilnya memburuk, persetujuan ditolak sampai dicocokkan ulang.
 
 ### 5.8 Vendor
 
@@ -540,7 +551,8 @@ sequenceDiagram
 - **Delegasi:** `acted_by` menyimpan penerima delegasi, dan `on_behalf_of_id` menyimpan penyetuju asli. Delegasi tidak berantai.
 - **Revisi:** menutup request lama dan membuat `cycle` baru dari tingkat pertama.
 - **Klik ganda:** `active_key` mencegah dua request aktif, dan kunci baris mencegah dua keputusan pada satu tingkat.
-- **Dikecualikan:** `excluded_user_ids` menyimpan pembuat dan pengaju, sehingga larangan tetap berlaku walau dokumen berpindah tangan.
+- **Dikecualikan:** `excluded_user_ids` menyimpan pembuat dan pengaju, sehingga larangan tetap berlaku walau dokumen berpindah tangan. Untuk invoice isinya adalah semua pencatat penerimaan PO tersebut, dan daftar itu bertambah bila ada penerimaan baru saat persetujuan berjalan (PRD 2 butir 2).
+- **Tingkat tambahan:** modul dapat menambah tingkat setelah matriks. PO yang melewati anggaran menambah Finance, dan invoice yang tidak cocok menambah Procurement Manager.
 - **Hak baca:** penyetuju dapat membaca dokumen dan lampirannya lewat halaman persetujuan walau tidak memiliki izin modulnya.
 - **Pengingat:** jadwal harian memeriksa `due_at`. Pengingat hanya mengirim notifikasi dan tidak mengubah keputusan.
 
@@ -569,6 +581,8 @@ Aturan:
 6. Pada mode peringatan, kelebihan anggaran menambahkan tingkat approval Finance.
 7. Perintah `budget:reconcile` membandingkan saldo dengan jumlah mutasi dan melaporkan selisih tanpa memperbaiki diam-diam.
 8. Nilai yang dibukukan sudah termasuk pajak penambah (K-05). PPh pemotong tidak mengurangi realisasi.
+
+9. Invoice memindahkan komitmen menurut jumlah yang ditagih. Bila harganya di atas PO, kelebihannya diperiksa terhadap saldo tersedia seperti butir 2.
 
 Contoh uji: alokasi 100 juta. PR 40 juta disetujui, tersedia 60. PO 36 juta untuk seluruh PR, tersedia 64. Invoice 20 juta disetujui, tersedia tetap 64. PO ditutup dengan sisa 16 juta, tersedia 80.
 
@@ -629,7 +643,7 @@ sequenceDiagram
 ## 10. Produk untuk banyak klien
 
 - **Pengaturan bertipe:** definisi (kunci, tipe, default, validasi, grup) ada di kode, dan hanya nilai yang berbeda disimpan di `settings`. Kunci tak dikenal ditolak. Nilai rahasia seperti kata sandi SMTP dienkripsi dan tidak ikut ekspor profil.
-- **Sakelar modul:** `Modules::isEnabled()` untuk Planning, E-Tendering, Kontrak, Kinerja Vendor, dan REST API. Mematikan E-Tendering menampilkan daftar tender yang masih berjalan. Peringatan serupa untuk modul lain dibuat bersama modulnya.
+- **Sakelar modul:** `Modules::isEnabled()` untuk Planning, E-Tendering, Kontrak, Kinerja Vendor, dan REST API. Sebelum E-Tendering atau Kontrak dimatikan, layar menampilkan tender atau kontrak yang masih berjalan. Peringatan serupa untuk modul lain dibuat bersama modulnya.
 - **Field tambahan:** nilai disimpan bertipe agar dapat diurutkan dan diekspor.
 - **Template:** hanya mengganti placeholder dari daftar yang diizinkan, dengan escape HTML. Blade tidak pernah dijalankan dari isi database.
 - **Extensions:** penyedia layanan klien didaftarkan lewat konfigurasi `.env`. Kode inti hanya menyediakan event dan interface.

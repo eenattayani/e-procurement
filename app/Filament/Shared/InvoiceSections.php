@@ -2,6 +2,7 @@
 
 namespace App\Filament\Shared;
 
+use App\Domain\Invoicing\Enums\InvoiceFileKind;
 use App\Domain\Invoicing\Models\Invoice;
 use App\Domain\Invoicing\Models\InvoiceItem;
 use App\Domain\Invoicing\Models\InvoicePayment;
@@ -37,6 +38,12 @@ final class InvoiceSections
         return $forVendor
             ? TextEntry::make('status')->label(__('Status'))->badge()->formatStateUsing(fn ($state): string => $state->vendorLabel())->color(fn ($state): string => $state->vendorColor())
             : Display::badgeEntry('status');
+    }
+
+    /** @return list<TextEntry> Satu isian per jenis, agar invoice dan faktur pajak tidak tertukar */
+    public static function files(): array
+    {
+        return array_map(fn (InvoiceFileKind $kind): TextEntry => Display::files($kind->value, fn (Invoice $record) => array_filter([$record->file($kind)]))->label($kind->label()), InvoiceFileKind::cases());
     }
 
     public static function items(Invoice $invoice, bool $forVendor): Section

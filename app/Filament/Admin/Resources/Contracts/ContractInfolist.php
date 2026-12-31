@@ -71,7 +71,7 @@ final class ContractInfolist
             ]),
             Section::make(__('Addendum'))->schema([
                 RepeatableEntry::make('amendment_rows')->hiddenLabel()->state(fn () => $contract->amendments()->with(['files', 'approvalRequests'])->get())->placeholder(__('Belum ada addendum.'))
-                    ->table([TableColumn::make(__('Nomor')), TableColumn::make(__('Perubahan nilai')), TableColumn::make(__('Tanggal akhir baru')), TableColumn::make(__('Alasan')), TableColumn::make(__('Berkas')), TableColumn::make(__('Status'))])
+                    ->table([TableColumn::make(__('Nomor')), TableColumn::make(__('Selisih nilai')), TableColumn::make(__('Akhir baru'))->width('7.5rem'), TableColumn::make(__('Alasan')), TableColumn::make(__('Berkas')), TableColumn::make(__('Status'))->width('12rem')])
                     ->schema([
                         TextEntry::make('number')->label(__('Nomor')), Display::moneyEntry('value_change', __('Perubahan nilai')), TextEntry::make('new_ends_at')->label(__('Tanggal akhir baru'))->date('d/m/Y', 'UTC')->placeholder('-'),
                         TextEntry::make('reason')->label(__('Alasan')), Display::files('file_links', fn (ContractAmendment $record) => $record->files), Display::badgeEntry('status'),

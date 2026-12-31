@@ -46,7 +46,7 @@ Akun internal: `admin`, `requester`, `head`, `requester2`, `head2`, `officer`, `
 
 `requester` dan `head` berada di divisi Teknologi Informasi, sedangkan `requester2` dan `head2` di divisi Operasional.
 
-Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, dan PO di setiap tahap yang tersedia. Tender aktif, tender yang siap dibuka, dan tender dengan sanggahan dapat langsung dicoba.
+Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender, PO, kontrak, penerimaan, dan invoice di setiap tahap yang tersedia. Tender aktif, kontrak yang hampir berakhir, penerimaan yang menunggu pengesahan, dan invoice yang tidak cocok dapat langsung dicoba.
 
 ## Jadwal
 
@@ -58,6 +58,8 @@ Seeder demo hanya untuk database yang masih kosong. Isinya mencakup RFQ, tender,
 | `vendors:update-blacklists` | Memulai dan mengakhiri blacklist sesuai tanggalnya |
 | `sourcing:close-due` | Menutup RFQ dan tender yang melewati batas waktu, setiap menit. Penawaran terlambat tetap ditolak walau jadwal ini mati |
 | `tenders:complete-due` | Menyelesaikan tender yang masa sanggahnya habis dan semua sanggahannya terjawab, setiap 10 menit |
+| `contracts:expire` | Menandai kontrak yang melewati tanggal akhir |
+| `contracts:remind` | Mengingatkan kontrak yang akan berakhir, default 90, 30, dan 7 hari sebelumnya |
 | `approvals:remind` | Mengingatkan persetujuan yang lewat batas waktu |
 | `budget:reconcile` | Membandingkan saldo anggaran dengan mutasinya. Selisih dilaporkan, tidak diperbaiki otomatis |
 

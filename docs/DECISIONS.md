@@ -109,7 +109,7 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-63 | Letak tingkat Finance pada mode peringatan anggaran | Ditambahkan di akhir, hanya bila PR melebihi sisa saat diajukan | DEFAULT |
 | K-64 | Anggaran cukup saat diajukan tetapi habis saat disetujui | Persetujuan terakhir dibatalkan dengan pesan, dan PR tetap menunggu. Pada mode peringatan, PR harus diminta revisi agar melewati Finance | DEFAULT |
 | K-65 | Siapa yang boleh membatalkan PR | Draft dan revisi: pemohon. PR disetujui: pemohon atau tim pengadaan, dengan alasan. PR yang sedang berjalan tidak dapat dibatalkan pemohon, tetapi dapat ditolak atau diminta revisi | DEFAULT |
-| K-66 | Realisasi pada laporan rencana | Dihitung dari PR yang disetujui, pada bulan tanggal dibutuhkan. Nilai PO disetujui ditampilkan sebagai pembanding pada bulan yang sama. Nilai invoice menyusul di Fase 5 | DEFAULT |
+| K-66 | Realisasi pada laporan rencana | Dihitung dari PR yang disetujui, pada bulan tanggal dibutuhkan. Nilai PO dan invoice yang disetujui ditampilkan sebagai pembanding pada bulan yang sama | DEFAULT |
 | K-67 | Pencabutan blacklist sebelum waktunya | Membutuhkan izin `vendors.lift_blacklist` (default Procurement Manager) dan alasan. Vendor menjadi `inactive` (K-27) | DEFAULT |
 | K-68 | Alasan blacklist di email vendor | Tidak disertakan. Vendor diminta menghubungi perusahaan | DEFAULT |
 | K-69 | Penggabungan item dari beberapa PR | Barang katalog dengan satuan dan spesifikasi yang sama digabung otomatis. Seluruh sisa item PR ikut masuk paket dan ditahan sejak draft, sehingga satu item tidak masuk dua RFQ | DEFAULT |
@@ -156,6 +156,27 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-110 | Kapan item tanpa pemenang kembali ke PR | Setelah tender selesai, karena sanggahan masih dapat mengubah hasil | DEFAULT |
 | K-111 | Kapan jaminan boleh dicatat | Jaminan penawaran setelah pembukaan, karena catatan lebih awal menunjukkan siapa yang menawar. Jaminan pelaksanaan untuk pemenang yang sudah disetujui | DEFAULT |
 | K-112 | Tender berjalan saat modul dimatikan | Hilang dari semua layar, unduhan, Action, dan jadwal, tetapi datanya utuh dan pulih saat diaktifkan. PO yang sudah dibuat tetap berjalan | DEFAULT |
+| K-113 | Nilai kontrak | Termasuk pajak, sehingga dapat dibandingkan langsung dengan total PO | DEFAULT |
+| K-114 | PO yang mengurangi nilai kontrak | Semua PO yang tidak batal, termasuk draft. PO yang ditutup hanya dihitung sebesar yang sudah ditagih | DEFAULT |
+| K-115 | Jumlah kontrak per pemenang | Satu yang berlaku. PO dari kontrak hasil tender harus berasal dari pemenang yang sama. Kontrak tanpa pemenang (payung) boleh | DEFAULT |
+| K-116 | Draft kontrak yang tidak jadi | Dibatalkan dengan status `cancelled`, bukan dihapus | DEFAULT |
+| K-117 | Bentuk addendum | Langsung diajukan beserta dokumennya, tanpa draft. Penyetujunya ditentukan dari nilai kontrak setelah addendum | DEFAULT |
+| K-118 | Penghentian kontrak | Hanya Legal, wajib beralasan. PO yang sudah berjalan tidak ikut batal | DEFAULT |
+| K-119 | Penerima pengingat kontrak | Pihak internal. Vendor tidak dikirimi pengingat | DEFAULT |
+| K-120 | Cara menerima PO | Per termin atau per jumlah, tidak dicampur pada satu PO. Bila modul Kontrak dimatikan, sisanya diterima per jumlah | DEFAULT |
+| K-121 | Penerimaan per termin | Jumlahnya dihitung dari persentase termin, dan termin terakhir mengambil sisanya. Diterima penuh dan tidak dapat diretur, tetapi dapat dibatalkan selama belum ditagih | DEFAULT |
+| K-122 | Barang yang datang melebihi pesanan | Tetap dicatat sesuai yang datang, dan kelebihannya wajib ditolak saat pemeriksaan | DEFAULT |
+| K-123 | Penerimaan yang dilihat vendor | Hanya yang sudah disahkan | DEFAULT |
+| K-124 | Vendor menagih jumlah atau harga yang berbeda | Boleh sampai jumlah pesanan. Selisihnya tidak menolak pengajuan, tetapi terlihat Finance saat pencocokan (PRD 4.7) | DEFAULT |
+| K-125 | Beberapa invoice berebut jumlah yang sama | Yang lebih dulu diajukan didahulukan saat menghitung jumlah yang dapat ditagih | DEFAULT |
+| K-126 | Finance memeriksa sekaligus menyetujui | Boleh, karena pembuat invoice adalah vendor. Yang dilarang adalah siapa pun yang mencatat, memeriksa, mengesahkan, meretur, atau membatalkan penerimaan PO itu, termasuk lewat delegasi. Klien yang ingin dua orang dapat menambah tingkat di matriks | DEFAULT |
+| K-127 | Arah sebaliknya dari larangan itu | Penyetuju invoice juga tidak boleh mencatat penerimaan PO yang sama setelahnya | DEFAULT |
+| K-128 | Hasil pencocokan di portal vendor | Tidak ditampilkan. Vendor hanya melihat bahwa invoicenya sedang diperiksa, dan alasan bila dikembalikan atau ditolak | DEFAULT |
+| K-129 | Nomor invoice yang ditolak | Tetap terpakai. Vendor membuat invoice baru dengan nomor lain. Draft yang belum pernah diajukan boleh dihapus | DEFAULT |
+| K-130 | Awal hitungan jatuh tempo | Sejak invoice terakhir diajukan lengkap. Dapat diganti menjadi tanggal invoice di pengaturan | DEFAULT |
+| K-131 | Penetapan PPh | Oleh Finance saat mengajukan persetujuan. PPh yang sama dengan PO memakai tarif PO | DEFAULT |
+| K-132 | Koreksi pembayaran | Belum ada pembatalan pembayaran. Pembayaran hanya ke rekening vendor yang terverifikasi, dan bukti bayarnya hanya terlihat di panel internal | DEFAULT |
+| K-133 | Kapan PO ditutup | Otomatis saat diterima penuh dan lunas, atau oleh petugas dengan alasan. Jumlah yang tidak dikirim tidak kembali ke PR. Barang pengganti sesudahnya memerlukan PO baru | DEFAULT |
 
 ## C. Risiko
 
