@@ -76,22 +76,7 @@ final readonly class ReportFilter
     /** @return list<int>|null Kategori terpilih beserta seluruh turunannya */
     public function categoryIds(): ?array
     {
-        if ($this->categoryId === null) {
-            return null;
-        }
-
-        $parents = Category::query()->toBase()->pluck('parent_id', 'id');
-        $ids = [$this->categoryId];
-
-        for ($index = 0; $index < count($ids); $index++) {
-            foreach ($parents->filter(fn (mixed $parent): bool => (int) $parent === $ids[$index])->keys() as $child) {
-                if (! in_array((int) $child, $ids, true)) {
-                    $ids[] = (int) $child;
-                }
-            }
-        }
-
-        return $ids;
+        return $this->categoryId === null ? null : Category::withDescendants($this->categoryId);
     }
 
     /** Tanpa ini nominal dokumen dipakai utuh. Dengan ini hanya bagian yang cocok yang dihitung. */

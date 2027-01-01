@@ -80,7 +80,7 @@ enum Permission: string
             self::RequisitionsView => __('Melihat PR divisi sendiri'),
             self::RequisitionsViewAll => __('Melihat PR semua divisi'),
             self::RequisitionsCreate => __('Membuat PR untuk divisi sendiri'),
-            self::RequisitionsProcess => __('Mengusulkan metode dan membatalkan PR yang disetujui'),
+            self::RequisitionsProcess => __('Mengusulkan metode, membatalkan PR yang disetujui, dan menutup sisa PR'),
             self::SourcingView => __('Melihat semua paket RFQ'),
             self::SourcingManage => __('Mengelola RFQ, membuka penawaran, dan mengusulkan pemenang'),
             self::EvaluationScore => __('Menilai penawaran pada paket yang ditugaskan'),

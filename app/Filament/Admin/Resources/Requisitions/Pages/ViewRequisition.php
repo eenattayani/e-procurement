@@ -6,6 +6,7 @@ use App\Domain\Approval\Enums\ApprovalStatus;
 use App\Domain\Approval\Models\ApprovalRequest;
 use App\Domain\Ordering\Models\PurchaseOrder;
 use App\Domain\Requisition\Actions\CancelRequisition;
+use App\Domain\Requisition\Actions\CloseRequisitionRemainder;
 use App\Domain\Requisition\Actions\CopyRequisition;
 use App\Domain\Requisition\Actions\RequestMethodChange;
 use App\Domain\Requisition\Actions\SubmitRequisition;
@@ -65,6 +66,14 @@ class ViewRequisition extends ViewRecord
                     Notification::make()->success()->title(__('PR disalin'))->send();
                     $this->redirect(RequisitionResource::getUrl('edit', ['record' => $copy]));
                 }),
+            Action::make('closeRemainder')->label(__('Tutup sisa PR'))->color('gray')->authorize('closeRemainder')
+                // Selama pengadaan masih berjalan dan belum ada yang dipesan, tidak ada sisa yang dapat ditutup.
+                ->visible(fn (PurchaseRequisition $record): bool => $record->status === RequisitionStatus::PartiallyOrdered || ($record->status === RequisitionStatus::InSourcing && app(CloseRequisitionRemainder::class)->problems($record) === []))
+                ->modalDescription(fn (PurchaseRequisition $record): string => $record->status === RequisitionStatus::PartiallyOrdered
+                    ? __('Jumlah yang belum dipesan tidak dapat dipesan lagi, dan cadangan anggarannya dilepas. PO yang sudah disetujui tidak berubah.')
+                    : __('Belum ada yang dipesan dari PR ini. PR akan dibatalkan dan seluruh cadangan anggarannya dilepas.'))
+                ->schema([Textarea::make('reason')->label(__('Alasan'))->required()->maxLength(500)])
+                ->action(fn (PurchaseRequisition $record, array $data) => $this->perform($record, fn () => app(CloseRequisitionRemainder::class)->execute(auth()->user(), $record, $data['reason']), __('Sisa PR ditutup'))),
             Action::make('cancel')->label(__('Batalkan'))->color('danger')->authorize('cancel')
                 ->modalDescription(fn (PurchaseRequisition $record): string => $record->status === RequisitionStatus::Approved ? __('Anggaran yang dicadangkan untuk PR ini akan dilepas.') : __('PR yang dibatalkan tidak dapat diaktifkan kembali.'))
                 ->schema([Textarea::make('reason')->label(__('Alasan'))->required()->maxLength(500)])

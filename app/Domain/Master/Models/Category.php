@@ -32,6 +32,23 @@ class Category extends Model
         return ['type' => ItemType::class, 'is_active' => 'boolean'];
     }
 
+    /** @return list<int> Kategori ini beserta seluruh turunannya */
+    public static function withDescendants(int $id): array
+    {
+        $parents = self::query()->toBase()->pluck('parent_id', 'id');
+        $ids = [$id];
+
+        for ($index = 0; $index < count($ids); $index++) {
+            foreach ($parents->filter(fn (mixed $parent): bool => (int) $parent === $ids[$index])->keys() as $child) {
+                if (! in_array((int) $child, $ids, true)) {
+                    $ids[] = (int) $child;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
     /** @return BelongsTo<self, $this> */
     public function parent(): BelongsTo
     {

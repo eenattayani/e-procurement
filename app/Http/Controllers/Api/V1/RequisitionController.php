@@ -71,6 +71,7 @@ class RequisitionController extends ReadController
                 'estimated_price' => Field::money(__('Estimasi harga satuan')),
                 'estimated_total' => Field::money(__('Estimasi termasuk pajak')),
                 'ordered_quantity' => Field::decimal(__('Jumlah yang sudah dipesan')),
+                'closed_quantity' => Field::decimal(__('Jumlah yang tidak jadi dipesan dan sudah ditutup')),
             ]),
             'custom_fields' => Field::customFields(),
         ];

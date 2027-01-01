@@ -53,6 +53,12 @@ enum RequisitionStatus: string implements Badgeable
         return [self::Approved, self::InSourcing, self::PartiallyOrdered, self::Ordered];
     }
 
+    /** Status saat sebagian jumlahnya dapat tertinggal tanpa dipesan. */
+    public function canCloseRemainder(): bool
+    {
+        return in_array($this, [self::InSourcing, self::PartiallyOrdered], true);
+    }
+
     /** @return list<self> */
     public function allowedTransitions(): array
     {

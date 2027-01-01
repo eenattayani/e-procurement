@@ -38,3 +38,28 @@ it('membukukan komitmen beberapa PO dari satu PR yang disetujui bersamaan', func
         ->and($this->market->budget->refresh()->only(['reserved', 'committed']))->toBe(['reserved' => '0.00', 'committed' => '3600000.00'])
         ->and(app(BudgetLedger::class)->discrepancies())->toBe([]);
 });
+
+it('menutup sisa PR satu kali saat ditutup beberapa kali bersamaan', function () {
+    $this->market->quote($this->requisition);
+    $this->market->approvedOrder($this->market->directOrder($this->requisition, [['1', '1000000']]));
+    $results = runTogether('close-remainder.php', array_fill(0, 4, [(string) $this->market->office->officer->id, (string) $this->requisition->id]));
+
+    expect(array_keys($results, 'ditutup', true))->toHaveCount(1, implode(' | ', $results))
+        ->and($this->requisition->items()->sole()->closed_quantity)->toBe('3.0000')
+        ->and($this->market->budget->refresh()->only(['reserved', 'committed']))->toBe(['reserved' => '0.00', 'committed' => '1000000.00'])
+        ->and(app(BudgetLedger::class)->discrepancies())->toBe([]);
+});
+
+it('tidak menutup sisa yang sedang diambil PO lain pada saat bersamaan', function () {
+    $this->market->quote($this->requisition);
+    $this->market->approvedOrder($this->market->directOrder($this->requisition, [['1', '1000000']]));
+    $close = [(string) $this->market->office->officer->id, (string) $this->requisition->id];
+    $order = [...$close, base64_encode((string) json_encode($this->market->directData($this->requisition, [['3', '1000000']])))];
+    $results = runTogether('close-remainder.php', [$close, $order, $close, $order]);
+    $item = $this->requisition->items()->sole();
+    $ordered = (string) PurchaseOrderAllocation::query()->sum('quantity');
+
+    expect(array_intersect($results, ['ditutup', 'dipesan']))->toHaveCount(1, implode(' | ', $results))
+        ->and([$item->closed_quantity, $ordered])->toBeIn([['3.0000', '1.0000'], ['0.0000', '4.0000']])
+        ->and(app(BudgetLedger::class)->discrepancies())->toBe([]);
+});

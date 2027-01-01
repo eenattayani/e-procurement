@@ -71,7 +71,7 @@ class PlanRealizationReport extends Report
                 ->when($filter->from, fn (Builder $q) => $q->where('fiscal_year', '>=', $filter->from?->year))
                 ->when($filter->to, fn (Builder $q) => $q->where('fiscal_year', '<=', $filter->to?->year))
                 ->when($filter->divisionId, fn (Builder $q, int $id) => $q->where('division_id', $id)))
-            ->when($filter->categoryId, fn (Builder $q, int $id) => $q->where('category_id', $id))
+            ->when($filter->categoryId !== null, fn (Builder $q) => $q->whereIn('category_id', $filter->categoryIds() ?? []))
             ->orderBy('planned_month')->orderBy('id');
     }
 }

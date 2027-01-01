@@ -46,7 +46,7 @@ class ApprovePurchaseOrder extends OrderAction
                 $item = $prItems->get($allocation->pr_item_id);
                 $ordered = Quantity::add($item->ordered_quantity, $allocation->quantity);
 
-                if (Quantity::compare($ordered, $item->quantity) > 0) {
+                if (Quantity::compare($ordered, $item->neededQuantity()) > 0) {
                     throw new BusinessRuleException(__('Jumlah ":item" melebihi sisa PR.', ['item' => $item->description]));
                 }
 

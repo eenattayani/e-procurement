@@ -65,7 +65,8 @@ final class RequisitionInfolist
                     ])
                     ->schema([
                         TextEntry::make('description')->label(__('Uraian'))->helperText(fn (PurchaseRequisitionItem $record): string => implode(' - ', array_filter([$record->category?->name, $record->specification]))),
-                        TextEntry::make('quantity')->label(__('Jumlah'))->state(fn (PurchaseRequisitionItem $record): string => Quantity::format($record->quantity).' '.$record->unit?->name),
+                        TextEntry::make('quantity')->label(__('Jumlah'))->state(fn (PurchaseRequisitionItem $record): string => Quantity::format($record->quantity).' '.$record->unit?->name)
+                            ->helperText(fn (PurchaseRequisitionItem $record): ?string => Quantity::compare($record->closed_quantity, '0') > 0 ? __(':quantity tidak jadi dipesan', ['quantity' => Quantity::format($record->closed_quantity)]) : null),
                         Display::moneyEntry('estimated_price', __('Harga satuan')),
                         Display::moneyEntry('estimated_total', __('Total')),
                         TextEntry::make('planItem.name')->label(__('Rencana'))->placeholder(__('Di luar rencana')),

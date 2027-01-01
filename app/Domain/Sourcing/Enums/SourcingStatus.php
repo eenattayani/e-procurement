@@ -61,6 +61,12 @@ enum SourcingStatus: string implements Badgeable
         };
     }
 
+    /** Hasilnya sudah final. Tender yang baru menetapkan pemenang masih menunggu masa sanggah. */
+    public function isSettled(SourcingType $type): bool
+    {
+        return in_array($this, [self::Completed, self::Failed, self::Cancelled], true) || ($this === self::Awarded && $type === SourcingType::Rfq);
+    }
+
     /** Status sejak dipublikasikan sampai hasil evaluasi, saat panitia bekerja. */
     public function isCommitteePhase(): bool
     {

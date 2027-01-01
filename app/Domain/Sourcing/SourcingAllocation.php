@@ -18,6 +18,7 @@ use App\Support\Modules\Module;
 use App\Support\Modules\Modules;
 use App\Support\Money\Quantity;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Mengambil jumlah dari item PR ke paket dan mengembalikannya. Satu jumlah tidak pernah berada di dua paket.
@@ -30,7 +31,7 @@ class SourcingAllocation
     /** @return Builder<PurchaseRequisitionItem> Item PR yang masih dapat dimasukkan ke paket jenis ini */
     public function availableItems(SourcingType $type = SourcingType::Rfq): Builder
     {
-        return PurchaseRequisitionItem::query()->whereColumn('sourced_quantity', '<', 'quantity')
+        return PurchaseRequisitionItem::query()->whereRaw('sourced_quantity + closed_quantity < quantity')
             ->whereHas('requisition', fn (Builder $requisition) => $requisition
                 ->whereIn('status', [RequisitionStatus::Approved, RequisitionStatus::InSourcing, RequisitionStatus::PartiallyOrdered])
                 ->whereIn('method', $this->methods($type))
@@ -39,7 +40,7 @@ class SourcingAllocation
 
     public function available(PurchaseRequisitionItem $item): string
     {
-        return Quantity::subtract($item->quantity, $item->sourced_quantity);
+        return Quantity::subtract($item->neededQuantity(), $item->sourced_quantity);
     }
 
     /**
@@ -72,7 +73,7 @@ class SourcingAllocation
 
             foreach ($group as $item) {
                 $line->sources()->save((new SourcingItemSource)->forceFill(['pr_item_id' => $item->id, 'quantity' => $this->available($item)]));
-                $item->forceFill(['sourced_quantity' => $item->quantity])->save();
+                $item->forceFill(['sourced_quantity' => $item->neededQuantity()])->save();
             }
         }
 
@@ -93,7 +94,31 @@ class SourcingAllocation
      */
     public function release(SourcingPackage $package, ?array $sourcingItemIds = null, ?string $note = null): void
     {
-        $sources = SourcingItemSource::query()->whereIn('sourcing_item_id', $package->items()->when($sourcingItemIds !== null, fn (Builder $query) => $query->whereKey($sourcingItemIds))->select('id'))->orderBy('pr_item_id')->get();
+        $this->releaseSources(SourcingItemSource::query()->whereIn('sourcing_item_id', $package->items()->when($sourcingItemIds !== null, fn (Builder $query) => $query->whereKey($sourcingItemIds))->select('id'))->orderBy('pr_item_id')->get(), $note);
+    }
+
+    /** Mengembalikan jumlah yang sudah dimenangkan tetapi tidak jadi dipesan, dari semua paket PR ini yang sudah selesai. */
+    public function releaseSettled(PurchaseRequisition $requisition, ?string $note = null): void
+    {
+        $this->releaseSources($this->sourcesOf($requisition)->get(), $note);
+    }
+
+    /** @return Collection<int, SourcingPackage> Paket yang masih berjalan dan memuat item PR ini */
+    public function unsettledPackages(PurchaseRequisition $requisition): Collection
+    {
+        return SourcingPackage::query()->whereHas('items.sources', fn (Builder $sources) => $sources->whereIn('pr_item_id', $requisition->items()->select('id')))
+            ->orderBy('id')->get()->filter(fn (SourcingPackage $package): bool => ! $package->status->isSettled($package->type))->values();
+    }
+
+    /** @return Builder<SourcingItemSource> */
+    private function sourcesOf(PurchaseRequisition $requisition): Builder
+    {
+        return SourcingItemSource::query()->whereIn('pr_item_id', $requisition->items()->select('id'))->orderBy('pr_item_id')->orderBy('id');
+    }
+
+    /** @param Collection<int, SourcingItemSource> $sources */
+    private function releaseSources(Collection $sources, ?string $note): void
+    {
         $items = $this->progress->lockAll($sources->map(fn (SourcingItemSource $source): int => $source->pr_item_id));
 
         foreach ($sources as $source) {

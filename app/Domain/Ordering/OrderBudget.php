@@ -98,11 +98,10 @@ class OrderBudget
     {
         /** @var PurchaseRequisitionItem $item */
         $item = $prItems->get($allocation->pr_item_id);
-        $reserved = Money::of($item->estimated_total);
         $released = Money::of((string) PurchaseOrderAllocation::query()->where('pr_item_id', $item->id)->lockForUpdate()->sum('released_reserve_amount'));
 
-        return Quantity::compare(Quantity::add($item->ordered_quantity, $allocation->quantity), $item->quantity) >= 0
-            ? $reserved->subtract($released)
-            : $reserved->portion($allocation->quantity, $item->quantity);
+        return Quantity::compare(Quantity::add($item->ordered_quantity, $allocation->quantity), $item->neededQuantity()) >= 0
+            ? $item->remainingEstimate()->subtract($released)
+            : Money::of($item->estimated_total)->portion($allocation->quantity, $item->quantity);
     }
 }

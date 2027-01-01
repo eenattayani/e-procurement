@@ -8,6 +8,8 @@ use App\Domain\Master\Models\Item;
 use App\Domain\Master\Models\Unit;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Support\Audit\Auditable;
+use App\Support\Money\Money;
+use App\Support\Money\Quantity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $estimated_total
  * @property string $sourced_quantity
  * @property string $ordered_quantity
+ * @property string $closed_quantity Tidak jadi dipesan
+ * @property string $closed_amount Cadangan anggaran yang dilepas bersamanya
  */
 class PurchaseRequisitionItem extends Model
 {
@@ -36,14 +40,31 @@ class PurchaseRequisitionItem extends Model
 
     protected $fillable = ['sequence', 'plan_item_id', 'budget_id', 'item_id', 'category_id', 'description', 'specification', 'unit_id', 'quantity', 'estimated_price'];
 
-    protected $attributes = ['plan_item_id' => null, 'budget_id' => null, 'item_id' => null, 'specification' => null, 'sourced_quantity' => '0', 'ordered_quantity' => '0'];
+    protected $attributes = ['plan_item_id' => null, 'budget_id' => null, 'item_id' => null, 'specification' => null, 'sourced_quantity' => '0', 'ordered_quantity' => '0', 'closed_quantity' => '0', 'closed_amount' => '0'];
 
     protected function casts(): array
     {
         return [
             'sequence' => 'integer', 'quantity' => 'decimal:4', 'estimated_price' => 'decimal:2', 'estimated_subtotal' => 'decimal:2',
-            'estimated_tax' => 'decimal:2', 'estimated_total' => 'decimal:2', 'sourced_quantity' => 'decimal:4', 'ordered_quantity' => 'decimal:4',
+            'estimated_tax' => 'decimal:2', 'estimated_total' => 'decimal:2', 'sourced_quantity' => 'decimal:4', 'ordered_quantity' => 'decimal:4', 'closed_quantity' => 'decimal:4', 'closed_amount' => 'decimal:2',
         ];
+    }
+
+    /** Jumlah yang masih dibutuhkan, di luar sisa yang ditutup. */
+    public function neededQuantity(): string
+    {
+        return Quantity::subtract($this->quantity, $this->closed_quantity);
+    }
+
+    /** Jumlah yang belum ada di PO yang disetujui. */
+    public function openQuantity(): string
+    {
+        return Quantity::subtract($this->neededQuantity(), $this->ordered_quantity);
+    }
+
+    public function remainingEstimate(): Money
+    {
+        return Money::of($this->estimated_total)->subtract(Money::of($this->closed_amount));
     }
 
     /** @return BelongsTo<PurchaseRequisition, $this> */

@@ -183,7 +183,7 @@ final class PackageForm
             ->where(fn (Builder $query) => $query->whereIn('id', $available->select('id'))->orWhereIn('id', $own))
             ->orderBy('requisition_id')->orderBy('sequence')->limit(500)->get()->toBase()
             ->mapWithKeys(fn (PurchaseRequisitionItem $item): array => [$item->id => implode(' - ', [
-                $item->requisition?->number, $item->description, Quantity::format(in_array($item->id, $own, true) ? $item->quantity : Quantity::subtract($item->quantity, $item->sourced_quantity)).' '.$item->unit?->name,
+                $item->requisition?->number, $item->description, Quantity::format(in_array($item->id, $own, true) ? $item->neededQuantity() : Quantity::subtract($item->neededQuantity(), $item->sourced_quantity)).' '.$item->unit?->name,
                 $item->category?->name, $item->requisition?->division?->name,
             ])])->all();
     }

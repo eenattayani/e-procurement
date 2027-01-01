@@ -34,7 +34,7 @@ class RequisitionUsage
             ->join('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_requisition_items.requisition_id')
             ->whereIn('purchase_requisitions.status', RequisitionStatus::consuming())
             ->whereColumn('used_items.lineage', 'procurement_plan_items.lineage')
-            ->selectRaw('COALESCE(SUM(purchase_requisition_items.estimated_total), 0)');
+            ->selectRaw('COALESCE(SUM(purchase_requisition_items.estimated_total - purchase_requisition_items.closed_amount), 0)');
     }
 
     /**

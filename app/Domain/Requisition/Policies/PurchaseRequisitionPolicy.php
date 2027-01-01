@@ -58,6 +58,11 @@ class PurchaseRequisitionPolicy extends DivisionScopedPolicy
             && ($isRequester || ($record->status === RequisitionStatus::Approved && $this->allows($actor, Permission::RequisitionsProcess)));
     }
 
+    public function closeRemainder(Authenticatable $actor, PurchaseRequisition $record): bool
+    {
+        return $this->allows($actor, Permission::RequisitionsProcess) && $record->status->canCloseRemainder();
+    }
+
     public function changeMethod(Authenticatable $actor, PurchaseRequisition $record): bool
     {
         return $this->allows($actor, Permission::RequisitionsProcess) && $record->status === RequisitionStatus::Approved;

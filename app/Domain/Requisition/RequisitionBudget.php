@@ -44,8 +44,23 @@ class RequisitionBudget
 
         foreach ($requisition->items()->get() as $item) {
             $this->ledger->post(
-                (int) $item->budget_id, BudgetEntryType::ReserveRelease, ['reserved' => Money::zero()->subtract(Money::of($item->estimated_total))], $requisition,
+                (int) $item->budget_id, BudgetEntryType::ReserveRelease, ['reserved' => Money::zero()->subtract($item->remainingEstimate())], $requisition,
                 "pr_release:{$requisition->id}:{$item->id}", $item->id, $reason,
+            );
+        }
+    }
+
+    /** @param array<int, Money> $amounts Cadangan yang dilepas per item */
+    public function releaseClosed(PurchaseRequisition $requisition, array $amounts, string $reason): void
+    {
+        $items = $requisition->items()->whereKey(array_keys($amounts))->get();
+        $this->ledger->lock($items->pluck('budget_id'));
+
+        foreach ($items as $item) {
+            // Jumlah yang ditutup hanya bertambah, sehingga setiap penutupan punya kunci sendiri.
+            $this->ledger->post(
+                (int) $item->budget_id, BudgetEntryType::ReserveRelease, ['reserved' => Money::zero()->subtract($amounts[$item->id])], $requisition,
+                "pr_close:{$requisition->id}:{$item->id}:{$item->closed_quantity}", $item->id, $reason,
             );
         }
     }

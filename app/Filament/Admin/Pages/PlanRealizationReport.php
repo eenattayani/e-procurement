@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Domain\Administration\Models\Division;
+use App\Domain\Master\Models\Category;
 use App\Domain\Planning\Models\ProcurementPlan;
 use App\Domain\Planning\Models\ProcurementPlanItem;
 use App\Domain\Planning\PlanRealization;
@@ -130,7 +131,8 @@ class PlanRealizationReport extends Page implements HasTable
                 SelectFilter::make('division_id')->label(__('Divisi'))->searchable()
                     ->options(fn (): array => Division::query()->whereIn('id', ProcurementPlan::divisionsVisibleTo(auth()->user()))->orderBy('name')->pluck('name', 'id')->all())
                     ->query(fn (Builder $query, array $data): Builder => $query->when($data['value'] ?? null, fn (Builder $q, mixed $id) => $q->whereRelation('plan', 'division_id', (int) $id))),
-                SelectFilter::make('category_id')->label(__('Kategori'))->relationship('category', 'name')->searchable()->preload(),
+                SelectFilter::make('category_id')->label(__('Kategori'))->relationship('category', 'name')->searchable()->preload()
+                    ->query(fn (Builder $query, array $data): Builder => $query->when($data['value'] ?? null, fn (Builder $q, mixed $id) => $q->whereIn('category_id', Category::withDescendants((int) $id)))),
             ], layout: FiltersLayout::AboveContent)
             ->deferFilters(false)
             ->emptyStateHeading(__('Belum ada rencana yang berlaku'))

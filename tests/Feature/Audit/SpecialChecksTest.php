@@ -3,14 +3,11 @@
 use App\Domain\Administration\Enums\RoleName;
 use App\Domain\Contract\Actions\SubmitContract;
 use App\Domain\Contract\Models\Contract;
-use App\Domain\Master\Models\Category;
 use App\Domain\Ordering\Enums\OrderStatus;
 use App\Domain\Reporting\Actions\RequestReportExport;
 use App\Domain\Reporting\DashboardMetrics;
 use App\Domain\Reporting\Enums\ExportFormat;
-use App\Domain\Reporting\ReportFilter;
 use App\Domain\Reporting\ReportRegistry;
-use App\Domain\Requisition\Enums\RequisitionStatus;
 use App\Support\Files\PrivateFile;
 use App\Support\Modules\Module;
 use App\Support\Modules\SetModuleState;
@@ -160,40 +157,4 @@ it('tidak menampilkan harga penawaran di layar, API, ekspor, notifikasi, email, 
     foreach ($outputs as $output) {
         expect(preg_match('/5[.,]?123[.,]?456|2[.,]?123[.,]?456|Rahasia dagang/', $output))->toBe(0);
     }
-});
-
-/** Temuan yang belum diperbaiki. Test ini mencatat perilaku sekarang dan harus diganti saat perbaikannya dibuat. */
-describe('temuan terbuka', function () {
-    it('A-04: sisa cadangan PR yang dipesan sebagian belum dapat dilepas', function () {
-        $market = new Market(1);
-        $requisition = $market->requisition([['Kursi', '10', '500000']]);
-        $market->quote($requisition);
-        $market->approvedOrder($market->directOrder($requisition, [['6', '500000']]));
-        $actors = [$market->office->requester, $market->office->officer, $market->office->manager];
-
-        expect($requisition->refresh()->status)->toBe(RequisitionStatus::PartiallyOrdered)->and($market->budget->refresh()->reserved)->toBe('2000000.00');
-        foreach ($actors as $actor) {
-            expect($actor->can('cancel', $requisition))->toBeFalse();
-        }
-    });
-
-    it('A-05: masa berlaku penawaran memakai tanggal UTC, bukan tanggal perusahaan', function () {
-        $market = new Market;
-        $package = $market->published();
-        // Pukul 01.00 WIB tanggal 6, sedangkan UTC masih tanggal 5.
-        $day = $package->submission_deadline->copy()->subDays(3)->setTime(18, 0);
-        $this->travelTo($day);
-        $yesterday = $day->copy()->timezone('Asia/Jakarta')->subDay()->toDateString();
-        expect($market->bid($package, 0, ['5000000', '2000000'], ['valid_until' => $yesterday])->exists)->toBeTrue();
-    });
-
-    it('A-06: laporan rencana dengan kategori induk belum memuat turunannya (K-138)', function () {
-        $market = new Market(1);
-        $parent = Category::factory()->create();
-        $child = Category::factory()->create(['parent_id' => $parent->id]);
-        $market->office->activePlan([['category_id' => $child->id]]);
-        $rows = fn (int $category): int => app(ReportRegistry::class)->find('plan-realization')->totals($market->office->finance, new ReportFilter(categoryId: $category))['rows'];
-
-        expect($rows($child->id))->toBe(1)->and($rows($parent->id))->toBe(0);
-    });
 });

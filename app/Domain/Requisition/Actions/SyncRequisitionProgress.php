@@ -71,7 +71,7 @@ class SyncRequisitionProgress extends RequisitionAction
         $hasDraftOrder = fn (): bool => PurchaseOrderAllocation::query()->active()->whereIn('pr_item_id', $items->modelKeys())->lockForUpdate()->exists();
 
         return match (true) {
-            $items->every(fn (PurchaseRequisitionItem $item): bool => Quantity::compare($item->ordered_quantity, $item->quantity) >= 0) => RequisitionStatus::Ordered,
+            $items->every(fn (PurchaseRequisitionItem $item): bool => Quantity::compare($item->openQuantity(), '0') <= 0) => RequisitionStatus::Ordered,
             $items->contains($isOrdered) => RequisitionStatus::PartiallyOrdered,
             $items->contains(fn (PurchaseRequisitionItem $item): bool => Quantity::compare($item->sourced_quantity, '0') > 0), $hasDraftOrder() => RequisitionStatus::InSourcing,
             default => RequisitionStatus::Approved,

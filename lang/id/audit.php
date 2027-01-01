@@ -62,6 +62,7 @@ return [
             'partially_ordered' => 'Dipesan sebagian',
             'ordered' => 'Seluruh item sudah dipesan',
             'reopened' => 'Kembali siap diadakan',
+            'remainder_closed' => 'Sisa PR ditutup',
             'quote_removed' => 'Penawaran langsung dihapus',
         ],
         'sourcing' => [

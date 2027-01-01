@@ -20,7 +20,7 @@ class OrderQuantities
         $ordered = (string) PurchaseOrderAllocation::query()->active($exceptOrderId)->where('pr_item_id', $item->id)
             ->whereNull('purchase_order_items.award_item_id')->lockForUpdate()->sum('purchase_order_item_allocations.quantity');
 
-        return Quantity::subtract(Quantity::subtract($item->quantity, $item->sourced_quantity), $ordered);
+        return Quantity::subtract(Quantity::subtract($item->neededQuantity(), $item->sourced_quantity), $ordered);
     }
 
     /** @return array<int, string> Sisa per item PR sumber, berindeks ID item PR */
