@@ -1,6 +1,6 @@
 # Progres
 
-**Status terakhir (01-01-2027):** Fase 0 sampai 8 selesai. Rilis 1.0.0 belum diberi tag dan belum dipasang di server mana pun.
+**Status terakhir (01-01-2027):** Fase 0 sampai 8 selesai. Rilis 1.0.0 sudah diberi tag. Versi 1.0.1 (dukungan uji coba di MariaDB, K-174) belum diberi tag. Belum dipasang di server mana pun.
 
 **Audit (01-01-2027):** tiga masalah tingkat tinggi ditemukan dan diperbaiki. Satu masalah sedang (A-04) dan dua rendah (A-05, A-06) diperbaiki sesudahnya. Rinciannya di [AUDIT.md](AUDIT.md).
 

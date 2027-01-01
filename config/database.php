@@ -62,6 +62,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // Bagian /*M! */ hanya dijalankan MariaDB 11.6.2 ke atas, yang secara bawaan menolak kunci
+                // setelah baris berubah (galat 1020). MySQL mengabaikannya sebagai komentar.
+                Mysql::ATTR_INIT_COMMAND => "SET SESSION time_zone = '+00:00' /*M!110602 , SESSION innodb_snapshot_isolation = OFF */",
             ]) : [],
         ],
 

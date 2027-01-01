@@ -217,6 +217,7 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-171 | PO yang semua barangnya ditolak atau diretur | Statusnya kembali dikonfirmasi vendor, sehingga penggantinya dapat dikirim. Bila tidak dilanjutkan, PO ditutup dan komitmennya dilepas. Pembatalan tetap dilarang karena sudah ada penerimaan (M10) | DEFAULT |
 | K-172 | Font Inter bawaan Filament berlisensi OFL-1.1, di luar daftar lisensi CLAUDE.md | Diterima. Lisensinya mengizinkan pemakaian komersial dan penyertaan, dan font tidak diubah. Dicatat di LICENSES.md | DEFAULT |
 | K-173 | Sisa PR yang tidak jadi dipesan (PRD 4.3) | Petugas pengadaan dan Procurement Manager menutupnya dengan alasan wajib. PR yang sudah dipesan sebagian menjadi dipesan, dan PR yang belum dipesan sama sekali setelah pemenang ditetapkan menjadi dibatalkan. Ditolak selama masih ada PO yang belum disetujui, pengadaan yang berjalan, atau kontrak yang belum selesai. Penutupan tidak dapat dibuka lagi. Pemakaian rencana ikut berkurang, sedangkan estimasi di laporan PR tetap nilai awal | DISETUJUI (01-01-2027) untuk wewenang dan alasan wajib, rincian lainnya DEFAULT |
+| K-174 | MariaDB untuk uji coba | MySQL 8.4 tetap satu-satunya database yang didukung untuk production. Karena shared hosting umumnya memakai MariaDB, koneksi `mysql` mematikan `innodb_snapshot_isolation` di MariaDB 11.6.2 ke atas agar penguncian baris sama dengan MySQL. Diuji di MariaDB 11.8. CI hanya menguji MySQL |
 
 ## C. Risiko
 

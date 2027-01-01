@@ -4,6 +4,12 @@ Mengikuti [Semantic Versioning](https://semver.org/lang/id/). Versi teratas haru
 
 Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, hanya kenaikan angka pertama. Setiap versi yang memerlukan langkah tambahan saat pembaruan menuliskannya di bagian "Langkah pembaruan".
 
+## [1.0.1] - 2027-01-01
+
+### Diperbaiki
+
+- Di MariaDB 11.6.2 ke atas, menyimpan dokumen secara bersamaan tidak lagi gagal dengan galat 1020. MySQL tidak terpengaruh
+
 ## [1.0.0] - 2026-12-31
 
 ### Ditambahkan
