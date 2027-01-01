@@ -206,7 +206,7 @@ Lalu isi datanya:
 docker compose exec scheduler php artisan demo:reset --force
 ```
 
-Proses ini sekitar 7 menit di laptop pengembang, dan halaman menjawab 503 selama itu. Reset yang sama berjalan setiap hari pukul 02.00 WIB. Akun dan skenarionya ada di [DEMO-SCRIPT.md](DEMO-SCRIPT.md).
+Proses ini 4 sampai 7 menit di laptop pengembang, dan halaman menjawab 503 selama itu. Reset yang sama berjalan setiap hari pukul 02.00 WIB. Akun dan skenarionya ada di [DEMO-SCRIPT.md](DEMO-SCRIPT.md).
 
 Email tidak pernah dikirim, dan kata sandi serta 2FA akun demo tidak dapat diubah. Reset ditolak bila `DEMO_MODE` mati atau database berisi akun yang bukan akun demo.
 

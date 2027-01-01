@@ -8,7 +8,7 @@ Untuk presenter. Alur utamanya satu pembelian monitor, dari PR sampai lunas. Dua
 
 **Satu jam sebelumnya:**
 
-1. Kembalikan data awal dengan `docker compose exec scheduler php artisan demo:reset --force`. Prosesnya sekitar 7 menit, dan selama itu halaman tidak dapat dibuka.
+1. Kembalikan data awal dengan `docker compose exec scheduler php artisan demo:reset --force`. Prosesnya 4 sampai 7 menit, dan selama itu halaman tidak dapat dibuka.
 2. Siapkan satu PDF kecil untuk semua unggahan.
 3. Buka tujuh profil Chrome dan masuk sebagai akun berikut. Kata sandi semuanya adalah nilai `DEMO_PASSWORD`.
 
