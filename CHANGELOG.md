@@ -25,6 +25,9 @@ Sebelum 1.0, kenaikan angka kedua boleh mengubah kontrak Extensions. Mulai 1.0, 
 - Penyunting PO, kontrak, paket pengadaan, dan penilaian vendor dapat menyetujui isi yang disusunnya sendiri
 - Penyunting PO dapat mencatat penerimaannya, dan pengubah atau pembatal penerimaan dapat menyetujui invoicenya
 - PO yang semua barangnya ditolak atau diretur tidak dapat ditutup, sehingga komitmen anggarannya tertahan
+- Sisa PR yang tidak jadi dipesan dapat ditutup, sehingga cadangan anggarannya dilepas. API menampilkannya sebagai `closed_quantity`
+- Masa berlaku penawaran dan jaminan diperiksa dengan tanggal perusahaan, bukan UTC
+- Laporan rencana dan realisasi dengan kategori induk memuat kategori turunannya
 - Email reset kata sandi, email verifikasi, dan halaman galat masih berbahasa Inggris
 - Query berulang di daftar peluang vendor dan laporan rencana, dan perhitungan umur proses yang lambat
 

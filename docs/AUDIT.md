@@ -6,7 +6,7 @@ Tanggal 1 Januari 2027, branch `fase-8`, versi 1.0.0. Pemeriksaan membaca seluru
 
 - Ditemukan tiga masalah tingkat tinggi. Ketiganya sudah diperbaiki dan punya test yang gagal sebelum perbaikan.
 - Tidak ditemukan kebocoran harga penawaran atau data antar vendor, dan pada uji akses bersamaan tidak ada pemakaian ganda.
-- Tersisa satu masalah sedang dan dua rendah. Ketiganya belum diperbaiki.
+- Satu masalah sedang dan dua rendah (A-04 sampai A-06) diperbaiki sesudah audit.
 - 50 pengguna bersamaan, dan browser selain Chrome belum pernah dibuktikan.
 
 ## Temuan
@@ -18,11 +18,9 @@ Urut dari yang paling parah. Test ada di folder [tests/Feature/Audit](../tests/F
 | A-02 | Tinggi | Orang yang menyunting isi PO, kontrak, paket RFQ/tender, atau penilaian vendor dapat menyetujui dokumen itu, asalkan dibuka dan diajukan orang lain. Melanggar PRD 2 butir 1 | Diperbaiki | [ContributorTest](../tests/Feature/Audit/ContributorTest.php), [VendorEvaluationTest](../tests/Feature/Performance/VendorEvaluationTest.php) |
 | A-03 | Tinggi | Penyunting PO dapat mencatat penerimaannya. Orang yang mengubah, memeriksa lalu dibuka ulang, atau membatalkan penerimaan dapat menyetujui invoicenya. Melanggar PRD 2 butir 2 dan 3 | Diperbaiki | [ContributorTest](../tests/Feature/Audit/ContributorTest.php) |
 | A-01 | Tinggi | PO yang semua barangnya ditolak atau diretur tidak dapat ditutup, dibatalkan, maupun direvisi. Komitmen anggarannya tertahan selamanya | Diperbaiki | [StuckOrderTest](../tests/Feature/Audit/StuckOrderTest.php) |
-| A-04 | Sedang | Bila PR baru dipesan sebagian dan sisanya tidak jadi dibeli, cadangan anggaran sisanya tidak dapat dilepas | Terbuka | [SpecialChecksTest](../tests/Feature/Audit/SpecialChecksTest.php) |
-| A-05 | Rendah | Masa berlaku penawaran diperiksa dengan tanggal UTC. Antara pukul 00.00 dan 07.00 WIB, tanggal kemarin masih diterima. Isian jaminan memakai pola yang sama | Terbuka | [SpecialChecksTest](../tests/Feature/Audit/SpecialChecksTest.php) |
-| A-06 | Rendah | Laporan rencana dan realisasi yang disaring dengan kategori induk tidak memuat kategori turunannya. Laporan lain memuatnya (K-138) | Terbuka | [SpecialChecksTest](../tests/Feature/Audit/SpecialChecksTest.php) |
-
-Test untuk temuan terbuka mencatat perilaku sekarang, jadi test itu lulus. Test itu harus diganti saat masalahnya diperbaiki.
+| A-04 | Sedang | Bila PR baru dipesan sebagian dan sisanya tidak jadi dibeli, cadangan anggaran sisanya tidak dapat dilepas | Diperbaiki | [CloseRemainderTest](../tests/Feature/Requisition/CloseRemainderTest.php) |
+| A-05 | Rendah | Masa berlaku penawaran diperiksa dengan tanggal UTC. Antara pukul 00.00 dan 07.00 WIB, tanggal kemarin masih diterima. Isian jaminan memakai pola yang sama | Diperbaiki | [CompanyDateTest](../tests/Feature/Sourcing/CompanyDateTest.php) |
+| A-06 | Rendah | Laporan rencana dan realisasi yang disaring dengan kategori induk tidak memuat kategori turunannya. Laporan lain memuatnya (K-138) | Diperbaiki | [PlanCategoryFilterTest](../tests/Feature/Reporting/PlanCategoryFilterTest.php) |
 
 ### Perbaikan
 
@@ -52,7 +50,7 @@ Test penilaian vendor yang lama ikut diubah, karena mengharapkan manajer menyetu
 | Perubahan PO setelah sebagian diterima | Revisi, pembatalan, dan penyuntingan ditolak. Yang tersedia hanya penutupan. PO yang semua barangnya kembali sempat macet (A-01), kini dapat ditutup | [FulfillmentTest](../tests/Feature/Audit/FulfillmentTest.php), [StuckOrderTest](../tests/Feature/Audit/StuckOrderTest.php) |
 | Dua profil klien dan modul opsional dimatikan (PRD 9.4) | Berjalan benar, satu per satu maupun semua sekaligus | [TwoInstallationsTest](../tests/Feature/Installation/TwoInstallationsTest.php), [FlowWithoutModuleTest](../tests/Feature/Support/FlowWithoutModuleTest.php), [SpecialChecksTest](../tests/Feature/Audit/SpecialChecksTest.php) |
 | Nama atau aturan klien di kode inti | Tidak ada. `app/Extensions` hanya berisi README | [ArchTest](../tests/Arch/ArchTest.php), pencarian teks |
-| Kesamaan angka dashboard, laporan, dan ekspor | Sama, dan cocok dengan database. Perbedaan saringan kategori pada laporan rencana dicatat di A-06 | [SpecialChecksTest](../tests/Feature/Audit/SpecialChecksTest.php), [ReportNumbersTest](../tests/Feature/Reporting/ReportNumbersTest.php) |
+| Kesamaan angka dashboard, laporan, dan ekspor | Sama, dan cocok dengan database. | [SpecialChecksTest](../tests/Feature/Audit/SpecialChecksTest.php), [ReportNumbersTest](../tests/Feature/Reporting/ReportNumbersTest.php) |
 
 Invoice yang totalnya melebihi penerimaan ditandai tidak cocok dan dapat disetujui dengan alasan serta persetujuan Procurement Manager. Ini sesuai PRD 4.7, jadi bukan temuan.
 
@@ -77,7 +75,7 @@ Invoice yang totalnya melebihi penerimaan ditandai tidak cocok dan dapat disetuj
 |---|---|---|---|
 | 4.1 Status dokumen dan transisi | Lengkap | Enum dan Action di tiap modul | [StuckOrderTest](../tests/Feature/Audit/StuckOrderTest.php) dan test tiap modul |
 | 4.2 Approval, revisi, delegasi | Lengkap | [Approval](../app/Domain/Approval) | [ApprovalEngineTest](../tests/Feature/Approval/ApprovalEngineTest.php), [DelegationTest](../tests/Feature/Approval/DelegationTest.php) |
-| 4.3 Anggaran | Sebagian. Sisa cadangan PR tidak dapat dilepas (A-04) | [Budget](../app/Domain/Budget) | [BudgetTest](../tests/Feature/Budget/BudgetTest.php), [BudgetConcurrencyTest](../tests/Concurrency/BudgetConcurrencyTest.php) |
+| 4.3 Anggaran | Lengkap | [Budget](../app/Domain/Budget) | [BudgetTest](../tests/Feature/Budget/BudgetTest.php), [BudgetConcurrencyTest](../tests/Concurrency/BudgetConcurrencyTest.php) |
 | 4.4 Uang dan pajak | Lengkap | [Money](../app/Support/Money) | [MoneyTest](../tests/Unit/MoneyTest.php), [MasterDataTest](../tests/Feature/Master/MasterDataTest.php) |
 | 4.5 Penomoran | Lengkap | [Numbering](../app/Support/Numbering) | [NumberingTest](../tests/Feature/Support/NumberingTest.php), [DocumentNumberConcurrencyTest](../tests/Concurrency/DocumentNumberConcurrencyTest.php) |
 | 4.6 Penawaran tersegel | Lengkap | [Sourcing](../app/Domain/Sourcing), [Tendering](../app/Domain/Tendering) | [SealedBidTest](../tests/Feature/Sourcing/SealedBidTest.php), [TenderOpeningTest](../tests/Feature/Tendering/TenderOpeningTest.php) |
@@ -94,7 +92,7 @@ Invoice yang totalnya melebihi penerimaan ditandai tidak cocok dan dapat disetuj
 | M04 Approval | Lengkap setelah A-02 | [Approval](../app/Domain/Approval) | [SelfApprovalTest](../tests/Feature/Approval/SelfApprovalTest.php), [DelegationTest](../tests/Feature/Approval/DelegationTest.php) |
 | M05 Vendor | Lengkap | [Vendor](../app/Domain/Vendor) | [VerificationTest](../tests/Feature/Vendor/VerificationTest.php), [EligibilityTest](../tests/Feature/Vendor/EligibilityTest.php), [BlacklistTest](../tests/Feature/Vendor/BlacklistTest.php), [ProfileTest](../tests/Feature/Vendor/ProfileTest.php) |
 | M06 Portal vendor | Lengkap | [Vendor](../app/Filament/Vendor) | [IsolationTest](../tests/Feature/Vendor/IsolationTest.php), [RegistrationTest](../tests/Feature/Vendor/RegistrationTest.php), [VendorPortalTest](../tests/Feature/Sourcing/VendorPortalTest.php) |
-| M07 E-Sourcing dan RFQ | Lengkap. Tanggal masa berlaku tercatat di A-05 | [Sourcing](../app/Domain/Sourcing) | [PackageTest](../tests/Feature/Sourcing/PackageTest.php), [CommunicationTest](../tests/Feature/Sourcing/CommunicationTest.php), [PurchaseOrderTest](../tests/Feature/Ordering/PurchaseOrderTest.php) |
+| M07 E-Sourcing dan RFQ | Lengkap | [Sourcing](../app/Domain/Sourcing) | [PackageTest](../tests/Feature/Sourcing/PackageTest.php), [CommunicationTest](../tests/Feature/Sourcing/CommunicationTest.php), [PurchaseOrderTest](../tests/Feature/Ordering/PurchaseOrderTest.php) |
 | M08 E-Tendering | Lengkap | [Tendering](../app/Domain/Tendering) | [TenderPreparationTest](../tests/Feature/Tendering/TenderPreparationTest.php), [TenderOpeningTest](../tests/Feature/Tendering/TenderOpeningTest.php), [TenderResultTest](../tests/Feature/Tendering/TenderResultTest.php) |
 | M09 Evaluasi penawaran | Lengkap | [Evaluation](../app/Domain/Evaluation) | [EvaluationTest](../tests/Feature/Evaluation/EvaluationTest.php), [EvaluationCalculatorTest](../tests/Unit/EvaluationCalculatorTest.php) |
 | M10 Purchase Order | Lengkap setelah A-01 | [Ordering](../app/Domain/Ordering) | [PurchaseOrderTest](../tests/Feature/Ordering/PurchaseOrderTest.php), [DirectPurchaseTest](../tests/Feature/Ordering/DirectPurchaseTest.php), [DocumentTest](../tests/Feature/Ordering/DocumentTest.php), [OrderConcurrencyTest](../tests/Concurrency/OrderConcurrencyTest.php) |
@@ -102,7 +100,7 @@ Invoice yang totalnya melebihi penerimaan ditandai tidak cocok dan dapat disetuj
 | M12 Penerimaan | Lengkap | [Receiving](../app/Domain/Receiving) | [ReceiptTest](../tests/Feature/Receiving/ReceiptTest.php), [ReceiptAccessTest](../tests/Feature/Receiving/ReceiptAccessTest.php), [FulfillmentConcurrencyTest](../tests/Concurrency/FulfillmentConcurrencyTest.php) |
 | M13 Invoice | Lengkap. Pembayaran yang salah catat belum dapat dibatalkan (K-132) | [Invoicing](../app/Domain/Invoicing) | [InvoiceSubmissionTest](../tests/Feature/Invoicing/InvoiceSubmissionTest.php), [InvoiceMatchingTest](../tests/Feature/Invoicing/InvoiceMatchingTest.php), [InvoicePaymentTest](../tests/Feature/Invoicing/InvoicePaymentTest.php) |
 | M14 Kinerja vendor | Lengkap | [Performance](../app/Domain/Performance) | [VendorEvaluationTest](../tests/Feature/Performance/VendorEvaluationTest.php) |
-| M15 Laporan | Sebagian. Saringan kategori di laporan rencana (A-06) | [Reporting](../app/Domain/Reporting) | [ReportNumbersTest](../tests/Feature/Reporting/ReportNumbersTest.php), [ReportExportTest](../tests/Feature/Reporting/ReportExportTest.php) |
+| M15 Laporan | Lengkap | [Reporting](../app/Domain/Reporting) | [ReportNumbersTest](../tests/Feature/Reporting/ReportNumbersTest.php), [ReportExportTest](../tests/Feature/Reporting/ReportExportTest.php) |
 | M16 Administrasi | Lengkap | [Administration](../app/Domain/Administration), [Master](../app/Domain/Master), [Support](../app/Support) | [UserManagementTest](../tests/Feature/Administration/UserManagementTest.php), [MasterDataTest](../tests/Feature/Master/MasterDataTest.php), [SettingsTest](../tests/Feature/Support/SettingsTest.php), [BackupTest](../tests/Feature/Support/BackupTest.php) |
 | REST API v1 | Lengkap | [Integration](../app/Domain/Integration) | [ApiAccessTest](../tests/Feature/Api/ApiAccessTest.php), [ApiDataTest](../tests/Feature/Api/ApiDataTest.php), [ApiTokenTest](../tests/Feature/Api/ApiTokenTest.php) |
 
@@ -144,8 +142,6 @@ Sebelum perubahan, 996 test yang ada juga lulus. Masalah A-01 sampai A-03 tidak 
 
 ## Sisa pekerjaan
 
-1. **A-04:** sediakan penutupan sisa PR yang melepas cadangannya. Perlu keputusan siapa yang berwenang dan status akhirnya.
-2. **A-05 dan A-06:** samakan tanggal dengan zona waktu perusahaan, dan saringan kategori dengan laporan lain.
-3. Periksa hasil CI di GitHub.
-4. Uji 50 pengguna bersamaan, serta Firefox, Safari, dan Edge.
-5. Uji penetrasi pihak ketiga sebelum dipakai dengan data asli.
+1. Periksa hasil CI di GitHub.
+2. Uji 50 pengguna bersamaan, serta Firefox, Safari, dan Edge.
+3. Uji penetrasi pihak ketiga sebelum dipakai dengan data asli.

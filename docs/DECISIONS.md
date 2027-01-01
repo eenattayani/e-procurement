@@ -216,6 +216,7 @@ Butir **[ASUMSI]** di PRD tetap memakai nilai tertulis di sana dan dikonfirmasi 
 | K-170 | Arti "pembuat dokumen" (PRD 2) | Semua yang mengubah isinya, bukan hanya yang pertama membuka. Mereka tidak dapat menyetujui versi yang disuntingnya. Penyunting PO tidak dapat mencatat penerimaannya, dan siapa pun yang menyentuh penerimaan tidak dapat menyetujui invoicenya, selama umur PO. Dokumen sebelum pembaruan tidak diisi mundur | DEFAULT |
 | K-171 | PO yang semua barangnya ditolak atau diretur | Statusnya kembali dikonfirmasi vendor, sehingga penggantinya dapat dikirim. Bila tidak dilanjutkan, PO ditutup dan komitmennya dilepas. Pembatalan tetap dilarang karena sudah ada penerimaan (M10) | DEFAULT |
 | K-172 | Font Inter bawaan Filament berlisensi OFL-1.1, di luar daftar lisensi CLAUDE.md | Diterima. Lisensinya mengizinkan pemakaian komersial dan penyertaan, dan font tidak diubah. Dicatat di LICENSES.md | DEFAULT |
+| K-173 | Sisa PR yang tidak jadi dipesan (PRD 4.3) | Petugas pengadaan dan Procurement Manager menutupnya dengan alasan wajib. PR yang sudah dipesan sebagian menjadi dipesan, dan PR yang belum dipesan sama sekali setelah pemenang ditetapkan menjadi dibatalkan. Ditolak selama masih ada PO yang belum disetujui, pengadaan yang berjalan, atau kontrak yang belum selesai. Penutupan tidak dapat dibuka lagi. Pemakaian rencana ikut berkurang, sedangkan estimasi di laporan PR tetap nilai awal | DISETUJUI (01-01-2027) untuk wewenang dan alasan wajib, rincian lainnya DEFAULT |
 
 ## C. Risiko
 

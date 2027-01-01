@@ -2,7 +2,7 @@
 
 **Status terakhir (01-01-2027):** Fase 0 sampai 8 selesai. Rilis 1.0.0 belum diberi tag dan belum dipasang di server mana pun.
 
-**Audit (01-01-2027):** tiga masalah tingkat tinggi ditemukan dan diperbaiki. Satu masalah sedang (A-04) dan dua rendah (A-05, A-06) masih terbuka. Rinciannya di [AUDIT.md](AUDIT.md).
+**Audit (01-01-2027):** tiga masalah tingkat tinggi ditemukan dan diperbaiki. Satu masalah sedang (A-04) dan dua rendah (A-05, A-06) diperbaiki sesudahnya. Rinciannya di [AUDIT.md](AUDIT.md).
 
 Rujukan: [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
@@ -176,7 +176,7 @@ Catatan fase:
 
 - **Docker (01-01-2027):** image dibangun dari kondisi bersih di Ubuntu 24.04 lokal (WSL2) dalam sekitar 7 menit. Wizard, alur PR sampai pembayaran, email, mode demo, backup, restore, pembaruan, dan rollback dijalankan di sana. Hasil CI di GitHub belum diperiksa, dan belum ada pemasangan di server sebenarnya.
 - **Uji pemasangan (01-01-2027):** DEPLOYMENT.md diikuti dari lab yang dikosongkan. Dua langkah salah dan sudah dibetulkan: pemeriksaan jumlah akun dan alamat proxy di server yang sama. Seluruh DEMO-SCRIPT.md dijalankan lewat browser di instalasi demo baru.
-- **Perintah kualitas (01-01-2027):** semuanya lulus, termasuk 1.029 test.
+- **Perintah kualitas (01-01-2027):** semuanya lulus, termasuk 1.043 test sesudah perbaikan A-04 sampai A-06.
 - **Kinerja (31-12-2026):** 10.011 PO, 14.271 PR, 8.307 invoice, 1.005 vendor, dan sekitar 980 ribu catatan audit. Semua halaman daftar di bawah 0,5 detik, dashboard paling lama 1,6 detik bila semua widget dijumlah, dan laporan umur proses 1 detik. Diukur satu pengguna di laptop pengembang, belum dengan 50 pengguna bersamaan.
 - **Backup dan restore:** pengiriman lewat rclone dan folder jaringan, restore ke instalasi kosong, pembaruan, dan rollback sudah dicoba di Docker lokal. Rinciannya di [BACKUP-RESTORE.md](BACKUP-RESTORE.md). Tujuan rclone adalah server S3 lokal, bukan layanan cloud.
 - **Browser:** layar baru dicek di Chrome, lebar 1280 dan 360 px. Firefox, Safari, dan Edge belum.

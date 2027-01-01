@@ -248,7 +248,7 @@ Konvensi:
 | `approval_delegations` | delegator_id, delegate_id, starts_at, ends_at, document_type, reason, revoked_at | CK delegator <> delegate; IX (delegate_id, starts_at, ends_at) |
 | `document_contributors` | document_type, document_id, user_id, cycle, created_at | UQ (document_type, document_id, user_id, cycle). Penyusun isi dokumen yang tidak boleh menyetujuinya (K-170) |
 | `purchase_requisitions` | number, division_id, requester_id, title, priority, needed_at, is_unplanned, unplanned_reason, salinan pajak, estimated_subtotal, estimated_tax, estimated_total, is_over_budget, method, method_override_reason, copied_from_id, lock_version, status | UQ number; IX (status, created_at), IX (division_id, status) |
-| `purchase_requisition_items` | requisition_id, sequence, plan_item_id, budget_id, item_id, category_id, description, specification, unit_id, quantity, estimated_price, estimated_subtotal, estimated_tax, estimated_total (dasar anggaran, K-05), sourced_quantity, ordered_quantity | CK quantity > 0; CK ordered_quantity <= quantity |
+| `purchase_requisition_items` | requisition_id, sequence, plan_item_id, budget_id, item_id, category_id, description, specification, unit_id, quantity, estimated_price, estimated_subtotal, estimated_tax, estimated_total (dasar anggaran, K-05), sourced_quantity, ordered_quantity, closed_quantity dan closed_amount (sisa yang ditutup, K-173) | CK quantity > 0; CK ordered_quantity <= quantity |
 | `procurement_method_changes` | requisition_id, from_method, to_method, reason, status, requested_by, open_key | UQ open_key: satu usulan terbuka per PR |
 
 ### 4.4 Sourcing, tender, evaluasi (Fase 3 dan 4)
@@ -325,7 +325,7 @@ stateDiagram-v2
   in_sourcing --> approved : paket atau draft PO gagal atau batal
   in_sourcing --> partially_ordered : PO sebagian
   in_sourcing --> ordered : PO penuh
-  partially_ordered --> ordered : sisa dipesan
+  partially_ordered --> ordered : sisa dipesan atau ditutup
   ordered --> partially_ordered : PO dibatalkan atau direvisi
   ordered --> in_sourcing : PO direvisi atau dibatalkan
   partially_ordered --> in_sourcing : PO direvisi atau dibatalkan
@@ -581,6 +581,7 @@ Saldo di `budgets` adalah ringkasan, dan `budget_entries` adalah sumber kebenara
 | Alokasi atau revisi alokasi | +/- | | | |
 | PR disetujui | | + estimasi | | |
 | PR dibatalkan | | - sisa | | |
+| Sisa PR ditutup | | - sisa | | |
 | PO disetujui | | - estimasi bagian terkait | + nilai PO | |
 | PO dibatalkan | | + estimasi bagian terkait | - nilai PO | |
 | PO direvisi | | dikembalikan, lalu dihitung ulang | dikembalikan, lalu dihitung ulang | |

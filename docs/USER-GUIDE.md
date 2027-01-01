@@ -71,6 +71,8 @@ Anda tidak dapat menyetujui dokumen yang Anda buat atau ubah, termasuk lewat del
 
 **Tender.** Sama seperti RFQ, dengan tambahan panitia, aanwijzing, dan masa sanggah. PO atau kontrak baru dapat dibuat setelah tender selesai.
 
+**Sisa PR.** Bila sisa jumlah di PR tidak jadi dipesan, pilih **Tutup sisa PR** di halaman PR dan isi alasannya. Cadangan anggarannya dilepas, dan sisa itu tidak dapat dipesan lagi. Selesaikan dulu PO yang belum disetujui dan pengadaan yang masih berjalan.
+
 **PO.** Setelah PO disetujui, pilih **Kirim ke vendor**. Perubahan setelah itu memakai **Revisi** dan disetujui ulang.
 
 ## Panitia tender
