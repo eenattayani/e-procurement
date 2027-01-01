@@ -116,7 +116,7 @@ Invoice yang totalnya melebihi penerimaan ditandai tidak cocok dan dapat disetuj
 | Bahasa dan format | Lengkap | [id](../lang/id), [MoneyTest](../tests/Unit/MoneyTest.php) |
 | Browser dan layar 360 px | Sebagian | Tidak ada test browser. Firefox, Safari, dan Edge belum dicoba |
 | Backup harian di luar server | Lengkap | [BackupTest](../tests/Feature/Support/BackupTest.php). Pengiriman dan restore dicoba di Docker lokal sesudah audit, lihat [BACKUP-RESTORE.md](BACKUP-RESTORE.md) |
-| Docker Compose (CLAUDE.md) | Lengkap | Dibangun dan dijalankan di Docker lokal sesudah audit, lihat [PROGRESS.md](PROGRESS.md). CI belum pernah berjalan |
+| Docker Compose (CLAUDE.md) | Lengkap | Dibangun dan dijalankan di Docker lokal sesudah audit, lihat [PROGRESS.md](PROGRESS.md). Hasil CI di GitHub belum diperiksa |
 
 ### Data demo dan produk untuk banyak klien (PRD 7 dan 9)
 
@@ -146,6 +146,6 @@ Sebelum perubahan, 996 test yang ada juga lulus. Masalah A-01 sampai A-03 tidak 
 
 1. **A-04:** sediakan penutupan sisa PR yang melepas cadangannya. Perlu keputusan siapa yang berwenang dan status akhirnya.
 2. **A-05 dan A-06:** samakan tanggal dengan zona waktu perusahaan, dan saringan kategori dengan laporan lain.
-3. Jalankan CI setelah repositori punya remote.
+3. Periksa hasil CI di GitHub.
 4. Uji 50 pengguna bersamaan, serta Firefox, Safari, dan Edge.
 5. Uji penetrasi pihak ketiga sebelum dipakai dengan data asli.
