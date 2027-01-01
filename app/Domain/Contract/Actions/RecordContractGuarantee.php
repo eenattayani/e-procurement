@@ -26,7 +26,7 @@ class RecordContractGuarantee extends ContractAction
         $validated = Validator::make($data, [
             'issuer' => ['required', 'string', 'max:255'],
             'number' => ['required', 'string', 'max:100', Rule::unique('guarantees')->where(fn ($query) => $query->where(['type' => $type->value, 'issuer' => $data['issuer'] ?? null]))],
-            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999999'], 'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'], 'file' => ['nullable', 'file'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999999'], 'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.Contract::today()], 'file' => ['nullable', 'file'],
         ], attributes: ['issuer' => __('Penerbit'), 'number' => __('Nomor jaminan'), 'amount' => __('Nilai'), 'valid_until' => __('Berlaku sampai'), 'file' => __('Berkas')])->validate();
 
         return $this->transact($actor, function () use ($actor, $contract, $type, $validated): Guarantee {

@@ -20,6 +20,7 @@ use App\Domain\Vendor\Enums\VendorStatus;
 use App\Domain\Vendor\Models\VendorUser;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Money\Money;
+use App\Support\Settings\Settings;
 use App\Support\Templates\TemplateCode;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -40,6 +41,7 @@ class SubmitBid extends SourcingAction
         private readonly SealedBidReader $reader,
         private readonly LatestOffers $offers,
         private readonly SourcingNotifier $notifier,
+        private readonly Settings $settings,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -137,7 +139,7 @@ class SubmitBid extends SourcingAction
             'items.*.discount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999999999'],
             'items.*.note' => ['nullable', 'string', 'max:500'],
             'delivery_days' => ['nullable', 'integer', 'between:0,3650'],
-            'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.now($this->settings->timezone())->toDateString()],
             'note' => ['nullable', 'string', 'max:5000'],
             'files' => ['nullable', 'array'],
             'files.*' => ['file'],

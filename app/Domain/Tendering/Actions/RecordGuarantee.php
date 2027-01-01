@@ -15,6 +15,7 @@ use App\Domain\Tendering\Models\Guarantee;
 use App\Support\Audit\Audit;
 use App\Support\Exceptions\BusinessRuleException;
 use App\Support\Files\StorePrivateFile;
+use App\Support\Settings\Settings;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +25,7 @@ use Illuminate\Validation\Rule;
  */
 class RecordGuarantee extends TenderAction
 {
-    public function __construct(private readonly LatestOffers $offers, private readonly StorePrivateFile $files) {}
+    public function __construct(private readonly LatestOffers $offers, private readonly StorePrivateFile $files, private readonly Settings $settings) {}
 
     /** @param array<string, mixed> $data */
     public function execute(User $actor, SourcingPackage $package, array $data): Guarantee
@@ -35,7 +36,7 @@ class RecordGuarantee extends TenderAction
             'type' => ['required', Rule::enum(GuaranteeType::class)], 'vendor_id' => ['required', 'integer'],
             'issuer' => ['required', 'string', 'max:255'],
             'number' => ['required', 'string', 'max:100', Rule::unique('guarantees')->where(fn ($query) => $query->where(['type' => $data['type'], 'issuer' => $data['issuer'] ?? null]))],
-            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999999'], 'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'], 'file' => ['nullable', 'file'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999999'], 'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.now($this->settings->timezone())->toDateString()], 'file' => ['nullable', 'file'],
         ], attributes: [
             'type' => __('Jenis jaminan'), 'vendor_id' => __('Vendor'), 'issuer' => __('Penerbit'), 'number' => __('Nomor jaminan'), 'amount' => __('Nilai'), 'valid_until' => __('Berlaku sampai'), 'file' => __('Berkas'),
         ])->validate();
